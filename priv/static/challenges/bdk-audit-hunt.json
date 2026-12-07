@@ -1,0 +1,13 @@
+{
+  "id": "bdk-audit-hunt",
+  "title": "Challenge: find the attack in the audit log",
+  "mode": "scripted",
+  "prompt": "incident-responder@laptop:~$ ",
+  "intro": "You're handed /var/log/kubernetes/audit/audit.log after an incident in the shop/payments cluster. Find the three steps of the attack: the reconnaissance, the lateral move, and the secret read. Pipe grep into jq, same as the article. (Commands checked; output illustrative.)",
+  "steps": [
+    { "instruction": "Find the reconnaissance: the self-review call (selfsubjectrulesreviews) the attacker ran first.", "match": ["grep\\s+.*selfsubjectrulesreviews", "audit\\.log"], "success": "{ \"verb\":\"create\", \"user\":\"system:serviceaccount:shop:web\", \"resource\":\"selfsubjectrulesreviews\" }  ← the web SA asked 'what can I do?'", "fail": "grep for selfsubjectrulesreviews in the audit log, e.g. grep selfsubjectrulesreviews /var/log/kubernetes/audit/audit.log", "hint": "grep selfsubjectrulesreviews /var/log/kubernetes/audit/audit.log | jq .user.username" },
+    { "instruction": "Find the lateral move: the pods/exec session. Which identity exec'd into which pod?", "match": ["grep\\s+.*exec", "audit\\.log"], "success": "{ \"user\":\"system:serviceaccount:shop:web\", \"subresource\":\"exec\", \"name\":\"deployer-...\", \"code\":101 }  ← web exec'd into the deployer pod (code 101 = interactive session)", "fail": "grep for exec in the audit log, e.g. grep '\"subresource\":\"exec\"' /var/log/kubernetes/audit/audit.log", "hint": "grep '\"subresource\":\"exec\"' /var/log/kubernetes/audit/audit.log | jq '{user:.user.username, target:.objectRef.name}'" },
+    { "instruction": "Find the payoff: a secrets read in the payments namespace. Which identity, which secret?", "match": ["grep\\s+.*(secret|payments)", "audit\\.log"], "success": "{ \"verb\":\"get\", \"user\":\"system:serviceaccount:shop:deployer\", \"secret\":\"payments/stripe-key\" }  ← the deployer token read a secret outside the namespace it works in", "fail": "grep for secrets/payments in the audit log, e.g. grep secrets /var/log/kubernetes/audit/audit.log | grep payments", "hint": "grep secrets /var/log/kubernetes/audit/audit.log | grep payments | jq .user.username" }
+  ],
+  "done": "Solved! The audit log recorded the whole chain by identity: web enumerated, web exec'd into deployer, deployer read a payments secret. The tell is identity doing something out of character, a workload exec-ing into a neighbour, a deploy account reading secrets it never needs. That's what you alert on."
+}
