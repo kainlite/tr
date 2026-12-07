@@ -1,0 +1,14 @@
+{
+  "id": "bdk-rbac-lockdown",
+  "title": "Challenge: find the dangerous grant and lock it down",
+  "mode": "scripted",
+  "prompt": "you@kubectl:~$ ",
+  "intro": "A compromised 'web' pod holds the service account token for system:serviceaccount:shop:web. Enumerate what it can do, find the grant that enables lateral movement, remove it, and prove it's gone. (Commands checked; output illustrative.)",
+  "steps": [
+    { "instruction": "List everything the web service account is allowed to do in the shop namespace.", "match": ["^kubectl\\s+auth\\s+can-i\\s+--list", "(-n\\s+shop|--namespace=shop)", "--as=system:serviceaccount:shop:web"], "success": "Resources: configmaps [get list watch], secrets [get list watch], pods/exec [create]  ← pods/exec is remote code execution as any pod here", "fail": "Use: kubectl auth can-i --list -n shop --as=system:serviceaccount:shop:web", "hint": "kubectl auth can-i --list -n shop --as=system:serviceaccount:shop:web" },
+    { "instruction": "Confirm the dangerous one directly: can web CREATE pods/exec in shop?", "match": ["^kubectl\\s+auth\\s+can-i\\s+create\\s+pods/exec", "(-n\\s+shop|--namespace=shop)", "--as=system:serviceaccount:shop:web"], "success": "yes  ← that's the lateral-movement primitive: exec into the over-privileged deployer pod and steal its token", "fail": "Use: kubectl auth can-i create pods/exec -n shop --as=system:serviceaccount:shop:web", "hint": "kubectl auth can-i create pods/exec -n shop --as=system:serviceaccount:shop:web" },
+    { "instruction": "Replace the web Role with a least-privilege one (only get/list/watch on configmaps). Apply the fixed manifest.", "match": ["^kubectl\\s+apply", "-f\\s+", "web-role"], "success": "role.rbac.authorization.k8s.io/web configured", "fail": "Apply the scoped Role: kubectl apply -f 04-web-role-fixed.yaml", "hint": "kubectl apply -f 04-web-role-fixed.yaml" },
+    { "instruction": "Prove the fix: can web still create pods/exec in shop?", "match": ["^kubectl\\s+auth\\s+can-i\\s+create\\s+pods/exec", "(-n\\s+shop|--namespace=shop)", "--as=system:serviceaccount:shop:web"], "success": "no  ✓, the escalation chain is cut at the first link", "fail": "Re-run the same auth can-i create pods/exec check.", "hint": "kubectl auth can-i create pods/exec -n shop --as=system:serviceaccount:shop:web" }
+  ],
+  "done": "Solved! pods/exec is not a read-only convenience, it is RCE as any pod in the namespace. Grant it almost never, prefer namespaced Roles over ClusterRoles, and assert these same auth can-i checks in CI."
+}
