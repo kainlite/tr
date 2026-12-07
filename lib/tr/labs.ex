@@ -87,7 +87,7 @@ defmodule Tr.Labs do
       desc:
         "From your first Deployment to Secrets, RBAC, debugging distroless pods, incident response, and Helm.",
       labs:
-        ~w(k8s-fundamentals k8s-secrets k8s-rbac bdk-rbac-lockdown k8s-debug k8s-incident-triage helm-basics)
+        ~w(k8s-fundamentals k8s-secrets k8s-rbac bdk-rbac-lockdown bdk-audit-hunt k8s-debug k8s-incident-triage helm-basics)
     },
     %{
       slug: "devops",
