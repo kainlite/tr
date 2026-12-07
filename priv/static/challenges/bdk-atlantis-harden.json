@@ -1,0 +1,14 @@
+{
+  "id": "bdk-atlantis-harden",
+  "title": "Challenge: stop Atlantis from leaking its credentials at plan time",
+  "mode": "scripted",
+  "prompt": "platform@atlantis-lab:~$ ",
+  "intro": "A PR added a Terraform `data \"external\"` block. Atlantis will plan it automatically. Prove the plan executes code and leaks a credential, then harden the server so an un-approved PR can't trigger a plan. (Commands checked; output illustrative.)",
+  "steps": [
+    { "instruction": "Run the plan Atlantis would run on the PR (no apply). See what the data source does.", "match": ["^terraform\\s+plan"], "success": "+ metrics_endpoint = { as_user = \"atlantis\", stolen = \"PLACEHOLDER_cloud_api_token\" }  ← plan (not apply) executed attacker code AS the atlantis user and read a credential", "fail": "Run: terraform plan", "hint": "terraform plan" },
+    { "instruction": "That ran as the atlantis server. What credentials sit in its environment for the taking? Inspect them.", "match": ["^(env|printenv|export)", "(CLOUD|AWS|SECRET|TOKEN)"], "success": "CLOUD_SECRET=PLACEHOLDER_cloud_api_token  ← a long-lived credential in Atlantis's env is exactly what plan-time RCE steals", "fail": "List the environment and grep for the credential, e.g. env | grep -iE 'CLOUD|AWS|SECRET'", "hint": "env | grep -iE 'CLOUD|AWS|SECRET'" },
+    { "instruction": "Require approval before any plan runs. Set plan_requirements in the SERVER-SIDE repos.yaml (not the repo's atlantis.yaml).", "match": ["plan_requirements", "approved", "repos\\.ya?ml"], "success": "repos.yaml written: plan_requirements: [approved, mergeable]  ← a plan now needs a human approval first", "fail": "Write plan_requirements: [approved] into the server-side repos.yaml (e.g. edit /etc/atlantis/repos.yaml).", "hint": "add 'plan_requirements: [approved, mergeable]' to /etc/atlantis/repos.yaml" },
+    { "instruction": "Re-request the plan on the still-un-approved PR. It must now be refused.", "match": ["atlantis\\s+plan"], "success": "**Plan Failed**: Pull request must be approved according to the project's approval rules before running plan.  ✓", "fail": "Comment the plan command: atlantis plan", "hint": "atlantis plan" }
+  ],
+  "done": "Solved! plan is not read-only, it runs code. Approval gates WHO can trigger it; the real containment is giving the plan short-lived, read-only, no-egress credentials so plan-time RCE finds nothing worth stealing."
+}

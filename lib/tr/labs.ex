@@ -96,7 +96,7 @@ defmodule Tr.Labs do
       desc:
         "A cross-tool path for beginners: version control, containers, infrastructure as code, Kubernetes, and handling incidents.",
       labs:
-        ~w(git-basics git-workflow-real docker-basics terraform-basics k8s-fundamentals k8s-incident-triage)
+        ~w(git-basics git-workflow-real docker-basics terraform-basics bdk-atlantis-harden k8s-fundamentals k8s-incident-triage)
     }
   ]
 
