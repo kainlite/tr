@@ -406,10 +406,9 @@ window.addEventListener("toogle-darkmode", () => {
 
 initDarkMode();
 
-defaultLanguage = "en";
-if (window.location.href.indexOf("/es/") != -1) {
-  defaultLanguage = "es";
-}
+const pathname = window.location.pathname;
+const defaultLanguage =
+  pathname === "/es" || pathname.startsWith("/es/") ? "es" : "en";
 
 CookieConsent.run({
   guiOptions: {
@@ -437,7 +436,7 @@ CookieConsent.run({
     translations: {
       es: {
         consentModal: {
-          title: "Hola!",
+          title: "Cookies",
           description:
             "Por favor acepta el uso de cookies para poder seguir navegando en nuestro sitio.",
           acceptAllBtn: "Aceptar todo",
@@ -467,7 +466,7 @@ CookieConsent.run({
       },
       en: {
         consentModal: {
-          title: "Hello blogger!",
+          title: "Cookies",
           description:
             "Please accept the usage of cookies to be able to continue browsing our site.",
           acceptAllBtn: "Accept all",

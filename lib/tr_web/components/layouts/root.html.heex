@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="scrollbar-gutter: stable;">
+<html lang={html_lang()} style="scrollbar-gutter: stable;">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,19 +44,36 @@
     />
 
     <%= if assigns[:og_url] do %>
+      <% json_ld =
+        if assigns[:og_schema] == :organization do
+          %{
+            "@context" => "https://schema.org",
+            "@type" => "Organization",
+            "name" => "SegFault",
+            "url" => TrWeb.Endpoint.url(),
+            "logo" => url(~p"/android-chrome-512x512.png"),
+            "founder" => %{"@type" => "Person", "name" => "Gabriel Garrido"},
+            "sameAs" => ["https://github.com/segfaultpw"]
+          }
+        else
+          Map.reject(
+            %{
+              "@context" => "https://schema.org",
+              "@type" => "TechArticle",
+              "headline" => og_title,
+              "description" => assigns[:og_description],
+              "image" => og_image,
+              "url" => assigns[:og_url],
+              "datePublished" => assigns[:og_date_published],
+              "dateModified" => assigns[:og_date_modified] || assigns[:og_date_published],
+              "author" => %{"@type" => "Person", "name" => "Gabriel Garrido"},
+              "publisher" => %{"@type" => "Organization", "name" => "SegFault"}
+            },
+            fn {_k, v} -> is_nil(v) end
+          )
+        end %>
       <script type="application/ld+json">
-        <%= raw(Jason.encode!(Map.reject(%{
-          "@context" => "https://schema.org",
-          "@type" => "TechArticle",
-          "headline" => og_title,
-          "description" => assigns[:og_description],
-          "image" => og_image,
-          "url" => assigns[:og_url],
-          "datePublished" => assigns[:og_date_published],
-          "dateModified" => assigns[:og_date_modified] || assigns[:og_date_published],
-          "author" => %{"@type" => "Person", "name" => "Gabriel Garrido"},
-          "publisher" => %{"@type" => "Organization", "name" => "SegFault"}
-        }, fn {_k, v} -> is_nil(v) end), escape: :html_safe)) %>
+        <%= raw(Jason.encode!(json_ld, escape: :html_safe)) %>
       </script>
     <% end %>
 
@@ -70,13 +87,25 @@
     <.live_title>
       {assigns[:page_title] || "SegFault"}
     </.live_title>
+    <link
+      :if={assigns[:preload_font]}
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href={assigns[:preload_font]}
+    />
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
     </script>
   </head>
-  <body class="bg-terminal-50 dark:bg-terminal-900 dark:text-zinc-200 font-sans antialiased">
+  <body class={[
+    "bg-terminal-50 dark:bg-terminal-900 dark:text-zinc-200 font-sans antialiased",
+    assigns[:body_class]
+  ]}>
     {@inner_content}
     <script
+      :if={!assigns[:hide_bmc]}
       data-name="BMC-Widget"
       data-cfasync="false"
       src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"

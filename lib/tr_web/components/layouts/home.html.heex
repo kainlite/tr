@@ -1,0 +1,73 @@
+<% user = assigns[:current_user] %>
+<div class="lumen">
+  <header class="lumen-nav">
+    <nav class="lumen-nav__pill" aria-label={gettext("Main")}>
+      <a href={~p"/#{@locale}"} class="lumen-nav__brand">segfault</a>
+      <a href="#products">{gettext("Products")}</a>
+      <a href={~p"/#{@locale}/blog"}>{gettext("Blog")}</a>
+      <a href={~p"/#{@locale}/labs"}>{gettext("Labs")}</a>
+      <a href={~p"/#{@locale}/about"}>{gettext("About")}</a>
+      <a href={~p"/#{@locale}/contact"}>{gettext("Contact")}</a>
+      <button type="button" data-open-palette aria-keyshortcuts="Meta+K Control+K">
+        {gettext("Search")}
+      </button>
+      <a
+        href={~p"/#{@other_locale}"}
+        hreflang={@other_locale}
+        lang={@other_locale}
+      >
+        {String.upcase(@other_locale)}
+      </a>
+      <button type="button" phx-click={JS.dispatch("toogle-darkmode")}>
+        {gettext("Theme")}
+      </button>
+    </nav>
+  </header>
+
+  <div class="lumen-flash">
+    <.flash_group flash={@flash} />
+  </div>
+
+  <main>
+    {@inner_content}
+  </main>
+
+  <footer class="lumen-foot">
+    <p class="lumen-foot__statement">
+      {gettext("Know how the system works before you ship it.")}
+    </p>
+    <p class="lumen-foot__line">
+      <span>segfault.pw</span>
+      <a href={~p"/#{@locale}/blog"}>{gettext("Blog")}</a>
+      <a href={~p"/#{@locale}/index.xml"}>RSS</a>
+      <a href="https://github.com/segfaultpw" rel="noopener">GitHub</a>
+      <a href={~p"/#{@locale}/contact"}>{gettext("Contact")}</a>
+      <a href={~p"/#{@locale}/privacy"}>{gettext("Privacy")}</a>
+      <.link
+        id="cookie-consent-preferences"
+        phx-update="ignore"
+        data-cc="show-preferencesModal"
+      >
+        {gettext("Cookies")}
+      </.link>
+      <a href={~p"/#{@other_locale}"} hreflang={@other_locale} lang={@other_locale}>
+        {language_name(@other_locale)}
+      </a>
+      <.link :if={user} href={~p"/#{@locale}/users/settings"}>{user.email}</.link>
+      <.link :if={user} href={~p"/users/log_out"} method="delete">{gettext("Log out")}</.link>
+    </p>
+  </footer>
+
+  <% palette_posts =
+    for p <- Tr.Blog.posts(@locale),
+        do: %{t: p.title, u: "/#{@locale}/blog/#{p.id}"} %>
+  <script type="application/json" id="tr-post-index">
+    <%= raw(Jason.encode!(palette_posts, escape: :html_safe)) %>
+  </script>
+  <% palette_tracks =
+    for t <- Tr.Labs.tracks(),
+        do: %{t: t.title, u: "/#{@locale}/labs#track-#{t.slug}", icon: t.icon} %>
+  <script type="application/json" id="tr-labs-index">
+    <%= raw(Jason.encode!(palette_tracks, escape: :html_safe)) %>
+  </script>
+</div>

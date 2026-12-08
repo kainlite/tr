@@ -3,6 +3,8 @@
 @import "tailwindcss/utilities";
 @import "./highlight-gruvbox.css";
 @import "./cookieconsent.css";
+@import "./tokens.css";
+@import "./home.css";
 
 @layer components {
   .card-tech {

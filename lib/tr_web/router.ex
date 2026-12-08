@@ -36,6 +36,7 @@ defmodule TrWeb.Router do
     get "/privacy", PageController, :privacy
     get "/about", PageController, :about
     get "/labs/badge/:slug", PageController, :lab_badge
+    get "/", PageController, :home
   end
 
   scope "/:locale", TrWeb do
@@ -123,22 +124,8 @@ defmodule TrWeb.Router do
 
   live_session :default,
     on_mount: [{TrWeb.Hooks.AllowEctoSandbox, :default}, {TrWeb.UserAuth, :mount_current_user}] do
-    # scope "/", TrWeb, host: ["local.redbeard.team", "redbeard.team"] do
-    #   pipe_through :browser
-
-    #   # live "/", BeardLive, :index
-    #   live "/", BlogLive, :index
-    #   live "/blog/search", SearchLive, :index
-
-    #   live "/blog/", BlogLive, :index
-    #   live "/blog/:id", PostLive, :show
-    # end
-
     scope "/", TrWeb do
       pipe_through :browser
-
-      # live "/", HomeLive, :index
-      live "/", BlogLive, :index
 
       live "/blog/search", SearchLive, :index
 
@@ -147,24 +134,10 @@ defmodule TrWeb.Router do
       live "/blog/", BlogLive, :index
       live "/blog/:id", PostLive, :show
     end
-
-    # scope "/:locale", TrWeb, host: ["local.redbeard.team", "redbeard.team"] do
-    #   pipe_through :browser
-
-    #   # live "/", BeardLive, :index
-    #   live "/", BlogLive, :index
-    #   live "/blog/search", SearchLive, :index
-
-    #   live "/blog/", BlogLive, :index
-    #   live "/blog/:id", PostLive, :show
-    # end
 
     scope "/:locale", TrWeb do
       pipe_through :browser
 
-      # live "/", HomeLive, :index
-      live "/", BlogLive, :index
-
       live "/blog/search", SearchLive, :index
 
       live "/labs", LabsLive, :index
@@ -172,6 +145,14 @@ defmodule TrWeb.Router do
       live "/blog/", BlogLive, :index
       live "/blog/:id", PostLive, :show
     end
+  end
+
+  # Declared after every single-segment route (/blog, /labs, /contact, /llms.txt,
+  # the feeds) because "/:locale" would otherwise capture them as a locale.
+  scope "/:locale", TrWeb do
+    pipe_through :browser
+
+    get "/", PageController, :home
   end
 
   scope "/admin", TrWeb do

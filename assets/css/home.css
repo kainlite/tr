@@ -1,0 +1,698 @@
+.lumen {
+  /* root.html.heex puts terminal colours on <body>; this block has to paint over them on its own,
+     and flow-root stops the nav's top margin from collapsing through and exposing them. */
+  display: flow-root;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.lumen-body.lumen-body {
+  /* Painted on <body> so the canvas (scrollbar gutter, overscroll) matches the page. The doubled class lifts
+     specificity above the Tailwind dark:bg-terminal-900 variant, which is (0,2,0); this file loads after it. */
+  background-color: var(--color-paper);
+}
+
+.lumen ::selection {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.lumen h1,
+.lumen h2,
+.lumen h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.lumen p,
+.lumen li,
+.lumen figure,
+.lumen blockquote {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.lumen ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lumen a,
+.lumen button {
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.lumen a:active,
+.lumen button:active {
+  transform: translateY(1px);
+}
+
+.lumen a:focus-visible,
+.lumen button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.lumen .lumen-hero,
+.lumen .lumen-products,
+.lumen .lumen-why,
+.lumen .lumen-quote,
+.lumen .lumen-about,
+.lumen .lumen-foot {
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
+.lumen .lumen-nav {
+  position: sticky;
+  top: var(--space-md);
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  width: auto;
+  margin-top: var(--space-md);
+  padding: 0 var(--gutter);
+  background: transparent;
+  border: 0;
+  /* The bar spans the full width but only the pill is solid; let clicks reach the page beside it. */
+  pointer-events: none;
+}
+
+.lumen .lumen-nav__pill {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  max-width: 100%;
+  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-sm);
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  text-transform: lowercase;
+  pointer-events: auto;
+}
+
+.lumen .lumen-nav__pill a,
+.lumen .lumen-nav__pill button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 var(--space-sm);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-decoration: none;
+  text-transform: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lumen .lumen-nav__pill a:focus-visible,
+.lumen .lumen-nav__pill button:focus-visible {
+  /* Drawn inside the item so the ring never runs into the pill's own border. */
+  outline-offset: -2px;
+}
+
+.lumen .lumen-nav__pill a:hover,
+.lumen .lumen-nav__pill button:hover {
+  background: transparent;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-nav__pill .lumen-nav__brand {
+  padding-right: var(--space-md);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.lumen .lumen-nav__pill a[hreflang] {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-nav__pill button {
+  position: relative;
+  padding: 0 var(--space-md);
+}
+
+.lumen .lumen-nav__pill button::before {
+  /* The visible outline is inset so the 44px tap target keeps the slimmer pill inside the nav. */
+  content: "";
+  position: absolute;
+  inset: var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.lumen .lumen-nav__pill button:hover::before {
+  border-color: currentColor;
+}
+
+.lumen .lumen-flash > [role="alert"] {
+  top: calc(var(--space-md) + 4.5rem);
+  right: var(--gutter);
+  padding: var(--space-md) var(--space-2xl) var(--space-md) var(--space-md);
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 0.75rem;
+  /* The component draws its edge with a Tailwind ring, which is a box-shadow. */
+  box-shadow: none;
+  color: var(--color-ink);
+}
+
+.lumen .lumen-flash [role="alert"] p {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.lumen .lumen-flash [role="alert"] > p:has(+ p) {
+  margin-bottom: var(--space-2xs);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-flash [role="alert"] button {
+  top: var(--space-2xs);
+  right: var(--space-2xs);
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  line-height: 1;
+}
+
+.lumen .lumen-flash [role="alert"] button:hover {
+  background-color: var(--color-paper-3);
+  color: var(--color-ink);
+}
+
+.lumen .lumen-flash [role="alert"] button span {
+  top: 0.75rem;
+  right: 0.75rem;
+  /* The component colours the icon black, which disappears on the Night palette. */
+  color: inherit;
+  opacity: 1;
+}
+
+.lumen .lumen-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-2xl);
+  align-items: center;
+  padding: var(--space-4xl) var(--gutter) var(--space-3xl);
+}
+
+.lumen .lumen-eyebrow {
+  margin: 0 0 var(--space-lg);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-hero__title {
+  font-size: var(--text-display);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+
+.lumen .lumen-verb {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+  text-decoration-skip-ink: auto;
+}
+
+.lumen .lumen-lede {
+  max-width: var(--measure);
+  margin: var(--space-xl) 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  text-transform: lowercase;
+}
+
+.lumen .lumen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.lumen a.lumen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-lg);
+  background-color: var(--color-accent);
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
+.lumen a.lumen-btn:hover {
+  color: var(--color-accent-ink);
+  opacity: 0.86;
+  text-decoration: none;
+}
+
+.lumen a.lumen-btn--quiet {
+  background-color: transparent;
+  border-color: var(--color-control);
+  color: var(--color-ink);
+}
+
+.lumen a.lumen-btn--quiet:hover {
+  border-color: currentColor;
+  color: var(--color-accent);
+  opacity: 1;
+  text-decoration: none;
+}
+
+.lumen .lumen-map {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  justify-self: center;
+}
+
+.lumen .lumen-map .wall {
+  fill: none;
+  stroke: var(--color-control);
+}
+
+.lumen .lumen-map .seg {
+  fill: var(--color-paper-3);
+  stroke: var(--color-rule);
+}
+
+.lumen .lumen-map .hole {
+  fill: none;
+  stroke: var(--color-control);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+}
+
+.lumen .lumen-map .lead {
+  fill: none;
+  stroke: var(--color-ink-3);
+}
+
+.lumen .lumen-map .hit {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.lumen .lumen-map .dot {
+  fill: var(--color-accent);
+}
+
+.lumen .lumen-map text {
+  fill: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-map text.on {
+  fill: var(--color-accent);
+  /* The address is hex; uppercasing would turn its 0x prefix into 0X. */
+  text-transform: none;
+}
+
+.lumen .lumen-products {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-md);
+  padding: 0 var(--gutter) var(--space-3xl);
+  scroll-margin-top: 6rem;
+}
+
+.lumen .lumen-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-xl);
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.75rem;
+}
+
+.lumen .lumen-card .lumen-eyebrow {
+  margin: 0;
+}
+
+.lumen .lumen-card__title {
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  text-transform: lowercase;
+}
+
+.lumen .lumen-card p:not(.lumen-eyebrow) {
+  color: var(--color-ink-2);
+  text-transform: lowercase;
+}
+
+.lumen .lumen-card a.lumen-btn {
+  align-self: flex-start;
+  margin-bottom: var(--space-md);
+}
+
+.lumen .lumen-shot {
+  margin-top: auto;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.5rem;
+}
+
+.lumen .lumen-shot img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.lumen .lumen-why {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3xl);
+  padding: var(--space-2xl) var(--gutter) var(--space-3xl);
+}
+
+.lumen .lumen-why__title {
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  text-transform: lowercase;
+}
+
+.lumen .lumen-why p {
+  max-width: var(--measure);
+  margin-bottom: var(--space-lg);
+  color: var(--color-ink-2);
+  text-transform: lowercase;
+}
+
+.lumen .lumen-posts {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  /* Long Spanish titles otherwise break after the hyphen in "on-call" on phones. */
+  text-wrap: balance;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-posts li {
+  margin: 0;
+}
+
+.lumen .lumen-posts a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--space-xs) 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.lumen .lumen-posts a:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-quote {
+  padding: var(--space-2xl) var(--gutter) var(--space-3xl);
+}
+
+.lumen .lumen-quote blockquote {
+  padding: 0;
+  border: 0;
+}
+
+.lumen .lumen-quote__text {
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+
+.lumen .lumen-quote__who {
+  margin-top: var(--space-lg);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+}
+
+.lumen .lumen-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-lg) var(--space-3xl);
+  align-items: baseline;
+  padding: var(--space-2xl) var(--gutter) var(--space-3xl);
+}
+
+.lumen .lumen-about h2 {
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  text-transform: lowercase;
+}
+
+.lumen .lumen-about p {
+  max-width: var(--measure);
+  color: var(--color-ink-2);
+  text-transform: lowercase;
+}
+
+.lumen .lumen-about .lumen-btn {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.lumen .lumen-foot {
+  padding: var(--space-3xl) var(--gutter) var(--space-2xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-foot__statement {
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  text-transform: lowercase;
+}
+
+.lumen .lumen-foot__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2xs);
+  /* Items carry their own side padding for the tap target; pull the row back so the first label lines up with the statement. */
+  margin: var(--space-md) 0 0 calc(var(--space-xs) * -1);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-foot__line > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-xs);
+  white-space: nowrap;
+}
+
+.lumen .lumen-foot__line a {
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+
+.lumen .lumen-foot__line a:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-foot__line a[href$="/users/settings"] {
+  /* An email address is not a label; uppercasing it changes what the visitor reads. */
+  text-transform: none;
+  /* A long address must wrap instead of being clipped on a narrow screen. */
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 60rem) {
+  .lumen .lumen-nav {
+    position: static;
+    padding: 0 var(--space-sm);
+  }
+
+  .lumen .lumen-nav__pill {
+    padding: var(--space-2xs);
+    border-radius: 1.5rem;
+  }
+
+  .lumen .lumen-nav__pill a {
+    padding: 0 var(--space-xs);
+  }
+
+  .lumen .lumen-nav__pill button {
+    padding: 0 var(--space-sm);
+  }
+
+  .lumen .lumen-flash > [role="alert"] {
+    /* The alert's background is translucent in Night, so floating it over the stacked hero makes both unreadable; keep it in flow. */
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin: var(--space-sm) var(--space-sm) 0;
+  }
+
+  .lumen .lumen-hero,
+  .lumen .lumen-products,
+  .lumen .lumen-why,
+  .lumen .lumen-about {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .lumen .lumen-hero {
+    padding-top: var(--space-3xl);
+  }
+
+  .lumen .lumen-hero__title {
+    /* The extra size helps from 375 up; at 320 it would orphan the last word, so cap it by width. */
+    font-size: min(calc(var(--text-display) * 1.1), 13vw);
+  }
+
+  .lumen .lumen-lede {
+    font-size: var(--text-base);
+  }
+
+  .lumen .lumen-card {
+    padding: var(--space-lg);
+  }
+
+  .lumen .lumen-about {
+    gap: var(--space-lg);
+  }
+
+  .lumen .lumen-about .lumen-btn {
+    grid-column: auto;
+  }
+
+  .lumen .lumen-map {
+    max-width: 22rem;
+    justify-self: start;
+  }
+
+  .lumen .lumen-map text {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 42rem) {
+  .lumen .lumen-nav__pill {
+    /* Eight items cannot share a row on a phone, and free wrapping leaves one of them alone on the last
+       row in either language; a fixed four-column grid under the wordmark keeps every row full. */
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    max-width: 30rem;
+  }
+
+  .lumen .lumen-nav__pill .lumen-nav__brand {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding: 0 var(--space-sm);
+  }
+
+  .lumen .lumen-nav__pill a,
+  .lumen .lumen-nav__pill button {
+    min-width: 0;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lumen *,
+  .lumen *::before,
+  .lumen *::after {
+    transition-duration: 1ms !important;
+  }
+}

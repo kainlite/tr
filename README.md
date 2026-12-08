@@ -42,6 +42,43 @@ Configuration:
   * `BREVO_API_KEY` (production): API key for the Brevo adapter that sends
     all outgoing email.
 
+## Company home page
+
+`/`, `/en` and `/es` render the Segfault company page, not the blog. The blog
+index is at `/blog` and `/:locale/blog`.
+
+Where it lives:
+
+  * `PageController.home/2` (`lib/tr_web/controllers/page_controller.ex`) sets
+    the page title, share description, canonical and hreflang links, and the
+    `lumen-body` canvas class.
+  * `lib/tr_web/controllers/page_html/home.html.heex` is the page.
+  * `lib/tr_web/components/layouts/home.html.heex` is its layout: nav, flash
+    messages, footer and the data the Cmd/Ctrl+K search palette reads.
+  * `lib/tr/company.ex` (`Tr.Company`) holds the products, testimonials and the
+    blog posts that back each principle.
+  * `assets/css/tokens.css` defines the colour, type and spacing tokens (Day on
+    `:root`, Night under `.dark`). `assets/css/home.css` styles the page and
+    references only those tokens; the rules are scoped under `.lumen`, with one
+    `.lumen-body` rule on `<body>` that sets the page canvas colour.
+
+Adding a product: add a map to `Tr.Company.products/0` (slug, name, audience,
+description, url, cta, image, image dimensions, image alt text), put the
+screenshot in `priv/static/images`, run `mix gettext.extract --merge`, and
+translate the new entries in `priv/gettext/es/LC_MESSAGES/default.po`. The
+image width and height must match the file; a test checks this. The grid
+takes the new card without template changes.
+
+Adding a testimonial: add a map (quote, name, role, company, product) to
+`Tr.Company.testimonials/0`. The section is rendered only when the list is not
+empty, so nothing shows until the first real entry exists. Never add a
+placeholder.
+
+Fonts (Instrument Serif, Geist, Geist Mono) are self-hosted in
+`priv/static/fonts`. The Content Security Policy (`lib/tr_web/plugs/csp.ex`)
+does not allow Google Fonts, so the fonts are served from this origin and no
+font CDN may be added.
+
 ## Learn more
 
   * Official website: https://www.phoenixframework.org/

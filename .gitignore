@@ -80,3 +80,6 @@ notes/
 
 # Python virtualenv for local security tooling (semgrep)
 .venv/
+
+.superpowers/
+.hallmark/

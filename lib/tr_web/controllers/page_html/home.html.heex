@@ -1,0 +1,105 @@
+<section class="lumen-hero">
+  <div class="lumen-hero__text">
+    <p class="lumen-eyebrow">SIGSEGV (11) · {gettext("Independent software company")}</p>
+    <h1 class="lumen-hero__title">
+      {gettext("Security-first software,")}
+      <span class="lumen-verb">{gettext("understood")}</span>
+      {gettext("in depth.")}
+    </h1>
+    <p class="lumen-lede">
+      {gettext(
+        "We design and operate products that help people solve real problems, built with security as the first requirement and a thorough understanding of the systems underneath."
+      )}
+    </p>
+    <div class="lumen-actions">
+      <a class="lumen-btn" href="#products">{gettext("View products")}</a>
+      <a class="lumen-btn lumen-btn--quiet" href={~p"/#{@locale}/contact"}>
+        {gettext("Contact us")}
+      </a>
+    </div>
+  </div>
+  <svg
+    class="lumen-map"
+    viewBox="0 0 420 420"
+    role="img"
+    aria-label={
+      gettext(
+        "Diagram of a process memory map with one access landing outside every mapped region"
+      )
+    }
+  >
+    <rect class="wall" x="150" y="20" width="120" height="380" rx="6" />
+    <rect class="seg" x="158" y="28" width="104" height="62" rx="3" />
+    <rect class="hole" x="158" y="98" width="104" height="96" rx="3" />
+    <rect class="seg" x="158" y="202" width="104" height="70" rx="3" />
+    <rect class="seg" x="158" y="280" width="104" height="48" rx="3" />
+    <rect class="seg" x="158" y="336" width="104" height="56" rx="3" />
+    <path class="lead" d="M150 59 H96" />
+    <text x="16" y="63">STACK</text>
+    <path class="lead" d="M150 237 H96" />
+    <text x="16" y="241">HEAP</text>
+    <path class="lead" d="M150 304 H96" />
+    <text x="16" y="308">DATA</text>
+    <path class="lead" d="M150 364 H96" />
+    <text x="16" y="368">TEXT</text>
+    <path class="hit" d="M400 146 H216" />
+    <circle class="dot" cx="210" cy="146" r="5" />
+    <text class="on" x="288" y="134">0x0000DEAD</text>
+    <text x="288" y="166">UNMAPPED</text>
+  </svg>
+</section>
+
+<section id="products" class="lumen-products">
+  <article :for={product <- @products} class="lumen-card">
+    <p class="lumen-eyebrow">{product.audience}</p>
+    <h2 class="lumen-card__title">{product.name}</h2>
+    <p>{product.description}</p>
+    <a class="lumen-btn" href={product.url} rel="noopener">{product.cta}</a>
+    <figure class="lumen-shot">
+      <img
+        src={TrWeb.Endpoint.static_path(product.image)}
+        alt={product.image_alt}
+        width={product.image_width}
+        height={product.image_height}
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+  </article>
+</section>
+
+<section class="lumen-why">
+  <div :for={principle <- @principles}>
+    <h2 class="lumen-why__title">{principle.title}</h2>
+    <p>{principle.body}</p>
+    <ul :if={principle.posts != []} class="lumen-posts">
+      <li :for={post <- principle.posts}>
+        <a href={post.path}>
+          <span>{post.title}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section :if={@testimonials != []}>
+  <figure :for={testimonial <- @testimonials} class="lumen-quote">
+    <blockquote>
+      <p class="lumen-quote__text">{testimonial.quote}</p>
+    </blockquote>
+    <figcaption class="lumen-quote__who">
+      {testimonial.name}, {testimonial.role}, {testimonial.company} · {testimonial.product}
+    </figcaption>
+  </figure>
+</section>
+
+<section class="lumen-about">
+  <h2>{gettext("About the name")}</h2>
+  <p>
+    {gettext(
+      "A segmentation fault occurs when a program accesses memory it should not. It is a reminder of what careful engineering prevents. Segfault was founded and is run by Gabriel Garrido."
+    )}
+  </p>
+  <a class="lumen-btn lumen-btn--quiet" href={~p"/#{@locale}/about"}>{gettext("About")}</a>
+</section>

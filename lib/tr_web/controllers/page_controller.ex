@@ -128,6 +128,37 @@ defmodule TrWeb.PageController do
     json_sitemap(conn, %{"locale" => "en"})
   end
 
+  def home(conn, _params) do
+    locale = Gettext.get_locale(TrWeb.Gettext)
+    other_locale = if locale == "en", do: "es", else: "en"
+    base = TrWeb.Endpoint.url()
+    testimonials = Map.get_lazy(conn.assigns, :testimonials, &Tr.Company.testimonials/0)
+
+    conn
+    |> assign(:page_title, gettext("SegFault: security-first software, understood in depth"))
+    |> assign(
+      :og_description,
+      gettext(
+        "Segfault is an independent software company. We build sreagent, AI-assisted incident investigation, and fretcade, guitar practice that listens."
+      )
+    )
+    |> assign(:og_url, base <> "/" <> locale)
+    |> assign(:og_hreflang_en, base <> "/en")
+    |> assign(:og_hreflang_es, base <> "/es")
+    |> assign(:og_image, url(~p"/images/og-home.png"))
+    |> assign(:og_schema, :organization)
+    |> assign(:hide_bmc, true)
+    |> assign(:body_class, "lumen-body")
+    |> assign(:preload_font, ~p"/fonts/instrument-serif-latin-400.woff2")
+    |> assign(:products, Tr.Company.products())
+    |> assign(:principles, Tr.Company.principles(locale))
+    |> assign(:testimonials, testimonials)
+    |> assign(:locale, locale)
+    |> assign(:other_locale, other_locale)
+    |> put_layout(html: {TrWeb.Layouts, :home})
+    |> render(:home)
+  end
+
   def privacy(conn, _params) do
     locale = Gettext.get_locale(TrWeb.Gettext)
 
@@ -189,12 +220,23 @@ defmodule TrWeb.PageController do
 
     other_posts = Enum.reject(en_posts, &(&1 in (already_listed ++ kubernetes_posts)))
 
+    products = Gettext.with_locale(TrWeb.Gettext, "en", &Tr.Company.products/0)
+
     content = """
     # SegFault
 
-    > Technical blog by Gabriel Garrido covering DevOps, Kubernetes, AWS, Terraform, Docker, CI/CD,
-    > SRE, GitHub Actions, Elixir, and cloud-native technologies. All articles include practical,
-    > hands-on examples with working code. Content is bilingual (English and Spanish).
+    > Segfault is an independent software company. It builds the products listed below and publishes
+    > a technical blog by Gabriel Garrido.
+
+    ## Products
+
+    #{render_product_list(products)}
+
+    ## Blog
+
+    The blog covers DevOps, Kubernetes, AWS, Terraform, Docker, CI/CD, SRE, GitHub Actions, Elixir,
+    and cloud-native technologies. All articles include practical, hands-on examples with working
+    code. Content is bilingual (English and Spanish).
 
     The blog features two comprehensive series: "DevOps from Zero to Hero" (20 articles from beginner
     to production-ready) and "SRE" (14 articles on advanced site reliability engineering). It also
@@ -220,6 +262,12 @@ defmodule TrWeb.PageController do
     conn
     |> put_resp_content_type("text/plain")
     |> send_resp(200, content)
+  end
+
+  defp render_product_list(products) do
+    Enum.map_join(products, "\n", fn product ->
+      "- [#{product.name}](#{product.url}): #{product.description}"
+    end)
   end
 
   defp render_post_list(posts, base_url) do

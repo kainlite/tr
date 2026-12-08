@@ -2,12 +2,20 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://segfault.pw/en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://segfault.pw/en" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://segfault.pw/es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://segfault.pw/en" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
     <loc>https://segfault.pw/en/blog</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://segfault.pw/en/blog" />
     <xhtml:link rel="alternate" hreflang="es" href="https://segfault.pw/es/blog" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://segfault.pw/en/blog" />
     <changefreq>daily</changefreq>
-    <priority>1.0</priority>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://segfault.pw/en/blog/tags</loc>

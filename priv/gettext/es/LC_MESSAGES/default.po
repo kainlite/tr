@@ -163,6 +163,7 @@ msgid "Log in"
 msgstr "Iniciar sesión"
 
 #: lib/tr_web/components/layouts/app.html.heex:175
+#: lib/tr_web/components/layouts/home.html.heex:58
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "Salir"
@@ -419,9 +420,11 @@ msgid "min read"
 msgstr "min de lectura"
 
 #: lib/tr_web/components/layouts/app.html.heex:96
+#: lib/tr_web/components/layouts/home.html.heex:9
+#: lib/tr_web/controllers/page_html/home.html.heex:104
 #, elixir-autogen, elixir-format
 msgid "About"
-msgstr ""
+msgstr "Acerca de"
 
 #: lib/tr_web/controllers/github_auth_controller.ex:57
 #: lib/tr_web/controllers/google_auth_controller.ex:57
@@ -430,9 +433,11 @@ msgid "Authentication failed, please try again"
 msgstr ""
 
 #: lib/tr_web/components/layouts/app.html.heex:47
+#: lib/tr_web/components/layouts/home.html.heex:7
+#: lib/tr_web/components/layouts/home.html.heex:42
 #, elixir-autogen, elixir-format
 msgid "Blog"
-msgstr ""
+msgstr "Blog"
 
 #: lib/tr_web/live/labs_live.ex:122
 #, elixir-autogen, elixir-format
@@ -450,9 +455,10 @@ msgid "Continue with Google"
 msgstr ""
 
 #: lib/tr_web/components/layouts/app.html.heex:154
+#: lib/tr_web/components/layouts/home.html.heex:52
 #, elixir-autogen, elixir-format
 msgid "Cookies"
-msgstr ""
+msgstr "Cookies"
 
 #: lib/tr_web/live/labs_live.ex:131
 #, elixir-autogen, elixir-format
@@ -480,9 +486,10 @@ msgid "Interactive Labs"
 msgstr ""
 
 #: lib/tr_web/components/layouts/app.html.heex:78
+#: lib/tr_web/components/layouts/home.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "Labs"
-msgstr ""
+msgstr "Labs"
 
 #: lib/tr_web/live/contact_live.ex:136
 #, elixir-autogen, elixir-format
@@ -516,9 +523,10 @@ msgid "Questions, corrections, or just want to say hi? Fill in the form and it l
 msgstr "¿Preguntas, correcciones o simplemente querés saludar? Completá el formulario y llega directo a mi casilla. Respondo todos los mensajes reales, generalmente en unos pocos días."
 
 #: lib/tr_web/components/layouts/app.html.heex:56
+#: lib/tr_web/components/layouts/home.html.heex:12
 #, elixir-autogen, elixir-format
 msgid "Search"
-msgstr ""
+msgstr "Buscar"
 
 #: lib/tr_web/live/contact_live.ex:154
 #, elixir-autogen, elixir-format
@@ -546,9 +554,10 @@ msgid "Thank you! Your message has been sent."
 msgstr "¡Gracias! Tu mensaje fue enviado."
 
 #: lib/tr_web/components/layouts/app.html.heex:137
+#: lib/tr_web/components/layouts/home.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "Theme"
-msgstr ""
+msgstr "Tema"
 
 #: lib/tr_web/live/contact_live.ex:51
 #, elixir-autogen, elixir-format
@@ -629,3 +638,149 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "updated"
 msgstr ""
+
+#: lib/tr_web/controllers/page_html/home.html.heex:100
+#, elixir-autogen, elixir-format
+msgid "A segmentation fault occurs when a program accesses memory it should not. It is a reminder of what careful engineering prevents. Segfault was founded and is run by Gabriel Garrido."
+msgstr "Un segmentation fault ocurre cuando un programa accede a memoria que no debería tocar. Es un recordatorio de lo que la ingeniería cuidadosa evita. Segfault fue fundada y está dirigida por Gabriel Garrido."
+
+#: lib/tr/company.ex:61
+#, elixir-autogen, elixir-format
+msgid "AI-assisted incident investigation. When an alert fires, sreagent analyses it against your existing observability stack and delivers a root cause with supporting evidence."
+msgstr "Investigación de incidentes asistida por IA. Cuando salta una alerta, sreagent la analiza contra tu stack de observabilidad actual y entrega una causa raíz con la evidencia que la respalda."
+
+#: lib/tr_web/controllers/page_html/home.html.heex:98
+#, elixir-autogen, elixir-format
+msgid "About the name"
+msgstr "Sobre el nombre"
+
+#: lib/tr_web/components/layouts/home.html.heex:10
+#: lib/tr_web/components/layouts/home.html.heex:45
+#, elixir-autogen, elixir-format
+msgid "Contact"
+msgstr "Contacto"
+
+#: lib/tr_web/controllers/page_html/home.html.heex:17
+#, elixir-autogen, elixir-format
+msgid "Contact us"
+msgstr "Contactanos"
+
+#: lib/tr_web/controllers/page_html/home.html.heex:26
+#, elixir-autogen, elixir-format
+msgid "Diagram of a process memory map with one access landing outside every mapped region"
+msgstr "Diagrama del mapa de memoria de un proceso, con un acceso que cae fuera de todas las regiones mapeadas"
+
+#: lib/tr/company.ex:77
+#, elixir-autogen, elixir-format
+msgid "For guitarists"
+msgstr "Para guitarristas"
+
+#: lib/tr/company.ex:59
+#, elixir-autogen, elixir-format
+msgid "For on-call and platform teams"
+msgstr "Para equipos de guardia y de plataforma"
+
+#: lib/tr_web/controllers/page_html/home.html.heex:3
+#, elixir-autogen, elixir-format
+msgid "Independent software company"
+msgstr "Empresa de software independiente"
+
+#: lib/tr_web/components/layouts/home.html.heex:38
+#, elixir-autogen, elixir-format
+msgid "Know how the system works before you ship it."
+msgstr "Entendé cómo funciona el sistema antes de publicarlo."
+
+#: lib/tr_web/components/layouts/home.html.heex:4
+#, elixir-autogen, elixir-format
+msgid "Main"
+msgstr "Principal"
+
+#: lib/tr_web/components/layouts/home.html.heex:46
+#, elixir-autogen, elixir-format
+msgid "Privacy"
+msgstr "Privacidad"
+
+#: lib/tr_web/components/layouts/home.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "Products"
+msgstr "Productos"
+
+#: lib/tr/company.ex:103
+#, elixir-autogen, elixir-format
+msgid "Security first."
+msgstr "La seguridad primero."
+
+#: lib/tr_web/controllers/page_html/home.html.heex:5
+#, elixir-autogen, elixir-format
+msgid "Security-first software,"
+msgstr "Software con la seguridad primero,"
+
+#: lib/tr_web/controllers/page_controller.ex:141
+#, elixir-autogen, elixir-format
+msgid "Segfault is an independent software company. We build sreagent, AI-assisted incident investigation, and fretcade, guitar practice that listens."
+msgstr "Segfault es una empresa de software independiente. Creamos sreagent, investigación de incidentes asistida por IA, y fretcade, práctica de guitarra que escucha."
+
+#: lib/tr/company.ex:79
+#, elixir-autogen, elixir-format
+msgid "Structured daily guitar practice. fretcade listens through your microphone, scores your playing, and adapts the routine to your progress."
+msgstr "Práctica de guitarra diaria y estructurada. fretcade escucha a través de tu micrófono, puntúa lo que tocás y adapta la rutina a tu progreso."
+
+#: lib/tr/company.ex:112
+#, elixir-autogen, elixir-format
+msgid "Understood in depth."
+msgstr "Entendido en profundidad."
+
+#: lib/tr_web/controllers/page_html/home.html.heex:15
+#, elixir-autogen, elixir-format
+msgid "View products"
+msgstr "Ver productos"
+
+#: lib/tr/company.ex:83
+#, elixir-autogen, elixir-format
+msgid "Visit fretcade.com"
+msgstr "Visitá fretcade.com"
+
+#: lib/tr/company.ex:65
+#, elixir-autogen, elixir-format
+msgid "Visit sreagent.app"
+msgstr "Visitá sreagent.app"
+
+#: lib/tr_web/controllers/page_html/home.html.heex:10
+#, elixir-autogen, elixir-format
+msgid "We design and operate products that help people solve real problems, built with security as the first requirement and a thorough understanding of the systems underneath."
+msgstr "Diseñamos y operamos productos que ayudan a la gente a resolver problemas reales, construidos con la seguridad como primer requisito y un entendimiento profundo de los sistemas sobre los que se apoyan."
+
+#: lib/tr/company.ex:114
+#, elixir-autogen, elixir-format
+msgid "We have published detailed, hands-on engineering material since 2018, and we only run systems in production that we can explain end to end."
+msgstr "Publicamos material de ingeniería detallado y práctico desde 2018, y en producción solo corremos sistemas que podemos explicar de punta a punta."
+
+#: lib/tr/company.ex:105
+#, elixir-autogen, elixir-format
+msgid "We test our own infrastructure the way an attacker would, and publish what we learn so others can defend against it."
+msgstr "Probamos nuestra propia infraestructura como lo haría un atacante, y publicamos lo que aprendemos para que otros puedan defenderse."
+
+#: lib/tr/company.ex:88
+#, elixir-autogen, elixir-format
+msgid "fretcade song player showing playback controls and guitar notation with tablature"
+msgstr "Reproductor de canciones de fretcade con los controles de reproducción y la notación de guitarra con tablatura"
+
+#: lib/tr_web/controllers/page_html/home.html.heex:7
+#, elixir-autogen, elixir-format
+msgid "in depth."
+msgstr "en profundidad."
+
+#: lib/tr/company.ex:70
+#, elixir-autogen, elixir-format
+msgid "sreagent investigation page showing a summary and root cause for a failing checkout service"
+msgstr "Página de investigación de sreagent con un resumen y la causa raíz de una falla en un servicio de checkout"
+
+#: lib/tr_web/controllers/page_html/home.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "understood"
+msgstr "entendido"
+
+#: lib/tr_web/controllers/page_controller.ex:138
+#, elixir-autogen, elixir-format
+msgid "SegFault: security-first software, understood in depth"
+msgstr "SegFault: software con la seguridad primero, entendido en profundidad"

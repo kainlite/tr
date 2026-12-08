@@ -45,6 +45,10 @@ COPY assets assets
 # Compile the project
 RUN mix compile
 
+# Build the stylesheet: layout assertions in the browser tests are meaningless
+# against an unstyled page. The JS bundle is built by the `mix test` alias.
+RUN mix tailwind.install --if-missing && mix tailwind default
+
 # Entrypoint: start Xvfb and chromedriver, then run the given command
 COPY <<'ENTRYPOINT_SCRIPT' /usr/local/bin/docker-entrypoint.sh
 #!/bin/bash

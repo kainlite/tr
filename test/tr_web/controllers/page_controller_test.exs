@@ -4,6 +4,12 @@ defmodule TrWeb.PageControllerTest do
   test "GET /", %{conn: conn} do
     conn = get(conn, ~p"/")
 
+    assert html_response(conn, 200) =~ "Security-first software,"
+  end
+
+  test "GET /blog", %{conn: conn} do
+    conn = get(conn, ~p"/blog")
+
     assert html_response(conn, 200) =~
              "DevOps, Linux, Containers, Kubernetes, and cloud technologies."
   end
@@ -20,6 +26,32 @@ defmodule TrWeb.PageControllerTest do
       assert body =~ "/en/blog/new-blog"
       assert body =~ "hreflang"
       assert body =~ "<loc>https://segfault.pw/en/contact</loc>"
+    end
+
+    test "lists the home page first, with both languages and a default", %{conn: conn} do
+      body = conn |> get("/sitemap.xml") |> response(200)
+
+      assert [_, home] =
+               Regex.run(~r{<url>\s*<loc>https://segfault.pw/en</loc>(.*?)</url>}s, body)
+
+      assert home =~ ~s(hreflang="en" href="https://segfault.pw/en")
+      assert home =~ ~s(hreflang="es" href="https://segfault.pw/es")
+      assert home =~ ~s(hreflang="x-default" href="https://segfault.pw/en")
+      assert home =~ "<changefreq>weekly</changefreq>"
+      assert home =~ "<priority>1.0</priority>"
+
+      {home_at, _} = :binary.match(body, "<loc>https://segfault.pw/en</loc>")
+      {blog_at, _} = :binary.match(body, "<loc>https://segfault.pw/en/blog</loc>")
+      assert home_at < blog_at
+    end
+
+    test "the blog entry ranks below the home page", %{conn: conn} do
+      body = conn |> get("/sitemap.xml") |> response(200)
+
+      assert [_, blog] =
+               Regex.run(~r{<loc>https://segfault.pw/en/blog</loc>(.*?)</url>}s, body)
+
+      assert blog =~ "<priority>0.9</priority>"
     end
 
     test "accesses the RSS feed in format xml", %{conn: conn} do
@@ -121,6 +153,45 @@ defmodule TrWeb.PageControllerTest do
       assert body =~ "## SRE Series"
       assert body =~ "## Optional"
     end
+
+    test "opens by describing the company, not just the blog", %{conn: conn} do
+      body = conn |> get("/llms.txt") |> response(200)
+
+      assert body =~
+               "> Segfault is an independent software company. It builds the products listed below"
+
+      assert body =~ "publishes\n> a technical blog by Gabriel Garrido"
+      refute body =~ "> Technical blog by Gabriel Garrido"
+    end
+
+    test "lists the products before the blog description and the series", %{conn: conn} do
+      body = conn |> get("/llms.txt") |> response(200)
+
+      assert body =~ "## Products"
+      assert body =~ "sreagent"
+      assert body =~ "https://www.sreagent.app"
+      assert body =~ "fretcade"
+      assert body =~ "https://fretcade.com"
+
+      {products_at, _} = :binary.match(body, "## Products")
+      {blog_at, _} = :binary.match(body, "## Blog")
+      {series_at, _} = :binary.match(body, "## DevOps from Zero to Hero Series")
+      {features_at, _} = :binary.match(body, "The blog features two comprehensive series")
+
+      assert products_at < blog_at
+      assert blog_at < features_at
+      assert features_at < series_at
+    end
+
+    test "has one line per product with its English description", %{conn: conn} do
+      body = conn |> get("/llms.txt") |> response(200)
+
+      products = Gettext.with_locale(TrWeb.Gettext, "en", &Tr.Company.products/0)
+
+      for product <- products do
+        assert body =~ "- [#{product.name}](#{product.url}): #{product.description}"
+      end
+    end
   end
 
   describe "GET /index.json" do
@@ -132,6 +203,31 @@ defmodule TrWeb.PageControllerTest do
                response(conn, 200),
                ~r/{\"version\":\"https\:\/\/jsonfeed.org\/version\/1\.1\"\,\"description\"\:\"Learn about DevOps\, Linux\,/
              )
+    end
+  end
+
+  describe "assets/js/app.js" do
+    setup do
+      %{js: File.read!("assets/js/app.js")}
+    end
+
+    test "neither cookie banner title is a greeting, both are Cookies", %{js: js} do
+      refute js =~ "Hello blogger!"
+      refute js =~ "Hola!"
+
+      titles =
+        ~r/consentModal:\s*\{\s*title:\s*"([^"]*)"/
+        |> Regex.scan(js, capture: :all_but_first)
+        |> List.flatten()
+
+      assert titles == ["Cookies", "Cookies"]
+    end
+
+    test "Spanish is chosen from the path, including the bare /es", %{js: js} do
+      assert js =~ ~r/window\.location\.pathname/
+      assert js =~ ~r/pathname\s*===\s*"\/es"/
+      assert js =~ ~r/pathname\.startsWith\(\s*"\/es\/"\s*\)/
+      refute js =~ ~r/indexOf\(\s*"\/es\/"\s*\)/
     end
   end
 end
