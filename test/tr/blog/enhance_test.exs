@@ -22,6 +22,21 @@ defmodule Tr.Blog.EnhanceTest do
            ] = toc
   end
 
+  test "names the heading anchor in the post's language" do
+    {en, _toc} = Enhance.process("<h2>Intro</h2>", "en")
+    {es, _toc} = Enhance.process("<h2>Intro</h2>", "es")
+
+    assert en =~ ~s(<a class="tr-anchor" href="#intro" aria-label="Link to this section">#</a>)
+    assert es =~ ~s(<a class="tr-anchor" href="#intro" aria-label="Enlace a esta sección">#</a>)
+  end
+
+  test "a Spanish post's anchors carry the Spanish name" do
+    post = Tr.Blog.get_post_by_id!("es", "lets-talk-gitops")
+
+    assert post.body =~ ~s(aria-label="Enlace a esta sección")
+    refute post.body =~ "Link to this section"
+  end
+
   test "deduplicates repeated heading ids" do
     {_body, toc} = Enhance.process("<h2>Setup</h2><h2>Setup</h2>")
     assert Enum.map(toc, & &1.id) == ["setup", "setup-2"]
@@ -68,6 +83,83 @@ defmodule Tr.Blog.EnhanceTest do
     assert body =~ ~s(class="mx-auto")
     assert body =~ ~s(style="max-height: 450px;")
     refute body =~ "{:"
+  end
+
+  @box ~s(<div class="tr-table" tabindex="0" role="region" aria-label="Scrollable table">)
+
+  test "wraps every table in a focusable, named box that scrolls sideways, keeping the table intact" do
+    table =
+      "<table>\n<thead>\n<tr><th>a</th></tr>\n</thead>\n<tbody><tr><td>1</td></tr></tbody>\n</table>"
+
+    {body, _toc} = Enhance.process("<p>x</p>\n" <> table <> "\n<p>y</p>\n" <> table)
+
+    assert body ==
+             "<p>x</p>\n" <> @box <> table <> "</div>\n<p>y</p>\n" <> @box <> table <> "</div>"
+  end
+
+  test "names the box in the post's language" do
+    {body, _toc} = Enhance.process("<table><tr><td>1</td></tr></table>", "es")
+
+    assert body =~
+             ~s(<div class="tr-table" tabindex="0" role="region" aria-label="Tabla desplazable">)
+  end
+
+  test "wraps a table that carries attributes, and keeps them and the column alignment" do
+    md = "| a | b |\n|:--|--:|\n| 1 | 2 |\n"
+    html = String.replace(Earmark.as_html!(md), "<table>", ~s(<table class="x">))
+
+    {body, _toc} = Enhance.process(html)
+
+    assert body =~ @box <> ~s(<table class="x">)
+    assert body =~ ~s(style="text-align: left;")
+    assert body =~ ~s(style="text-align: right;")
+    assert length(Regex.scan(~r/class="tr-table"/, body)) == 1
+    assert body =~ ~r{</table>\s*</div>}
+  end
+
+  test "wraps a table inside a list item" do
+    {body, _toc} =
+      Enhance.process(Earmark.as_html!("* item\n\n  | a | b |\n  |---|---|\n  | 1 | 2 |\n"))
+
+    assert body =~ ~r{<li>.*#{Regex.escape(@box)}\s*<table>.*</table></div>.*</li>}s
+  end
+
+  test "wraps a table inside a callout" do
+    {body, _toc} =
+      Enhance.process(
+        Earmark.as_html!("> [!NOTE]\n> Look:\n>\n> | a | b |\n> |---|---|\n> | 1 | 2 |\n")
+      )
+
+    assert body =~ ~s(<div class="tr-callout tr-callout-note">)
+
+    assert body =~
+             ~r{<div class="tr-callout-body">.*#{Regex.escape(@box)}\s*<table>.*</table></div>}s
+
+    refute body =~ "[!NOTE]"
+  end
+
+  test "leaves a literal <table> in a code span or a fenced block alone" do
+    md = "Use `<table>` here.\n\n```html\n<table><tr><td>x</td></tr></table>\n```\n"
+    {body, _toc} = Enhance.process(Earmark.as_html!(md))
+
+    assert body =~ ~s(<code class="inline">&lt;table&gt;</code>)
+    assert body =~ "&lt;table&gt;&lt;tr&gt;"
+    refute body =~ "tr-table"
+  end
+
+  test "leaves words that merely start with table alone" do
+    {body, _toc} = Enhance.process("<tablet>no</tablet>")
+    assert body == "<tablet>no</tablet>"
+  end
+
+  test "the one post with a table renders it inside the scrolling box" do
+    for {lang, label} <- [{"en", "Scrollable table"}, {"es", "Tabla desplazable"}] do
+      post = Tr.Blog.get_post_by_id!(lang, "lets-talk-gitops")
+      box = ~s(<div class="tr-table" tabindex="0" role="region" aria-label="#{label}">)
+
+      assert post.body =~ box <> "<table"
+      refute post.body =~ ~r{(?<!#{Regex.escape(box)})<table}
+    end
   end
 
   test "no headings yields an empty toc and unchanged body" do

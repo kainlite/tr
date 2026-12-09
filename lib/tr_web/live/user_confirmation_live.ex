@@ -5,11 +5,23 @@ defmodule TrWeb.UserConfirmationLive do
 
   def render(%{live_action: :edit} = assigns) do
     ~H"""
-    <div class="mx-auto max-w-sm">
-      <.header class="text-center">{gettext("Confirm Account")}</.header>
+    <div class="lumen-page lumen-narrow">
+      <header class="lumen-page-head">
+        <h1 class="lumen-page-title">{gettext("Confirm Account")}</h1>
+      </header>
 
-      <.simple_form for={@form} id="confirmation_form" phx-submit="confirm_account">
-        <.input field={@form[:token]} type="hidden" />
+      <.simple_form
+        for={@form}
+        id="confirmation_form"
+        class="lumen-form"
+        phx-submit="confirm_account"
+      >
+        <input
+          type="hidden"
+          name={@form[:token].name}
+          id={@form[:token].id}
+          value={@form[:token].value}
+        />
         <:actions>
           <.button phx-disable-with={gettext("Confirming...")} class="w-full">
             {gettext("Confirm my account")}
@@ -17,9 +29,9 @@ defmodule TrWeb.UserConfirmationLive do
         </:actions>
       </.simple_form>
 
-      <p class="text-center mt-4">
+      <p class="lumen-note">
         <.link href={~p"/users/register"}>{gettext("Register")}</.link>
-        | <.link href={~p"/users/log_in"}>{gettext("Log in")}</.link>
+        <.link href={~p"/users/log_in"}>{gettext("Log in")}</.link>
       </p>
     </div>
     """

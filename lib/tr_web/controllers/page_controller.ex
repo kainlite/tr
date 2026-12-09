@@ -3,26 +3,46 @@ defmodule TrWeb.PageController do
 
   alias Tr.Blog
 
+  @locales TrWeb.Locale.locales()
+
   plug :put_layout,
        false when action in [:rss_feed, :xml_sitemap, :json_sitemap, :llms_txt, :lab_badge]
 
-  # Embeddable "completed track" SVG badge (shields.io style) for READMEs/sites.
+  # Embeddable "completed track" SVG badge for READMEs and other sites. It is an image served on its
+  # own, so it cannot read the site's CSS variables: its colours are the Night palette's tokens
+  # (tokens.css, under .dark), turned into hex when this module compiles.
+  @badge_night %{
+    paper_2: TrWeb.Tokens.hex(:night, "--color-paper-2"),
+    paper_3: TrWeb.Tokens.hex(:night, "--color-paper-3"),
+    control: TrWeb.Tokens.hex(:night, "--color-control"),
+    ink: TrWeb.Tokens.hex(:night, "--color-ink"),
+    ink_2: TrWeb.Tokens.hex(:night, "--color-ink-2"),
+    accent: TrWeb.Tokens.hex(:night, "--color-accent"),
+    accent_ink: TrWeb.Tokens.hex(:night, "--color-accent-ink")
+  }
+
+  @doc false
+  def badge_palette, do: @badge_night
+
   def lab_badge(conn, %{"slug" => slug}) do
     slug = String.replace_suffix(slug, ".svg", "")
     track = Enum.find(Tr.Labs.tracks(), &(&1.slug == slug))
 
-    right = if track, do: "#{track.title} ✓", else: "unknown track"
-    color = if track, do: "#2ea043", else: "#9f9f9f"
+    {right, fill, ink} =
+      if track,
+        do: {"#{track.title} ✓", @badge_night.accent, @badge_night.accent_ink},
+        else: {"unknown track", @badge_night.paper_3, @badge_night.ink_2}
 
     conn
     |> put_resp_content_type("image/svg+xml")
     |> put_resp_header("cache-control", "public, max-age=3600")
-    |> send_resp(200, badge_svg("SegFault Labs", right, color))
+    |> send_resp(200, badge_svg("SegFault Labs", right, fill, ink))
   end
 
-  defp badge_svg(left, right, color) do
-    lw = round(String.length(left) * 6.7) + 16
-    rw = round(String.length(right) * 6.7) + 16
+  # Widths are estimated for an 11px monospace face, 0.6em per character.
+  defp badge_svg(left, right, fill, ink) do
+    lw = round(String.length(left) * 6.6) + 20
+    rw = round(String.length(right) * 6.6) + 20
     w = lw + rw
 
     e = fn s ->
@@ -34,14 +54,15 @@ defmodule TrWeb.PageController do
 
     """
     <svg xmlns="http://www.w3.org/2000/svg" width="#{w}" height="20" role="img" aria-label="#{e.(left)}: #{e.(right)}">
-      <clipPath id="r"><rect width="#{w}" height="20" rx="3"/></clipPath>
+      <clipPath id="r"><rect width="#{w}" height="20" rx="10"/></clipPath>
       <g clip-path="url(#r)">
-        <rect width="#{lw}" height="20" fill="#333"/>
-        <rect x="#{lw}" width="#{rw}" height="20" fill="#{color}"/>
+        <rect width="#{lw}" height="20" fill="#{@badge_night.paper_2}"/>
+        <rect x="#{lw}" width="#{rw}" height="20" fill="#{fill}"/>
       </g>
-      <g fill="#fff" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
-        <text x="#{div(lw, 2)}" y="14">#{e.(left)}</text>
-        <text x="#{lw + div(rw, 2)}" y="14">#{e.(right)}</text>
+      <rect x="0.5" y="0.5" width="#{w - 1}" height="19" rx="9.5" fill="none" stroke="#{@badge_night.control}"/>
+      <g font-family="monospace" font-size="11" text-anchor="middle">
+        <text x="#{div(lw, 2)}" y="14" fill="#{@badge_night.ink}">#{e.(left)}</text>
+        <text x="#{lw + div(rw, 2)}" y="14" fill="#{ink}">#{e.(right)}</text>
       </g>
     </svg>
     """
@@ -128,6 +149,15 @@ defmodule TrWeb.PageController do
     json_sitemap(conn, %{"locale" => "en"})
   end
 
+  # "/:locale" matches any single-segment path, so an unknown one would otherwise get the home page
+  # with a 200 (a soft 404). Only the two languages are the home page; any other segment is answered
+  # exactly as an unmatched path is (NoRouteError: the 404 page, not re-raised or logged as an error).
+  # Path params only: a `?locale=` query on "/" must not turn the home page into a 404.
+  def home(%Plug.Conn{path_params: %{"locale" => locale}} = conn, _params)
+      when locale not in @locales do
+    raise Phoenix.Router.NoRouteError, conn: conn, router: TrWeb.Router
+  end
+
   def home(conn, _params) do
     locale = Gettext.get_locale(TrWeb.Gettext)
     other_locale = if locale == "en", do: "es", else: "en"
@@ -147,8 +177,6 @@ defmodule TrWeb.PageController do
     |> assign(:og_hreflang_es, base <> "/es")
     |> assign(:og_image, url(~p"/images/og-home.png"))
     |> assign(:og_schema, :organization)
-    |> assign(:hide_bmc, true)
-    |> assign(:body_class, "lumen-body")
     |> assign(:preload_font, ~p"/fonts/instrument-serif-latin-400.woff2")
     |> assign(:products, Tr.Company.products())
     |> assign(:principles, Tr.Company.principles(locale))

@@ -1,5 +1,16 @@
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-  <%= for post <- @posts do %>
-    {TrWeb.PostComponent.render_post_card(%{post: post})}
-  <% end %>
+<div class="lumen-page">
+  <header class="lumen-page-head">
+    <p class="lumen-eyebrow">
+      <a href={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog/tags"}>
+        {gettext("Tags")}
+      </a>
+    </p>
+    <h1 class="lumen-page-title">{@conn.params["tag"]}</h1>
+  </header>
+
+  <div id="posts" class="lumen-rows">
+    <%= for post <- @posts do %>
+      {TrWeb.PostComponent.render_post_card(%{post: post})}
+    <% end %>
+  </div>
 </div>

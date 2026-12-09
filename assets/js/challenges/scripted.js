@@ -6,8 +6,28 @@
 // Real execution is handled by the (heavier) v86 runner.
 
 import { recordSolve } from "./activity.js";
+import { fill, uiStrings } from "../ui-strings.js";
 
 const STORAGE_PREFIX = "tr:challenge:";
+
+// The runner's own words; the page's translated ones replace them (see ui-strings.js).
+const ENGLISH = {
+  title: "Challenge",
+  input: "terminal command input",
+  hint: "Hint",
+  reset: "Reset",
+  history: "history",
+  help: "type {help} for a hint",
+  already_solved: "Challenge already solved.",
+  solved_badge: "solved ✓",
+  step: "step {n} / {total}",
+  hint_line: "hint: {hint}",
+  solved: "Solved!",
+  not_quite: "Not quite, that command doesn't satisfy this step.",
+  complete: "Challenge complete.",
+  retry_short: "type 'reset' to retry",
+  retry_long: "solved, type 'reset' to try again",
+};
 
 function asRegexList(match) {
   const list = Array.isArray(match) ? match : [match];
@@ -38,6 +58,7 @@ export class ScriptedRunner {
     this.attempts = 0;
     this.history = [];
     this.histIndex = 0;
+    this.words = uiStrings("challenge", ENGLISH);
   }
 
   load() {
@@ -61,12 +82,12 @@ export class ScriptedRunner {
 
   render() {
     const d = this.def;
+    const w = this.words;
     const prompt = d.prompt || "$ ";
     this.el.classList.add("tr-challenge", "tr-scripted");
     this.el.innerHTML = `
       <div class="tr-term-bar">
-        <span class="tr-term-dots"><i></i><i></i><i></i></span>
-        <span class="tr-term-name">${escapeHtml(d.title || "Challenge")}</span>
+        <span class="tr-term-name">${escapeHtml(d.title || w.title)}</span>
         <span class="tr-term-steps" data-role="steps"></span>
       </div>
       <div class="tr-term-progress"><span data-role="bar"></span></div>
@@ -77,15 +98,15 @@ export class ScriptedRunner {
           <span class="tr-term-ps">${escapeHtml(prompt)}</span>
           <input class="tr-term-in" data-role="input" type="text" spellcheck="false"
                  autocapitalize="off" autocomplete="off" autocorrect="off"
-                 aria-label="terminal command input" />
+                 aria-label="${escapeHtml(w.input)}" />
         </div>
       </div>
       <div class="tr-term-foot">
         <div class="tr-term-foot-btns">
-          <button type="button" class="tr-term-btn" data-role="hint">Hint</button>
-          <button type="button" class="tr-term-btn" data-role="reset">Reset</button>
+          <button type="button" class="lumen-btn lumen-btn--quiet" data-role="hint">${escapeHtml(w.hint)}</button>
+          <button type="button" class="lumen-btn lumen-btn--quiet" data-role="reset">${escapeHtml(w.reset)}</button>
         </div>
-        <span class="tr-term-tip">↑ ↓ history &middot; type <b>help</b> for a hint</span>
+        <span class="tr-term-tip">↑ ↓ ${escapeHtml(w.history)} &middot; ${fill(escapeHtml(w.help), { help: "<b>help</b>" })}</span>
       </div>`;
 
     this.term = this.el.querySelector('[data-role="term"]');
@@ -108,7 +129,7 @@ export class ScriptedRunner {
 
     if (d.intro) this.print(d.intro, "muted");
     if (this.solved) {
-      this.print(this.def.done || "Challenge already solved.", "ok");
+      this.print(this.def.done || this.words.already_solved, "ok");
       this.markSolved();
     } else {
       this.printInstruction();
@@ -141,10 +162,13 @@ export class ScriptedRunner {
     const done = Math.min(this.stepIndex, total);
     this.barEl.style.width = Math.round((done / total) * 100) + "%";
     if (this.solved) {
-      this.stepsEl.textContent = "solved ✓";
+      this.stepsEl.textContent = this.words.solved_badge;
       this.stepsEl.className = "tr-term-steps tr-term-steps-ok";
     } else {
-      this.stepsEl.textContent = `step ${Math.min(this.stepIndex + 1, total)} / ${total}`;
+      this.stepsEl.textContent = fill(this.words.step, {
+        n: Math.min(this.stepIndex + 1, total),
+        total,
+      });
       this.stepsEl.className = "tr-term-steps";
     }
   }
@@ -157,7 +181,7 @@ export class ScriptedRunner {
 
   showHint() {
     const step = this.currentStep();
-    if (step && step.hint) this.print("hint: " + step.hint, "hint");
+    if (step && step.hint) this.print(fill(this.words.hint_line, { hint: step.hint }), "hint");
     this.input.focus();
   }
 
@@ -216,7 +240,7 @@ export class ScriptedRunner {
       this.save();
       this.updateProgress();
       if (this.stepIndex >= this.steps.length) {
-        this.print(this.def.done || "Solved!", "ok");
+        this.print(this.def.done || this.words.solved, "ok");
         this.solved = true;
         this.save();
         recordSolve(this.def.id);
@@ -226,16 +250,20 @@ export class ScriptedRunner {
       }
     } else {
       this.attempts += 1;
-      this.print(step.fail || "Not quite, that command doesn't satisfy this step.", "err");
-      if (this.attempts >= 2 && step.hint) this.print("hint: " + step.hint, "hint");
+      this.print(step.fail || this.words.not_quite, "err");
+      if (this.attempts >= 2 && step.hint) {
+        this.print(fill(this.words.hint_line, { hint: step.hint }), "hint");
+      }
     }
   }
 
   markSolved() {
     this.solved = true;
-    this.instructionEl.textContent = this.def.done || "Challenge complete.";
+    this.instructionEl.textContent = this.def.done || this.words.complete;
     this.instructionEl.classList.add("tr-term-task-ok");
-    this.input.setAttribute("placeholder", "solved, type 'reset' to try again");
+    // A phone-width command line cannot show the long sentence whole, so it gets the short one.
+    const narrow = window.matchMedia("(max-width: 40rem)").matches;
+    this.input.setAttribute("placeholder", narrow ? this.words.retry_short : this.words.retry_long);
     this.el.classList.add("tr-solved");
     this.updateProgress();
   }

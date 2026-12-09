@@ -1,16 +1,8 @@
 defmodule TrWeb.HomeControllerTest do
   use TrWeb.ConnCase, async: false
 
+  import Phoenix.LiveViewTest
   import Tr.AccountsFixtures
-
-  @proof_ids ~w(
-    breaking-and-defending-kubernetes-attacking-your-own-cluster
-    breaking-and-defending-kubernetes-detecting-what-we-just-did
-    breaking-and-defending-kubernetes-threat-modelling-atlantis
-    devops-from-zero-to-hero-incident-response
-    devops-from-zero-to-hero-security-hardening
-    devops-from-zero-to-hero-observability
-  )
 
   @title "SegFault: security-first software, understood in depth"
 
@@ -104,6 +96,7 @@ defmodule TrWeb.HomeControllerTest do
       refute body =~ "Security first."
       refute body =~ "Know how the system works"
       refute body =~ "Visit sreagent.app"
+      refute body =~ "All security posts"
     end
 
     test "the share description is Spanish", %{conn: conn} do
@@ -114,11 +107,24 @@ defmodule TrWeb.HomeControllerTest do
     end
   end
 
-  describe "GET /fr" do
-    test "serves the English page", %{conn: conn} do
-      body = conn |> get("/fr") |> html_response(200)
+  describe "single segments that are not a language" do
+    test "/fr and /no-such-page get the 404 page, not the home page", %{conn: conn} do
+      for path <- ~w(/fr /no-such-page /admin /EN) do
+        conn = get(conn, path)
+        body = html_response(conn, 404)
 
-      assert body =~ "Security-first software,"
+        refute body =~ "Security-first software,", "#{path} served the home page"
+        document = Floki.parse_document!(body)
+        assert [_] = Floki.find(document, ".lumen-eyebrow .lumen-addr")
+        assert [_] = Floki.find(document, "main h1.lumen-page-title")
+      end
+    end
+
+    test "/, /en and /es are still the home page", %{conn: conn} do
+      for path <- ~w(/ /en /es /en/ /?locale=fr) do
+        assert conn |> get(path) |> html_response(200) =~ "lumen-hero",
+               "#{path} is no longer the home page"
+      end
     end
   end
 
@@ -128,6 +134,7 @@ defmodule TrWeb.HomeControllerTest do
 
       refute body =~ "Security-first software,"
       assert body =~ "DevOps, Linux, Containers, Kubernetes, and cloud technologies."
+      assert body =~ ~s(data-role="featured")
     end
 
     test "labs, contact and the xml and text feeds are not shadowed", %{conn: conn} do
@@ -183,7 +190,8 @@ defmodule TrWeb.HomeControllerTest do
       assert body =~ ~s("@type":"Organization")
       assert body =~ ~s("name":"SegFault")
       assert body =~ ~s("founder":{"@type":"Person","name":"Gabriel Garrido"})
-      assert body =~ "/android-chrome-512x512.png"
+      # The owner's logo (2026-12-08) replaced the favicon-sized mark as the Organization logo.
+      assert String.ends_with?(json_ld(body)["logo"], "/images/segfault-logo.png")
       refute body =~ "TechArticle"
     end
 
@@ -214,10 +222,28 @@ defmodule TrWeb.HomeControllerTest do
       end
     end
 
-    test "no Buy Me a Coffee widget", %{conn: conn} do
-      body = conn |> get(~p"/") |> html_response(200)
+    test "no donation prompt on any page: the widget and the support links are gone", %{
+      conn: conn
+    } do
+      {:ok, _lv, post} = live(conn, ~p"/en/blog/new-blog")
 
-      refute body =~ "buymeacoffee"
+      pages =
+        for path <- ~w(/ /en /es /en/blog /es/blog /en/blog/new-blog /es/blog/new-blog /en/labs
+                       /en/contact /en/blog/tags /en/no-such/page /en/about /es/about),
+            do: {path, conn |> get(path) |> Map.fetch!(:resp_body)}
+
+      for {path, body} <- [{"/en/blog/new-blog (connected)", post} | pages] do
+        for prompt <- [
+              "buymeacoffee",
+              "BMC-Widget",
+              "Buy Me a Coffee",
+              "Support this blog",
+              "Apoyá este blog",
+              "github.com/sponsors/kainlite\""
+            ] do
+          refute body =~ prompt, "#{path} still has #{prompt}"
+        end
+      end
     end
 
     test "preloads the headline font", %{conn: conn} do
@@ -228,35 +254,84 @@ defmodule TrWeb.HomeControllerTest do
       assert body =~ ~r/rel="preload"[^>]*type="font\/woff2"[^>]*crossorigin/s
     end
 
-    test "a blog post keeps TechArticle and the widget, and preloads nothing", %{conn: conn} do
+    test "a blog post keeps TechArticle and preloads nothing", %{conn: conn} do
       body = conn |> get(~p"/en/blog/new-blog") |> html_response(200)
 
       assert body =~ "TechArticle"
-      assert body =~ "buymeacoffee"
       refute body =~ ~s(rel="preload")
     end
   end
 
   describe "proof posts" do
-    test "links the configured posts that exist and nothing else", %{conn: conn} do
+    test "links the configured posts that exist, at most eight each, and nothing else", %{
+      conn: conn
+    } do
       body = conn |> get(~p"/en") |> html_response(200)
 
       published = MapSet.new(Tr.Blog.posts("en"), & &1.id)
-      expected = Enum.filter(@proof_ids, &MapSet.member?(published, &1))
+      proof_ids = Tr.Company.proof_post_ids(:security) ++ Tr.Company.proof_post_ids(:depth)
+
+      expected =
+        Enum.flat_map([:security, :depth], fn principle ->
+          principle
+          |> Tr.Company.proof_post_ids()
+          |> Enum.filter(&MapSet.member?(published, &1))
+          |> Enum.take(8)
+        end)
 
       assert "devops-from-zero-to-hero-observability" in expected
       assert body =~ ~s(href="/en/blog/devops-from-zero-to-hero-observability")
 
+      # The shared footer links the tag index, which shares the /blog/ prefix but is not a post.
       linked =
         ~r/href="\/en\/blog\/([^"\/]+)"/
         |> Regex.scan(body, capture: :all_but_first)
         |> List.flatten()
+        |> Enum.reject(&(&1 == "tags"))
 
+      assert body =~ ~s(href="/en/blog/tags")
       assert Enum.sort(linked) == Enum.sort(expected)
 
-      for id <- @proof_ids -- expected do
+      for id <- proof_ids -- expected do
         refute body =~ ~s(href="/en/blog/#{id}")
       end
+    end
+
+    test "each list is followed by a link to all of its posts, in each language", %{conn: conn} do
+      for {locale, security, all} <- [
+            {"en", "All security posts", "All posts"},
+            {"es", "Todos los artículos de seguridad", "Todos los artículos"}
+          ] do
+        [section] =
+          conn
+          |> get("/#{locale}")
+          |> html_response(200)
+          |> Floki.parse_document!()
+          |> Floki.find("section.lumen-why")
+
+        [security_link] = Floki.find(section, "a[href='/#{locale}/blog/tags/security']")
+        [all_link] = Floki.find(section, "a[href='/#{locale}/blog']")
+
+        assert Floki.text(security_link) =~ security
+        assert Floki.text(all_link) =~ all
+      end
+    end
+
+    test "the security list shows the first article and comes before the depth list", %{
+      conn: conn
+    } do
+      body = conn |> get(~p"/en") |> html_response(200)
+
+      {security_at, _} =
+        :binary.match(
+          body,
+          ~s(href="/en/blog/breaking-and-defending-kubernetes-attacking-your-own-cluster")
+        )
+
+      {depth_at, _} =
+        :binary.match(body, ~s(href="/en/blog/devops-from-zero-to-hero-incident-response"))
+
+      assert security_at < depth_at
     end
 
     test "link text drops the series prefix", %{conn: conn} do
@@ -386,8 +461,8 @@ defmodule TrWeb.HomeControllerTest do
       assert conn |> get("/es") |> html_response(200) =~ ~s(<html lang="es")
     end
 
-    test "an unknown locale falls back to English", %{conn: conn} do
-      assert conn |> get("/fr") |> html_response(200) =~ ~s(<html lang="en")
+    test "an unknown locale is a 404 page in English", %{conn: conn} do
+      assert conn |> get("/fr") |> html_response(404) =~ ~s(<html lang="en")
     end
 
     test "a blog page follows the locale in the path", %{conn: conn} do
@@ -407,12 +482,13 @@ defmodule TrWeb.HomeControllerTest do
       assert tag =~ "font-sans"
     end
 
-    test "a blog page does not get it", %{conn: conn} do
+    test "a blog page gets the same canvas now that every page shares the shell", %{conn: conn} do
       body = conn |> get(~p"/en/blog/new-blog") |> html_response(200)
 
       [tag] = Regex.run(~r/<body[^>]*>/, body)
-      refute tag =~ "lumen-body"
+      assert tag =~ "lumen-body"
       assert tag =~ "font-sans"
+      refute tag =~ "bg-terminal"
     end
   end
 

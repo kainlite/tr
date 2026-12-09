@@ -124,7 +124,7 @@ defmodule TrWeb.Integration.HomeIntegrationTest do
       assert headline(session) == @en_headline
     end
 
-    test "navigates to the blog, back through the sidebar logo, and to Spanish", %{
+    test "navigates to the blog, back through the nav wordmark, and to Spanish", %{
       session: session
     } do
       session =
@@ -132,7 +132,7 @@ defmodule TrWeb.Integration.HomeIntegrationTest do
         |> visit("/en")
         |> click(css("#{@nav} a[href='/en/blog']"))
         |> await_path("/en/blog")
-        |> click(css("#sidebar a[href='/en']"))
+        |> click(css("#{@nav} a.lumen-nav__brand[href='/en']"))
         |> await_path("/en")
         |> await_headline(@en_headline)
         |> click(css("#{@nav} a[hreflang='es']"))

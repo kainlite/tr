@@ -5,18 +5,20 @@ defmodule TrWeb.UserSettingsLive do
 
   def render(assigns) do
     ~H"""
-    <div class="max-w-lg mx-auto">
-      <div class="font-mono text-accent-light dark:text-accent mb-4">$ settings --user</div>
-      <.header class="text-center dark:text-zinc-100">
-        {gettext("Account Settings")}
-        <:subtitle>{gettext("Manage your account email address and password settings")}</:subtitle>
-      </.header>
+    <div class="lumen-page lumen-narrow">
+      <header class="lumen-page-head">
+        <h1 class="lumen-page-title">{gettext("Account Settings")}</h1>
+        <p class="lumen-page-lede">
+          {gettext("Manage your account email address and password settings")}
+        </p>
+      </header>
 
-      <div class="space-y-8 divide-y divide-terminal-300 dark:divide-terminal-600">
-        <div>
+      <div class="lumen-sections">
+        <section>
           <.simple_form
             for={@display_name_form}
             id="display_name_form"
+            class="lumen-form"
             phx-submit="update_display_name"
           >
             <.input
@@ -27,85 +29,93 @@ defmodule TrWeb.UserSettingsLive do
               required
             />
             <:actions>
-              <.button phx-disable-with="Changing...">{gettext("Change display name")}</.button>
+              <.button phx-disable-with={gettext("Changing...")}>{gettext("Change display name")}</.button>
             </:actions>
           </.simple_form>
-        </div>
-        <div>
+        </section>
+        <section>
           <.simple_form
             for={@email_form}
             id="email_form"
+            class="lumen-form"
             phx-submit="update_email"
             phx-change="validate_email"
           >
-            <.input field={@email_form[:email]} type="email" label="Email" required />
+            <.input field={@email_form[:email]} type="email" label={gettext("Email")} required />
             <.input
               field={@email_form[:current_password]}
               name="current_password"
               id="current_password_for_email"
               type="password"
-              label="Current password"
+              label={gettext("Current password")}
               value={@email_form_current_password}
               required
             />
             <:actions>
-              <.button phx-disable-with="Changing...">{gettext("Change Email")}</.button>
+              <.button phx-disable-with={gettext("Changing...")}>{gettext("Change Email")}</.button>
             </:actions>
           </.simple_form>
-        </div>
-        <div>
+        </section>
+        <section>
           <.simple_form
             for={@password_form}
             id="password_form"
+            class="lumen-form"
             method="post"
             phx-change="validate_password"
             phx-submit="update_password"
             phx-trigger-action={@trigger_submit}
           >
-            <.input
-              field={@password_form[:email]}
+            <input
               type="hidden"
+              name={@password_form[:email].name}
               id="hidden_user_email"
               value={@current_email}
             />
-            <.input field={@password_form[:password]} type="password" label="New password" required />
+            <.input
+              field={@password_form[:password]}
+              type="password"
+              label={gettext("New password")}
+              required
+            />
             <.input
               field={@password_form[:password_confirmation]}
               type="password"
-              label="Confirm new password"
+              label={gettext("Confirm new password")}
             />
             <.input
               field={@password_form[:current_password]}
               name="current_password"
               type="password"
-              label="Current password"
+              label={gettext("Current password")}
               id="current_password_for_password"
               value={@current_password}
               required
             />
             <:actions>
-              <.button phx-disable-with="Changing...">{gettext("Change Password")}</.button>
+              <.button phx-disable-with={gettext("Changing...")}>{gettext("Change Password")}</.button>
             </:actions>
           </.simple_form>
-        </div>
-        <div>
+        </section>
+        <section>
           <.simple_form
             for={@accept_emails_form}
             id="accept_emails_form"
+            class="lumen-form"
             phx-submit="update_accept_emails"
             phx-trigger-action={@trigger_submit}
           >
             <.input
               field={@accept_emails_form[:accept_emails_toggle]}
               type="checkbox"
-              label="Accept Emails"
+              label={gettext("Accept Emails")}
               checked={@current_user.accept_emails}
             />
             <:actions>
-              <.button phx-disable-with="Changing...">{gettext("Change Accept Emails")}</.button>
+              <.button phx-disable-with={gettext("Changing...")}>{gettext("Change Accept Emails")}</.button>
             </:actions>
           </.simple_form>
-        </div>
+        </section>
       </div>
     </div>
     """

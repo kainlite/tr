@@ -71,277 +71,235 @@ defmodule TrWeb.DashboardLive do
 
   defp stat_card(assigns) do
     ~H"""
-    <div class="border border-terminal-300 dark:border-terminal-600 p-4">
-      <div class="font-mono text-xs text-accent-light dark:text-accent uppercase tracking-wider">
-        {@label}
-      </div>
-      <div class="font-mono text-2xl mt-1">{@value}</div>
+    <div class="lumen-card lumen-stat">
+      <p class="lumen-eyebrow">{@label}</p>
+      <p class="lumen-stat__value">{@value}</p>
     </div>
+    """
+  end
+
+  attr :title, :string, required: true
+  slot :inner_block, required: true
+
+  defp stat_group(assigns) do
+    ~H"""
+    <section class="lumen-stack">
+      <h2 class="lumen-section-title">{@title}</h2>
+      <div class="lumen-stats">{render_slot(@inner_block)}</div>
+    </section>
+    """
+  end
+
+  attr :rows, :list, required: true
+  attr :empty, :string, required: true
+
+  defp ranked(assigns) do
+    ~H"""
+    <p :if={@rows == []} class="lumen-hint">{@empty}</p>
+    <ol :if={@rows != []} class="lumen-ranks">
+      <li :for={{{slug, count}, idx} <- Enum.with_index(@rows, 1)}>
+        <span class="lumen-meta">{idx}.</span>
+        <.link href={"/en/blog/#{slug}"}>{slug}</.link>
+        <span class="lumen-meta">({count})</span>
+      </li>
+    </ol>
     """
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="mx-auto space-y-6">
-      <!-- Terminal header -->
-      <div class="font-mono">
-        <span class="text-accent-light dark:text-accent">$</span>
-        <span class="text-terminal-400 ml-2">sre-dashboard --stats</span>
-      </div>
+    <div class="lumen-page">
+      <header class="lumen-page-head">
+        <h1 class="lumen-page-title">{gettext("Dashboard")}</h1>
+      </header>
 
-      <!-- System Stats -->
-      <div>
-        <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">## System</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <.stat_card label="Registered Users" value={Tr.Accounts.get_users_count()} />
-          <.stat_card label="Connected Users" value={@user_stats.total} />
-          <.stat_card label="Subscribers" value={@subscribers_count} />
-          <.stat_card label="Unannounced" value={length(@unannounced_posts)} />
-        </div>
-      </div>
+      <.stat_group title={gettext("System")}>
+        <.stat_card label={gettext("Registered Users")} value={Tr.Accounts.get_users_count()} />
+        <.stat_card label={gettext("Connected Users")} value={@user_stats.total} />
+        <.stat_card label={gettext("Subscribers")} value={@subscribers_count} />
+        <.stat_card label={gettext("Unannounced")} value={length(@unannounced_posts)} />
+      </.stat_group>
 
-      <!-- Content Stats -->
-      <div>
-        <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">## Content</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <.stat_card label="Posts (EN)" value={@total_posts_en} />
-          <.stat_card label="Posts (ES)" value={@total_posts_es} />
-          <.stat_card label="Tags" value={@total_tags} />
-          <.stat_card label="Avg Read Time" value={"#{@avg_reading_time} min"} />
-        </div>
-      </div>
+      <.stat_group title={gettext("Content")}>
+        <.stat_card label={gettext("Posts (EN)")} value={@total_posts_en} />
+        <.stat_card label={gettext("Posts (ES)")} value={@total_posts_es} />
+        <.stat_card label={gettext("Tags")} value={@total_tags} />
+        <.stat_card
+          label={gettext("Avg Read Time")}
+          value={gettext("%{minutes} min", minutes: @avg_reading_time)}
+        />
+      </.stat_group>
 
-      <!-- Engagement Stats -->
-      <div>
-        <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">## Engagement</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <.stat_card label="Total Reactions" value={@total_reactions} />
-          <.stat_card label="Approved Comments" value={@approved_comments} />
-          <.stat_card label="Pending Comments" value={@pending_comments} />
-          <.stat_card label="Total Comments" value={Tr.Post.get_comments_count()} />
-        </div>
-      </div>
+      <.stat_group title={gettext("Engagement")}>
+        <.stat_card label={gettext("Total Reactions")} value={@total_reactions} />
+        <.stat_card label={gettext("Approved Comments")} value={@approved_comments} />
+        <.stat_card label={gettext("Pending Comments")} value={@pending_comments} />
+        <.stat_card label={gettext("Total Comments")} value={Tr.Post.get_comments_count()} />
+      </.stat_group>
 
-      <!-- Active Rooms -->
-      <div class="border border-terminal-300 dark:border-terminal-600 p-4">
-        <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">## Active Rooms</h3>
-        <%= if @user_stats.per_room == %{} do %>
-          <p class="font-mono text-sm text-terminal-400">No active rooms</p>
+      <section class="lumen-card">
+        <h2 class="lumen-section-title">{gettext("Active Rooms")}</h2>
+        <%= if Enum.empty?(@user_stats.per_room) do %>
+          <p class="lumen-hint">{gettext("No active rooms")}</p>
         <% else %>
-          <div class="space-y-1">
+          <ul class="lumen-ranks">
             <%= for {room, count} <- @user_stats.per_room do %>
-              <div class="font-mono text-sm py-1">
-                <span class="text-accent-light dark:text-accent">></span>
-                <.link
-                  href={"/en/blog/#{room}"}
-                  class="ml-2 hover:text-accent-light dark:hover:text-accent"
-                >
-                  {room}
-                </.link>
-                <span class="text-terminal-400 ml-2">({count} users)</span>
-              </div>
+              <li>
+                <.link href={"/en/blog/#{room}"}>{room}</.link>
+                <span class="lumen-meta">({gettext("%{count} users", count: count)})</span>
+              </li>
             <% end %>
-          </div>
+          </ul>
         <% end %>
+      </section>
+
+      <div class="lumen-split lumen-split--even">
+        <section class="lumen-card">
+          <h2 class="lumen-section-title">{gettext("Most Reacted")}</h2>
+          <.ranked rows={@top_reacted} empty={gettext("No reactions yet")} />
+        </section>
+
+        <section class="lumen-card">
+          <h2 class="lumen-section-title">{gettext("Most Commented")}</h2>
+          <.ranked rows={@most_commented} empty={gettext("No comments yet")} />
+        </section>
       </div>
 
-      <!-- Top Posts -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="border border-terminal-300 dark:border-terminal-600 p-4">
-          <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">## Most Reacted</h3>
-          <%= if @top_reacted == [] do %>
-            <p class="font-mono text-sm text-terminal-400">No reactions yet</p>
-          <% else %>
-            <div class="space-y-1">
-              <%= for {{slug, count}, idx} <- Enum.with_index(@top_reacted, 1) do %>
-                <div class="font-mono text-sm py-1">
-                  <span class="text-terminal-400">{idx}.</span>
-                  <.link
-                    href={"/en/blog/#{slug}"}
-                    class="ml-2 hover:text-accent-light dark:hover:text-accent truncate"
-                  >
-                    {slug}
-                  </.link>
-                  <span class="text-terminal-400 ml-2">({count})</span>
-                </div>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
-
-        <div class="border border-terminal-300 dark:border-terminal-600 p-4">
-          <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">## Most Commented</h3>
-          <%= if @most_commented == [] do %>
-            <p class="font-mono text-sm text-terminal-400">No comments yet</p>
-          <% else %>
-            <div class="space-y-1">
-              <%= for {{slug, count}, idx} <- Enum.with_index(@most_commented, 1) do %>
-                <div class="font-mono text-sm py-1">
-                  <span class="text-terminal-400">{idx}.</span>
-                  <.link
-                    href={"/en/blog/#{slug}"}
-                    class="ml-2 hover:text-accent-light dark:hover:text-accent truncate"
-                  >
-                    {slug}
-                  </.link>
-                  <span class="text-terminal-400 ml-2">({count})</span>
-                </div>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
-      </div>
-
-      <!-- Comment Moderation -->
-      <div class="border border-terminal-300 dark:border-terminal-600 p-4">
-        <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">## Moderation</h3>
-        <div class="flex gap-4 mb-4 font-mono text-sm">
-          <.link
-            href={~p"/admin/dashboard?comments=all"}
-            class="text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent no-underline"
-          >
-            [all]
+      <section class="lumen-card">
+        <h2 class="lumen-section-title">{gettext("Moderation")}</h2>
+        <div class="lumen-actions">
+          <.link href={~p"/admin/dashboard?comments=all"} class="lumen-btn lumen-btn--quiet">
+            {gettext("all")}
           </.link>
           <.link
             href={~p"/admin/dashboard?comments=unapproved"}
-            class="text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent no-underline"
+            class="lumen-btn lumen-btn--quiet"
           >
-            [unapproved]
+            {gettext("unapproved")}
           </.link>
         </div>
 
         <.table id="comments" rows={@comments}>
-          <:col :let={comment} label="id">{comment.id}</:col>
-          <:col :let={comment} label="slug">
-            <.link
-              href={"/en/blog/#{comment.slug}"}
-              class="hover:text-accent-light dark:hover:text-accent"
-            >
-              {comment.slug}
-            </.link>
+          <:col :let={comment} label={gettext("id")}>{comment.id}</:col>
+          <:col :let={comment} label={gettext("slug")}>
+            <.link href={"/en/blog/#{comment.slug}"}>{comment.slug}</.link>
           </:col>
-          <:col :let={comment} label="email">{comment.user.email}</:col>
-          <:col :let={comment} label="body">{comment.body}</:col>
-          <:col :let={comment} label="actions">
-            <.link
-              class="font-mono text-sm text-accent-light dark:text-accent hover:underline no-underline mr-2"
-              phx-click="approve_comment"
-              phx-value-slug={comment.slug}
-              phx-value-comment-id={comment.id}
-              data-confirm="Are you sure?"
-            >
-              [approve]
-            </.link>
-            <.link
-              class="font-mono text-sm text-danger dark:text-danger hover:underline no-underline"
-              phx-click="delete_comment"
-              phx-value-slug={comment.slug}
-              phx-value-comment-id={comment.id}
-              data-confirm="Are you sure?"
-            >
-              [delete]
-            </.link>
+          <:col :let={comment} label={gettext("email")}>{comment.user.email}</:col>
+          <:col :let={comment} label={gettext("body")}>{comment.body}</:col>
+          <:col :let={comment} label={gettext("actions")}>
+            <div class="lumen-actions">
+              <.link
+                class="lumen-btn lumen-btn--quiet"
+                phx-click="approve_comment"
+                phx-value-slug={comment.slug}
+                phx-value-comment-id={comment.id}
+                data-confirm={gettext("Are you sure?")}
+              >
+                {gettext("approve")}
+              </.link>
+              <.link
+                class="lumen-btn lumen-btn--danger"
+                phx-click="delete_comment"
+                phx-value-slug={comment.slug}
+                phx-value-comment-id={comment.id}
+                data-confirm={gettext("Are you sure?")}
+              >
+                {gettext("delete")}
+              </.link>
+            </div>
           </:col>
         </.table>
-      </div>
+      </section>
 
-      <!-- Recent Users -->
-      <div class="border border-terminal-300 dark:border-terminal-600 p-4">
-        <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">## Recent Users</h3>
+      <section class="lumen-card">
+        <h2 class="lumen-section-title">{gettext("Recent Users")}</h2>
         <.table id="users" rows={@users}>
-          <:col :let={user} label="id">{user.id}</:col>
-          <:col :let={user} label="email">{user.email}</:col>
-          <:col :let={user} label="github">{user.github_username}</:col>
-          <:col :let={user} label="name">{user.display_name}</:col>
-          <:col :let={user} label="confirmed">
-            <%= if user.confirmed_at do %>
-              <span class="font-mono text-xs text-accent-light dark:text-accent">[yes]</span>
-            <% else %>
-              <span class="font-mono text-xs text-danger">[no]</span>
-            <% end %>
+          <:col :let={user} label={gettext("id")}>{user.id}</:col>
+          <:col :let={user} label={gettext("email")}>{user.email}</:col>
+          <:col :let={user} label={gettext("github")}>{user.github_username}</:col>
+          <:col :let={user} label={gettext("name")}>{user.display_name}</:col>
+          <:col :let={user} label={gettext("confirmed")}>
+            <span :if={user.confirmed_at} class="lumen-status lumen-status--success">
+              {gettext("yes")}
+            </span>
+            <span :if={!user.confirmed_at} class="lumen-status lumen-status--danger">
+              {gettext("no")}
+            </span>
           </:col>
-          <:col :let={user} label="subscribed">
-            <%= if user.accept_emails do %>
-              <span class="font-mono text-xs text-accent-light dark:text-accent">[yes]</span>
-            <% else %>
-              <span class="font-mono text-xs text-danger">[no]</span>
-            <% end %>
+          <:col :let={user} label={gettext("subscribed")}>
+            <span :if={user.accept_emails} class="lumen-status lumen-status--success">
+              {gettext("yes")}
+            </span>
+            <span :if={!user.accept_emails} class="lumen-status lumen-status--danger">
+              {gettext("no")}
+            </span>
           </:col>
         </.table>
-      </div>
+      </section>
 
-      <!-- Cross-Posting -->
-      <div class="border border-terminal-300 dark:border-terminal-600 p-4">
-        <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">## Cross-Posting</h3>
-        <%= unless @linkedin_configured do %>
-          <p class="font-mono text-sm text-yellow-600 dark:text-yellow-400 mb-4">
-            LinkedIn not configured (set LINKEDIN_ACCESS_TOKEN and LINKEDIN_PERSON_URN)
-          </p>
-        <% end %>
+      <section class="lumen-card">
+        <h2 class="lumen-section-title">{gettext("Cross-Posting")}</h2>
+        <p :if={!@linkedin_configured} class="lumen-status lumen-status--warning">
+          {gettext("LinkedIn not configured (set LINKEDIN_ACCESS_TOKEN and LINKEDIN_PERSON_URN)")}
+        </p>
         <.table id="cross-posts" rows={@cross_post_pending}>
-          <:col :let={tracker} label="Slug">
-            <.link
-              href={"/en/blog/#{tracker.slug}"}
-              class="hover:text-accent-light dark:hover:text-accent"
-            >
-              {tracker.slug}
-            </.link>
+          <:col :let={tracker} label={gettext("Slug")}>
+            <.link href={"/en/blog/#{tracker.slug}"}>{tracker.slug}</.link>
           </:col>
           <:col :let={tracker} label="LinkedIn">
-            <div class="flex gap-2">
-              <%= if tracker.linkedin_posted do %>
-                <span class="font-mono text-xs text-accent-light dark:text-accent">[posted]</span>
-              <% else %>
-                <button
-                  phx-click="linkedin_post"
-                  phx-value-slug={tracker.slug}
-                  disabled={!@linkedin_configured}
-                  class="font-mono text-sm border border-terminal-300 dark:border-terminal-600 px-2 py-1 hover:border-accent-light dark:hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed"
-                  data-confirm="Post to LinkedIn?"
-                >
-                  [post]
-                </button>
-              <% end %>
+            <div class="lumen-actions">
+              <span :if={tracker.linkedin_posted} class="lumen-status lumen-status--success">
+                {gettext("posted")}
+              </span>
+              <button
+                :if={!tracker.linkedin_posted}
+                phx-click="linkedin_post"
+                phx-value-slug={tracker.slug}
+                disabled={!@linkedin_configured}
+                class="lumen-btn lumen-btn--quiet"
+                data-confirm={gettext("Post to LinkedIn?")}
+              >
+                {pgettext("dashboard action", "post")}
+              </button>
               <button
                 id={"copy-li-" <> tracker.slug}
                 phx-hook="CopyHtml"
                 phx-click="linkedin_content"
                 phx-value-slug={tracker.slug}
-                class="font-mono text-sm border border-terminal-300 dark:border-terminal-600 px-2 py-1 hover:border-accent-light dark:hover:border-accent"
+                class="lumen-btn lumen-btn--quiet"
               >
-                [copy]
+                {gettext("copy")}
               </button>
             </div>
           </:col>
           <:col :let={tracker} label="Substack">
-            <%= if tracker.substack_drafted do %>
-              <span class="font-mono text-xs text-accent-light dark:text-accent">[drafted]</span>
-            <% else %>
-              <div class="flex gap-2">
-                <button
-                  phx-click="substack_draft"
-                  phx-value-slug={tracker.slug}
-                  disabled={!@substack_configured}
-                  class="font-mono text-sm border border-terminal-300 dark:border-terminal-600 px-2 py-1 hover:border-accent-light dark:hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed"
-                  data-confirm="Push draft to Substack?"
-                >
-                  [draft]
-                </button>
-                <button
-                  id={"copy-html-" <> tracker.slug}
-                  phx-hook="CopyHtml"
-                  phx-click="substack_content"
-                  phx-value-slug={tracker.slug}
-                  class="font-mono text-sm border border-terminal-300 dark:border-terminal-600 px-2 py-1 hover:border-accent-light dark:hover:border-accent"
-                >
-                  [copy]
-                </button>
-              </div>
-            <% end %>
+            <span :if={tracker.substack_drafted} class="lumen-status lumen-status--success">
+              {gettext("drafted")}
+            </span>
+            <div :if={!tracker.substack_drafted} class="lumen-actions">
+              <button
+                phx-click="substack_draft"
+                phx-value-slug={tracker.slug}
+                disabled={!@substack_configured}
+                class="lumen-btn lumen-btn--quiet"
+                data-confirm={gettext("Push draft to Substack?")}
+              >
+                {gettext("draft")}
+              </button>
+              <button
+                id={"copy-html-" <> tracker.slug}
+                phx-hook="CopyHtml"
+                phx-click="substack_content"
+                phx-value-slug={tracker.slug}
+                class="lumen-btn lumen-btn--quiet"
+              >
+                {gettext("copy")}
+              </button>
+            </div>
           </:col>
         </.table>
-      </div>
+      </section>
     </div>
     """
   end
@@ -352,7 +310,7 @@ defmodule TrWeb.DashboardLive do
     comment = Tr.Post.get_comment(comment_id)
 
     broadcast(Tr.Post.approve_comment(comment))
-    {:noreply, socket |> put_flash(:info, "Comment approved successfully.")}
+    {:noreply, socket |> put_flash(:info, gettext("Comment approved successfully."))}
   end
 
   @impl true
@@ -361,7 +319,7 @@ defmodule TrWeb.DashboardLive do
     comment = Tr.Post.get_comment(comment_id)
     broadcast(Tr.Post.delete_comment(comment))
 
-    {:noreply, socket |> put_flash(:info, "Comment deleted successfully.")}
+    {:noreply, socket |> put_flash(:info, gettext("Comment deleted successfully."))}
   end
 
   @impl true
@@ -378,11 +336,13 @@ defmodule TrWeb.DashboardLive do
 
         {:noreply,
          socket
-         |> put_flash(:info, "Posted to LinkedIn successfully.")
+         |> put_flash(:info, gettext("Posted to LinkedIn successfully."))
          |> assign(:cross_post_pending, Tr.CrossPoster.get_all_pending())}
 
       {:error, reason} ->
-        {:noreply, socket |> put_flash(:error, "LinkedIn post failed: #{inspect(reason)}")}
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("LinkedIn post failed: %{reason}", reason: inspect(reason)))}
     end
   end
 
@@ -400,11 +360,16 @@ defmodule TrWeb.DashboardLive do
 
         {:noreply,
          socket
-         |> put_flash(:info, "Substack draft created successfully.")
+         |> put_flash(:info, gettext("Substack draft created successfully."))
          |> assign(:cross_post_pending, Tr.CrossPoster.get_all_pending())}
 
       {:error, reason} ->
-        {:noreply, socket |> put_flash(:error, "Substack draft failed: #{inspect(reason)}")}
+        {:noreply,
+         socket
+         |> put_flash(
+           :error,
+           gettext("Substack draft failed: %{reason}", reason: inspect(reason))
+         )}
     end
   end
 
@@ -419,7 +384,12 @@ defmodule TrWeb.DashboardLive do
          })}
 
       {:error, reason} ->
-        {:noreply, socket |> put_flash(:error, "Failed to generate content: #{inspect(reason)}")}
+        {:noreply,
+         socket
+         |> put_flash(
+           :error,
+           gettext("Failed to generate content: %{reason}", reason: inspect(reason))
+         )}
     end
   end
 
@@ -434,7 +404,12 @@ defmodule TrWeb.DashboardLive do
          })}
 
       {:error, reason} ->
-        {:noreply, socket |> put_flash(:error, "Failed to generate content: #{inspect(reason)}")}
+        {:noreply,
+         socket
+         |> put_flash(
+           :error,
+           gettext("Failed to generate content: %{reason}", reason: inspect(reason))
+         )}
     end
   end
 

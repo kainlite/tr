@@ -53,11 +53,14 @@ config :tr, TrWeb.Endpoint,
 config :tr, Tr.Mailer, adapter: Swoosh.Adapters.Local
 
 # Configure esbuild (the version is required)
+#
+# js/theme.js is a second, tiny entry: the layouts load it render-blocking in <head> to set the
+# theme before the first paint, so it is built, watched and digested with app.js.
 config :esbuild,
   version: "0.17.11",
   default: [
     args:
-      ~w(js/app.js --bundle --target=es2017 --outdir=../priv/static/assets --external:/fonts/* --external:/images/*),
+      ~w(js/app.js js/theme.js --bundle --target=es2017 --outdir=../priv/static/assets --external:/fonts/* --external:/images/*),
     cd: Path.expand("../assets", __DIR__),
     env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)}
   ],
@@ -101,8 +104,9 @@ config :tr, Tr.Scheduler,
     {"*/30 * * * *", {Tr.Tracker, :start, []}},
     # Every 15 minutes
     {"*/15 * * * *", {Tr.Approver, :start, []}},
-    # Every 5 minutes
-    {"*/5 * * * *", {Tr.Sponsors, :start, []}},
+    # No post is sponsor-only, so the GitHub sponsors fetch (Tr.Sponsors) is off.
+    # To bring the feature back, flag a post `sponsored: true` and re-add
+    # {"*/5 * * * *", {Tr.Sponsors, :start, []}} here.
     # Every 30 minutes — track new posts for cross-posting
     {"*/30 * * * *", {Tr.CrossPoster, :start, []}}
   ]

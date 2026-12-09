@@ -119,7 +119,8 @@ defmodule Tr.MixProject do
         "esbuild v86 --minify",
         "phx.digest"
       ],
-      test: ["esbuild default", "ecto.create --quiet", "ecto.migrate", "test"]
+      # The browser tests drive the real-Linux terminal's runner, which is its own bundle.
+      test: ["esbuild default", "esbuild v86", "ecto.create --quiet", "ecto.migrate", "test"]
     ]
   end
 end

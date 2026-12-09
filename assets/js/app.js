@@ -29,6 +29,8 @@ import { mountMystery } from "./mystery.js";
 import { renderMermaid, mountAsciinema } from "./markdown.js";
 import { initPalette } from "./palette.js";
 import { initLabRewards } from "./labs-rewards.js";
+import { tokenColour, tokenHex } from "./challenges/tokens.js";
+import { uiStrings } from "./ui-strings.js";
 
 let Hooks = {};
 
@@ -71,19 +73,25 @@ Hooks.LabProgress = {
   run() {
     this.el.querySelectorAll("[data-lab-id]").forEach((a) => {
       const ok = this.solved(a.getAttribute("data-lab-id"));
-      a.classList.toggle("lab-done", ok);
+      a.classList.toggle("lumen-lab--done", ok);
       const c = a.querySelector("[data-lab-check]");
       if (c) c.textContent = ok ? "✓" : "○";
     });
     this.el.querySelectorAll("[data-track]").forEach((t) => {
       const labs = t.querySelectorAll("[data-lab-id]");
       const done = [...labs].filter((a) => this.solved(a.getAttribute("data-lab-id"))).length;
-      const cnt = t.querySelector("[data-track-count]");
-      if (cnt) cnt.textContent = `${done} / ${labs.length}`;
+      const complete = labs.length > 0 && done === labs.length;
+      // The track's card and its entry in the index at the top show the same count.
+      const slug = t.getAttribute("data-track");
+      const index = this.el.querySelector(`[data-index-track="${slug}"]`);
+      [t, index].forEach((el) => {
+        if (!el) return;
+        const cnt = el.querySelector("[data-track-count]");
+        if (cnt) cnt.textContent = `${done} / ${labs.length}`;
+        el.classList.toggle("lumen-track--complete", complete);
+      });
       const bar = t.querySelector("[data-track-bar]");
       if (bar) bar.style.width = labs.length ? Math.round((done / labs.length) * 100) + "%" : "0%";
-      const complete = labs.length > 0 && done === labs.length;
-      t.classList.toggle("track-complete", complete);
       const rewards = t.querySelector("[data-track-rewards]");
       if (rewards) rewards.hidden = !complete;
     });
@@ -179,9 +187,11 @@ Hooks.LabProgress = {
       const key = this.fmt(d);
       const n = log[key] || 0;
       const lvl = n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : 3;
-      cells.push(`<span class="tr-hm-cell tr-hm-${lvl}" title="${key}: ${n}"></span>`);
+      cells.push(
+        `<span class="lumen-heatmap__cell lumen-heatmap__cell--${lvl}" title="${key}: ${n}"></span>`,
+      );
     }
-    hm.innerHTML = `<div class="tr-hm-grid">${cells.join("")}</div>`;
+    hm.innerHTML = `<div class="lumen-heatmap__grid">${cells.join("")}</div>`;
   },
 };
 
@@ -194,53 +204,89 @@ Hooks.Scroll = {
 };
 
 // Reading-progress rail + TOC scroll-spy for blog posts. Fills the top rail as
-// you scroll the article and highlights the current section in the "On this
-// page" TOC via an IntersectionObserver on the (enhanced) headings.
+// you scroll the article and marks the section being read in the "On this
+// page" TOC: the last (enhanced) heading that has passed the top quarter of
+// the viewport. Above the first heading nothing is marked.
 Hooks.ReadingProgress = {
   mounted() {
-    this.bar = document.querySelector(".tr-progress-rail [data-role='bar']");
+    this.bar = document.querySelector(".lumen-progress [data-role='bar']");
     this.headings = Array.from(this.el.querySelectorAll("h2,h3,h4,h5,h6")).filter((h) =>
       h.querySelector(".tr-anchor"),
     );
     this.tocLinks = Array.from(document.querySelectorAll("[data-toc-id]"));
-    this._onScroll = () => this.update();
+    // One heading id maps to a link in each TOC (the rail on wide screens and
+    // the collapsed list on narrow ones); mark them all.
+    this.byId = {};
+    this.tocLinks.forEach((a) => {
+      const id = a.getAttribute("data-toc-id");
+      (this.byId[id] = this.byId[id] || []).push(a);
+    });
+    this.current = undefined;
+    this._frame = null;
+    this._onScroll = () => {
+      if (this._frame) return;
+      this._frame = requestAnimationFrame(() => {
+        this._frame = null;
+        this.update();
+      });
+    };
     window.addEventListener("scroll", this._onScroll, { passive: true });
     window.addEventListener("resize", this._onScroll, { passive: true });
-    this.setupSpy();
     this.update();
   },
   destroyed() {
     window.removeEventListener("scroll", this._onScroll);
     window.removeEventListener("resize", this._onScroll);
-    if (this.observer) this.observer.disconnect();
+    if (this._frame) cancelAnimationFrame(this._frame);
   },
   update() {
-    if (!this.bar) return;
-    const rect = this.el.getBoundingClientRect();
-    const total = rect.height - window.innerHeight;
-    const pct = total > 0 ? Math.min(100, Math.max(0, (-rect.top / total) * 100)) : 0;
-    this.bar.style.width = pct + "%";
+    if (this.bar) {
+      const rect = this.el.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      const pct = total > 0 ? Math.min(100, Math.max(0, (-rect.top / total) * 100)) : 0;
+      this.bar.style.width = pct + "%";
+    }
+    this.spy();
   },
-  setupSpy() {
+  spy() {
     if (!this.headings.length || !this.tocLinks.length) return;
-    // One heading id can map to several links (the in-article TOC plus the
-    // sidebar "On this page"); highlight them all.
-    const byId = {};
+    const line = window.innerHeight * 0.25;
+    let id = null;
+    for (const h of this.headings) {
+      if (h.getBoundingClientRect().top > line) break;
+      id = h.id;
+    }
+    if (id === this.current) return;
+    this.current = id;
     this.tocLinks.forEach((a) => {
-      const id = a.getAttribute("data-toc-id");
-      (byId[id] = byId[id] || []).push(a);
+      a.classList.remove("tr-toc-active");
+      a.removeAttribute("aria-current");
     });
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          this.tocLinks.forEach((a) => a.classList.remove("tr-toc-active"));
-          (byId[e.target.id] || []).forEach((a) => a.classList.add("tr-toc-active"));
-        });
-      },
-      { rootMargin: "0px 0px -75% 0px", threshold: 0 },
-    );
-    this.headings.forEach((h) => this.observer.observe(h));
+    (this.byId[id] || []).forEach((a) => {
+      a.classList.add("tr-toc-active");
+      a.setAttribute("aria-current", "location");
+      this.keepInRail(a);
+    });
+    // Back above the first heading: the rail shows its start again instead of staying wherever the
+    // last marked row had scrolled it.
+    if (id === null) {
+      document.querySelectorAll("[data-toc='rail']").forEach((rail) => {
+        rail.scrollTop = 0;
+      });
+    }
+  },
+  // A long TOC scrolls inside the sticky rail; keep the marked row in view.
+  // scrollIntoView would also move the page, so only the rail is scrolled.
+  keepInRail(link) {
+    const rail = link.closest("[data-toc='rail']");
+    if (!rail || rail.scrollHeight <= rail.clientHeight) return;
+    const top = link.getBoundingClientRect().top - rail.getBoundingClientRect().top + rail.scrollTop;
+    const bottom = top + link.offsetHeight;
+    if (top < rail.scrollTop) {
+      rail.scrollTop = top;
+    } else if (bottom > rail.scrollTop + rail.clientHeight) {
+      rail.scrollTop = bottom - rail.clientHeight;
+    }
   },
 };
 
@@ -265,7 +311,7 @@ Hooks.CopyHtml = {
   },
   flash(btn) {
     const original = btn.innerText;
-    btn.innerText = "Copied!";
+    btn.innerText = uiStrings("code", { html_copied: "Copied!" }).html_copied;
     setTimeout(() => { btn.innerText = original; }, 1500);
   },
   fallbackCopy(text, btn) {
@@ -289,23 +335,47 @@ Hooks.CopyToClipboard = {
     this.run();
   },
   run() {
-    const copyButtonLabel = "Copy Code";
+    // The labels come from the page, translated (TrWeb.Layouts.ui_strings/1), with English as the fallback.
+    let words = {};
+    try {
+      words = JSON.parse(document.getElementById("tr-ui-strings").textContent).code || {};
+    } catch (_e) {
+      /* no strings block: keep the English labels */
+    }
+    const copyButtonLabel = words.copy || "Copy Code";
+    const copiedLabel = words.copied || "Code Copied";
+    const failedLabel = words.failed || "Copy failed";
 
-    // use a class selector if available
-    let blocks = document.querySelectorAll("pre");
+    // only add buttons if the browser supports the Clipboard API
+    if (!navigator.clipboard) return;
 
-    blocks.forEach((block) => {
-      // only add button if browser supports Clipboard API
-      if (navigator.clipboard) {
-        let button = document.createElement("button");
+    // Each code block gets a bar with its language and a copy button. The code
+    // scrolls sideways under the bar, so the button never scrolls out of reach.
+    document.querySelectorAll(".lumen-prose pre").forEach((block) => {
+      const code = block.querySelector(":scope > code");
+      // reconnects re-run this, and mermaid blocks are replaced by a diagram
+      if (!code || block.querySelector(":scope > .lumen-code__bar")) return;
+      if (code.classList.contains("language-mermaid")) return;
 
-        button.innerText = copyButtonLabel;
-        block.appendChild(button);
+      const bar = document.createElement("div");
+      bar.className = "lumen-code__bar";
 
-        button.addEventListener("click", async () => {
-          await copyCode(block, button);
-        });
-      }
+      const lang = (code.className.match(/(?:^|\s)language-([\w+#.-]+)/) || [])[1];
+      const label = document.createElement("span");
+      label.className = "lumen-code__lang";
+      label.textContent = lang || "";
+      bar.appendChild(label);
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "lumen-code__copy";
+      button.innerText = copyButtonLabel;
+      button.addEventListener("click", async () => {
+        await copyCode(block, button);
+      });
+      bar.appendChild(button);
+
+      block.insertBefore(bar, code);
     });
 
     async function copyCode(block, button) {
@@ -316,14 +386,14 @@ Hooks.CopyToClipboard = {
         await navigator.clipboard.writeText(text);
 
         // visual feedback that task is completed
-        button.innerText = "Code Copied";
+        button.innerText = copiedLabel;
 
         setTimeout(() => {
           button.innerText = copyButtonLabel;
         }, 700);
       } catch (err) {
         console.error("Failed to copy text: ", err);
-        button.innerText = "Copy failed";
+        button.innerText = failedLabel;
 
         setTimeout(() => {
           button.innerText = copyButtonLabel;
@@ -341,9 +411,19 @@ let liveSocket = new LiveSocket("/live", Socket, {
   hooks: Hooks,
 });
 
-// Show progress bar on live navigation and form submits
-topbar.config({ barColors: { 0: "#29d" }, shadowColor: "rgba(0, 0, 0, .3)" });
-window.addEventListener("phx:page-loading-start", (_info) => topbar.show(300));
+// Show progress bar on live navigation and form submits. The bar is drawn on a canvas, so it takes
+// the accent token as hex, read each time it starts so it follows the theme toggle; it casts no shadow.
+function paintTopbar() {
+  topbar.config({
+    barColors: { 0: tokenHex("--color-accent") || tokenColour("--color-accent") },
+    shadowBlur: 0,
+    shadowColor: "transparent",
+  });
+}
+window.addEventListener("phx:page-loading-start", (_info) => {
+  paintTopbar();
+  topbar.show(300);
+});
 window.addEventListener("phx:page-loading-stop", (_info) => {
   topbar.hide();
   hljs.highlightAll();
@@ -383,7 +463,8 @@ function darkExpected() {
 }
 
 function initDarkMode() {
-  // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+  // The first paint already has the class from theme.js (loaded in <head>); this keeps it in step
+  // after load and on every toggle.
   if (darkExpected()) {
     document.documentElement.classList.add("dark");
     document.documentElement.classList.add("cc--darkmode");
@@ -438,11 +519,11 @@ CookieConsent.run({
         consentModal: {
           title: "Cookies",
           description:
-            "Por favor acepta el uso de cookies para poder seguir navegando en nuestro sitio.",
+            "Por favor, aceptá el uso de cookies para poder seguir navegando en nuestro sitio.",
           acceptAllBtn: "Aceptar todo",
           showPreferencesBtn: "Preferencias",
           footer:
-            '<a href="https://segfault.pw/privacy">Politica de privacidad</a>',
+            '<a href="https://segfault.pw/privacy">Política de privacidad</a>',
         },
         preferencesModal: {
           title: "Consentimiento de cookies",
@@ -454,12 +535,12 @@ CookieConsent.run({
             {
               title: "Uso de cookies",
               description:
-                "Utilizamos unicamente las cookies necesarias para garantizar el correcto funcionamiento del sitio web. Solo hay dos cookies: una para mantener la informacion de su sesion (puramente funcional) y cc_cookie, que se utiliza para guardar sus preferencias de cookies. No servimos anuncios de terceros. Al utilizar este sitio, acepta los terminos de privacidad de este sitio.",
+                "Utilizamos únicamente las cookies necesarias para garantizar el correcto funcionamiento del sitio web. Solo hay dos cookies: una para mantener la información de tu sesión (puramente funcional) y cc_cookie, que se utiliza para guardar tus preferencias de cookies. No servimos anuncios de terceros. Al utilizar este sitio, aceptás los términos de privacidad de este sitio.",
             },
             {
-              title: "Mas informacion",
+              title: "Más información",
               description:
-                'Por cualquier consulta relacionada al sitio o las cookies, por favor escribinos a traves del <a class="cc__link" href="/es/contact">formulario de contacto</a>.',
+                'Por cualquier consulta relacionada al sitio o las cookies, por favor escribinos a través del <a class="cc__link" href="/es/contact">formulario de contacto</a>.',
             },
           ],
         },

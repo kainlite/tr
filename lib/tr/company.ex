@@ -8,17 +8,29 @@ defmodule Tr.Company do
   """
   use Gettext, backend: TrWeb.Gettext
 
+  # More ids than are shown: future-dated posts resolve only on their date, and
+  # the list keeps the first @max_proof_posts that do.
   @security_post_ids [
     "breaking-and-defending-kubernetes-attacking-your-own-cluster",
     "breaking-and-defending-kubernetes-detecting-what-we-just-did",
-    "breaking-and-defending-kubernetes-threat-modelling-atlantis"
+    "breaking-and-defending-kubernetes-threat-modelling-atlantis",
+    "devops-from-zero-to-hero-security-hardening",
+    "sre-security-as-code",
+    "sre-secrets-management-in-kubernetes",
+    "rbac-deep-dive",
+    "kubernetes_authentication_and_authorization",
+    "kubernetes_image_policy_webhook_explained",
+    "actually_using_vault_on_kubernetes"
   ]
 
   @depth_post_ids [
     "devops-from-zero-to-hero-incident-response",
-    "devops-from-zero-to-hero-security-hardening",
-    "devops-from-zero-to-hero-observability"
+    "devops-from-zero-to-hero-observability",
+    "devops-from-zero-to-hero-the-complete-pipeline",
+    "devops-from-zero-to-hero-kubernetes-fundamentals"
   ]
+
+  @max_proof_posts 8
 
   @type product :: %{
           slug: String.t(),
@@ -47,7 +59,8 @@ defmodule Tr.Company do
           id: atom(),
           title: String.t(),
           body: String.t(),
-          posts: [proof_post()]
+          posts: [proof_post()],
+          more: %{label: String.t(), path: String.t()}
         }
 
   @spec products() :: [product()]
@@ -105,7 +118,8 @@ defmodule Tr.Company do
           gettext(
             "We test our own infrastructure the way an attacker would, and publish what we learn so others can defend against it."
           ),
-        posts: proof_posts(locale, @security_post_ids)
+        posts: proof_posts(locale, @security_post_ids, @max_proof_posts),
+        more: %{label: gettext("All security posts"), path: "/#{locale}/blog/tags/security"}
       },
       %{
         id: :depth,
@@ -114,10 +128,26 @@ defmodule Tr.Company do
           gettext(
             "We have published detailed, hands-on engineering material since 2018, and we only run systems in production that we can explain end to end."
           ),
-        posts: proof_posts(locale, @depth_post_ids)
+        posts: proof_posts(locale, @depth_post_ids, @max_proof_posts),
+        more: %{label: gettext("All posts"), path: "/#{locale}/blog"}
       }
     ]
   end
+
+  @doc "The most proof posts a principle lists."
+  @spec max_proof_posts() :: pos_integer()
+  def max_proof_posts, do: @max_proof_posts
+
+  @doc "The configured post ids of a principle, in display order, before resolving."
+  @spec proof_post_ids(:security | :depth) :: [String.t()]
+  def proof_post_ids(:security), do: @security_post_ids
+  def proof_post_ids(:depth), do: @depth_post_ids
+
+  @doc """
+  Like `proof_posts/2`, keeping at most `limit` of the posts that resolve.
+  """
+  @spec proof_posts(String.t(), [String.t()], non_neg_integer()) :: [proof_post()]
+  def proof_posts(locale, ids, limit), do: Enum.take(proof_posts(locale, ids), limit)
 
   @doc """
   Resolves post ids to link data for `locale`, keeping the given order.
@@ -126,20 +156,23 @@ defmodule Tr.Company do
   @spec proof_posts(String.t(), [String.t()]) :: [proof_post()]
   def proof_posts(locale, ids) do
     posts = Map.new(Tr.Blog.posts(locale), &{&1.id, &1})
+    series = Tr.Blog.series_prefixes(locale)
 
     for id <- ids, post = posts[id] do
-      %{title: short_title(post.title), path: "/#{locale}/blog/#{post.id}"}
+      %{title: short_title(post.title, series), path: "/#{locale}/blog/#{post.id}"}
     end
   end
 
   @doc """
-  Removes the series prefix from a post title: everything up to and including
-  the first `": "`. A title with nothing after the separator is returned whole.
+  Removes a series prefix from a post title: everything up to and including
+  the first `": "`, but only when the text before it is one of `series` (a
+  prefix two or more posts share). Any other title, and a title with nothing
+  after the separator, is returned whole.
   """
-  @spec short_title(String.t()) :: String.t()
-  def short_title(title) do
+  @spec short_title(String.t(), [String.t()]) :: String.t()
+  def short_title(title, series) do
     case String.split(title, ": ", parts: 2) do
-      [_series, rest] when rest != "" -> rest
+      [prefix, rest] when rest != "" -> if prefix in series, do: rest, else: title
       _ -> title
     end
   end

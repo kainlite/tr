@@ -69,17 +69,22 @@
 </section>
 
 <section class="lumen-why">
-  <div :for={principle <- @principles}>
+  <div :for={principle <- @principles} class="lumen-why__col">
     <h2 class="lumen-why__title">{principle.title}</h2>
     <p>{principle.body}</p>
-    <ul :if={principle.posts != []} class="lumen-posts">
-      <li :for={post <- principle.posts}>
-        <a href={post.path}>
-          <span>{post.title}</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </li>
-    </ul>
+    <div class="lumen-why__list">
+      <ul :if={principle.posts != []} class="lumen-posts">
+        <li :for={post <- principle.posts}>
+          <a href={post.path}>
+            <span>{post.title}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+      <a class="lumen-why__more" href={principle.more.path}>
+        {principle.more.label} <span aria-hidden="true">→</span>
+      </a>
+    </div>
   </div>
 </section>
 

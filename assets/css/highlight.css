@@ -1,0 +1,87 @@
+/*
+  Highlight.js classes mapped onto the code tokens in tokens.css. The block
+  itself (surface, edge, padding, scrolling) is styled by .lumen-prose in
+  app.css; Day and Night come from the tokens, so no rule here depends on
+  the palette class.
+*/
+
+.hljs {
+  background: transparent;
+  color: inherit;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-type,
+.hljs-template-tag,
+.hljs-doctag,
+.hljs-built_in {
+  color: var(--code-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-code,
+.hljs-char.escape_,
+.hljs-title.class_.inherited__ {
+  color: var(--code-string);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--code-comment);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-variable.constant_,
+.hljs-link {
+  color: var(--code-number);
+}
+
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-section,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--code-title);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-params,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: var(--code-attr);
+}
+
+.hljs-meta,
+.hljs-meta .hljs-keyword,
+.hljs-meta .hljs-string,
+.hljs-deletion,
+.hljs-tag {
+  color: var(--code-meta);
+}
+
+.hljs-subst,
+.hljs-punctuation,
+.hljs-operator {
+  color: inherit;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}
+
+/* The theme sets no type in italic; emphasis inside code keeps its colour and stays upright. */
+.hljs-emphasis {
+  font-style: normal;
+}

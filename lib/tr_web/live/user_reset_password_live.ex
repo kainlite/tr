@@ -5,12 +5,15 @@ defmodule TrWeb.UserResetPasswordLive do
 
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-sm">
-      <.header class="text-center">Reset Password</.header>
+    <div class="lumen-page lumen-narrow">
+      <header class="lumen-page-head">
+        <h1 class="lumen-page-title">{gettext("Reset Password")}</h1>
+      </header>
 
       <.simple_form
         for={@form}
         id="reset_password_form"
+        class="lumen-form"
         phx-submit="reset_password"
         phx-change="validate"
       >
@@ -18,7 +21,12 @@ defmodule TrWeb.UserResetPasswordLive do
           {gettext("Oops, something went wrong! Please check the errors below.")}
         </.error>
 
-        <.input field={@form[:password]} type="password" label="New password" required />
+        <.input
+          field={@form[:password]}
+          type="password"
+          label={gettext("New password")}
+          required
+        />
         <.input
           field={@form[:password_confirmation]}
           type="password"
@@ -26,15 +34,15 @@ defmodule TrWeb.UserResetPasswordLive do
           required
         />
         <:actions>
-          <.button phx-disable-with="Resetting..." class="w-full">
+          <.button phx-disable-with={gettext("Resetting...")} class="w-full">
             {gettext("Reset Password")}
           </.button>
         </:actions>
       </.simple_form>
 
-      <p class="text-center text-sm mt-4">
+      <p class="lumen-note">
         <.link href={~p"/users/register"}>{gettext("Register")}</.link>
-        | <.link href={~p"/users/log_in"}>{gettext("Log in")}</.link>
+        <.link href={~p"/users/log_in"}>{gettext("Log in")}</.link>
       </p>
     </div>
     """

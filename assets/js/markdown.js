@@ -20,19 +20,124 @@ function loadMermaid() {
   return mermaidLoad;
 }
 
+// Mermaid only understands hex/rgb/hsl colours, and the site's tokens are
+// OKLCH, so each token is painted onto a 1x1 canvas and read back as sRGB.
+let probe = null;
+
+// Paints a CSS colour and returns it as hex, or null when the canvas cannot
+// parse it: an invalid fillStyle is ignored, so the marker value stays put
+// and the pixel would come out black.
+function paint(value) {
+  probe.fillStyle = "transparent";
+  const unset = probe.fillStyle;
+  probe.fillStyle = value;
+  if (!value || probe.fillStyle === unset) return null;
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillRect(0, 0, 1, 1);
+  const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+  return "#" + [r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("");
+}
+
+function tokenColour(name) {
+  if (!probe) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    probe = canvas.getContext("2d", { willReadFrequently: true });
+  }
+  const el = document.createElement("span");
+  el.style.color = `var(${name})`;
+  el.style.display = "none";
+  document.body.appendChild(el);
+  const value = getComputedStyle(el).color;
+  el.remove();
+  // A browser whose canvas cannot read OKLCH gets the page's own text colour
+  // (body uses the ink token) instead of black; Mermaid can parse that form.
+  const fallback = getComputedStyle(document.body).color;
+  return paint(value) || paint(fallback) || fallback;
+}
+
+function tokenFont(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function mermaidTheme() {
+  const paper = tokenColour("--color-paper-2");
+  const surface = tokenColour("--color-paper-3");
+  const ink = tokenColour("--color-ink");
+  const ink2 = tokenColour("--color-ink-2");
+  const control = tokenColour("--color-control");
+  const rule = tokenColour("--color-rule");
+  const accent = tokenColour("--color-accent");
+  return {
+    darkMode: document.documentElement.classList.contains("dark"),
+    background: paper,
+    fontFamily: tokenFont("--font-body"),
+    fontSize: "14px",
+    primaryColor: surface,
+    primaryTextColor: ink,
+    primaryBorderColor: control,
+    secondaryColor: paper,
+    secondaryTextColor: ink,
+    secondaryBorderColor: control,
+    tertiaryColor: paper,
+    tertiaryTextColor: ink,
+    tertiaryBorderColor: rule,
+    lineColor: ink2,
+    textColor: ink,
+    mainBkg: surface,
+    nodeBorder: control,
+    nodeTextColor: ink,
+    clusterBkg: paper,
+    clusterBorder: rule,
+    titleColor: ink,
+    edgeLabelBackground: paper,
+    noteBkgColor: surface,
+    noteTextColor: ink,
+    noteBorderColor: control,
+    actorBkg: surface,
+    actorBorder: control,
+    actorTextColor: ink,
+    actorLineColor: ink2,
+    signalColor: ink2,
+    signalTextColor: ink,
+    labelBoxBkgColor: surface,
+    labelBoxBorderColor: control,
+    labelTextColor: ink,
+    loopTextColor: ink,
+    activationBkgColor: surface,
+    activationBorderColor: accent,
+    sequenceNumberColor: tokenColour("--color-accent-ink"),
+    git0: accent,
+    gitBranchLabel0: tokenColour("--color-accent-ink"),
+    commitLabelColor: ink,
+    commitLabelBackground: surface,
+  };
+}
+
 function initMermaid(mermaid) {
-  const dark = document.documentElement.classList.contains("dark");
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: "strict",
-    theme: dark ? "dark" : "neutral",
-    fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+    theme: "base",
+    themeVariables: mermaidTheme(),
+    fontFamily: tokenFont("--font-body"),
   });
 }
 
 async function toSvg(mermaid, src, seed) {
   const { svg } = await mermaid.render("trmmd-" + seed, src);
   return svg;
+}
+
+// Mermaid scales a diagram down to its box, which leaves the labels unreadable
+// on a phone. Below the width of the article column the diagram stops
+// shrinking and the .tr-mermaid box scrolls sideways instead.
+const MIN_DIAGRAM_WIDTH = 640;
+
+function keepDrawnSize(wrap) {
+  const svg = wrap.querySelector("svg");
+  const width = svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width;
+  if (width) svg.style.minWidth = Math.min(Math.ceil(width), MIN_DIAGRAM_WIDTH) + "px";
 }
 
 export async function renderMermaid() {
@@ -65,6 +170,7 @@ export async function renderMermaid() {
       wrap.className = "tr-mermaid";
       wrap.dataset.mmdSrc = src;
       wrap.innerHTML = svg;
+      keepDrawnSize(wrap);
       pre.replaceWith(wrap);
     } catch (_e) {
       // parse error: leave the source visible instead of an empty box
@@ -116,11 +222,12 @@ export async function mountAsciinema() {
   for (const el of els) {
     el.dataset.aspDone = "1";
     const d = el.dataset;
+    // "lumen" is the .asciinema-player-theme-lumen block in app.css, built on the tokens.
     const opts = {
-      theme: "asciinema",
+      theme: "lumen",
       fit: "width",
       controls: true,
-      terminalFontFamily: '"JetBrains Mono", ui-monospace, monospace',
+      terminalFontFamily: tokenFont("--font-mono"),
     };
     if (d.rows) opts.rows = parseInt(d.rows, 10);
     if (d.cols) opts.cols = parseInt(d.cols, 10);
@@ -155,6 +262,7 @@ function setupThemeSync() {
     for (const wrap of wraps) {
       try {
         wrap.innerHTML = await toSvg(window.mermaid, wrap.dataset.mmdSrc, "re-" + i++);
+        keepDrawnSize(wrap);
       } catch (_e) {
         /* keep the previous render on error */
       }

@@ -132,6 +132,42 @@ defmodule Tr.PostTracker.NotifierTest do
       assert mail.html_body =~ "&lt;script&gt;"
     end
 
+    test "every link to this site in every notification is a real page", %{user: user, post: post} do
+      site_hosts = ["segfault.pw", URI.parse(TrWeb.Endpoint.url()).host]
+      url = TrWeb.Endpoint.url() <> "/en/blog/upgrading-k3s-with-system-upgrade-controller"
+
+      mails =
+        for {:ok, mail} <- [
+              Notifier.deliver_new_post_notification(user, "New post", post.body, url),
+              Notifier.deliver_new_comment_notification(user, post.body, url),
+              Notifier.deliver_new_reply_notification(user, post.body, url)
+            ],
+            do: mail
+
+      assert length(mails) == 3
+
+      for mail <- mails do
+        hrefs =
+          mail.html_body
+          |> Floki.parse_document!()
+          |> Floki.attribute("a", "href")
+
+        site_paths =
+          for href <- hrefs,
+              %URI{host: host, path: path} = URI.parse(href),
+              is_nil(host) or host in site_hosts,
+              do: path || "/"
+
+        assert "/users/settings" in site_paths
+        refute "/settings" in site_paths
+
+        for path <- site_paths do
+          assert %{} = Phoenix.Router.route_info(TrWeb.Router, "GET", path, ""),
+                 "#{path} in the email is not a page"
+        end
+      end
+    end
+
     test "escapes HTML in reply notification body", %{user: user} do
       evil_body = "<img src=x onerror=\"alert(1)\">"
 

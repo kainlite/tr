@@ -1,6 +1,8 @@
 defmodule TrWeb.SearchLive do
   use TrWeb, :live_view
 
+  @max_length 120
+
   @impl true
   def mount(_params, _session, socket) do
     locale = Gettext.get_locale(TrWeb.Gettext)
@@ -9,6 +11,7 @@ defmodule TrWeb.SearchLive do
      socket
      |> assign(:page_title, "SegFault - Search")
      |> assign(:og_url, TrWeb.Endpoint.url() <> "/#{locale}/blog/search")
+     |> assign(:max_length, @max_length)
      |> assign(:q, nil)
      |> assign(:posts, [])}
   end
@@ -16,40 +19,52 @@ defmodule TrWeb.SearchLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="max-w-2xl mx-auto py-8">
-      <div class="font-mono text-accent-light dark:text-accent mb-4">$ search</div>
-      <.form :let={f} for={%{}} as={:search} phx-change="search" phx-submit="search" id="search_form">
-        <div class="flex items-center gap-2 border border-terminal-300 dark:border-terminal-600 bg-terminal-100 dark:bg-terminal-800 px-4 py-3">
-          <span class="font-mono text-lg text-accent-light dark:text-accent">></span>
-          <input
-            type="text"
-            name={f[:q].name}
-            id={f[:q].id}
-            value={@q}
-            placeholder={gettext("Try full terms like: linux, kubernetes, elixir...")}
-            class="flex-1 bg-transparent border-none font-mono text-lg focus:ring-0 focus:outline-none p-0 text-zinc-900 dark:text-zinc-100 placeholder:text-terminal-400"
-            autofocus="true"
-          />
-        </div>
+    <div class="lumen-page">
+      <header class="lumen-page-head">
+        <h1 class="lumen-page-title">{gettext("Search")}</h1>
+      </header>
+
+      <.form
+        :let={f}
+        for={%{}}
+        as={:search}
+        phx-change="search"
+        phx-submit="search"
+        id="search_form"
+        class="lumen-field max-w-2xl"
+      >
+        <label class="lumen-label" for={f[:q].id}>{gettext("Search posts")}</label>
+        <input
+          type="text"
+          name={f[:q].name}
+          id={f[:q].id}
+          value={@q}
+          placeholder={gettext("Try full terms like: linux, kubernetes, elixir...")}
+          class="lumen-input"
+          autocomplete="off"
+          autofocus="true"
+          maxlength={@max_length}
+          phx-debounce="300"
+        />
       </.form>
 
-      <div :if={@posts != []} class="mt-6 space-y-0">
-        <div :for={post <- @posts} class="border-b border-terminal-300 dark:border-terminal-600 py-3">
-          <.link
-            navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog/#{post.id}"}
-            class="font-mono font-semibold hover:text-accent-light dark:hover:text-accent transition-colors"
-          >
-            {post.title}
-          </.link>
-          <p class="text-sm text-terminal-400 mt-1 line-clamp-2">{raw(post.description)}</p>
+      <div aria-live="polite">
+        <div :if={@posts != []} id="search-results" class="lumen-rows">
+          <TrWeb.PostComponent.render_post_card :for={post <- @posts} post={post} />
         </div>
+        <p :if={@posts == [] && present?(@q)} class="lumen-empty" data-role="empty">
+          {gettext("No posts match \"%{query}\".", query: String.trim(@q))}
+        </p>
       </div>
     </div>
     """
   end
 
   @impl true
-  def handle_event("search", %{"search" => %{"q" => q}}, socket) do
+  def handle_event("search", %{"search" => %{"q" => q}}, socket) when is_binary(q) do
+    # maxlength only binds the browser; a longer term from any other client is cut here.
+    q = String.slice(q, 0, @max_length)
+
     posts =
       try do
         q
@@ -60,6 +75,9 @@ defmodule TrWeb.SearchLive do
         Haystack.Storage.NotFoundError -> []
       end
 
-    {:noreply, assign(socket, :posts, posts)}
+    {:noreply, assign(socket, q: q, posts: posts)}
   end
+
+  defp present?(nil), do: false
+  defp present?(q), do: String.trim(q) != ""
 end

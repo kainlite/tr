@@ -12,6 +12,42 @@
 
 import { Terminal } from "../../vendor/xterm/xterm.mjs";
 import { recordSolve } from "./activity.js";
+import { tokenHex, tokenValue } from "./tokens.js";
+import { fill, uiStrings } from "../ui-strings.js";
+
+// The runner's own words; the page's translated ones replace them (see ui-strings.js).
+const ENGLISH = {
+  use: "Click to use the terminal",
+  release: "Press Esc twice to leave the terminal",
+  tip: "real Linux, runs in your browser",
+  title: "Real Linux shell",
+  start_buildroot: "Start the Linux box (~10 MB, runs in your browser)",
+  start_alpine: "Start the Linux box (Alpine + ssh & tools, runs in your browser)",
+  solved_badge: "solved ✓",
+  vm_badge: "real VM",
+  booting_badge: "booting…",
+  ready_badge: "ready",
+  verify: "Verify",
+  hint: "Hint",
+  reboot: "Reboot",
+  downloading: "Downloading the kernel and booting Linux…",
+  booting: "Booting Linux…",
+  caching: "Booting Linux… (cached {done} / {total} files)",
+  starting_lab: "Starting the lab (ssh + tools)…",
+  already_solved:
+    "This challenge is already solved, the box is a fresh throwaway, feel free to poke around.",
+  booted: "Booted! This is a real Linux shell. Do the task above, then click Verify.",
+  checking: "Running the check inside the VM…",
+  correct: "Correct, solved!",
+  not_solved: "Not solved yet, check the task and try again.",
+  rebooting: "Rebooting…",
+  reboot_unsupported: "Reboot not supported, reload the page to restart.",
+  load_failed: "Could not load the in-browser Linux runtime.",
+};
+
+// One Escape belongs to the guest: vim needs it to leave insert mode, and `Esc :wq` must reach it
+// whole. A second Escape within this window releases the terminal instead of reaching the guest.
+const DOUBLE_ESCAPE_MS = 600;
 
 // Where the heavy v86 assets (kernel, wasm, BIOSes, alpine 9p rootfs) live.
 // They are NOT in the Docker image; in prod they are served from jsDelivr (the
@@ -31,7 +67,7 @@ const STORAGE_PREFIX = "tr:challenge:";
 // it so real tools (openssh, curl, socat, dig, git, ...) are available.
 const IMAGES = {
   buildroot: {
-    label: "Start the Linux box (~10 MB, runs in your browser)",
+    label: "start_buildroot",
     memory: 128,
     options: {},
     cmdline: "tsc=reliable mitigations=off random.trust_cpu=on",
@@ -39,7 +75,7 @@ const IMAGES = {
     readyRe: /[#$%]\s$/,
   },
   alpine: {
-    label: "Start the Linux box (Alpine + ssh & tools, runs in your browser)",
+    label: "start_alpine",
     memory: 256,
     options: {
       filesystem: {
@@ -84,6 +120,43 @@ function ensureXtermCss() {
   document.head.appendChild(link);
 }
 
+// The console's colours come from the --term-* tokens (the same in Day and
+// Night). A colour the canvas cannot read is left out, so xterm keeps its own
+// default for it instead of failing to parse it.
+function terminalTheme() {
+  const colours = {
+    background: "--term-bg",
+    foreground: "--term-fg",
+    cursor: "--term-accent",
+    cursorAccent: "--term-bg",
+    black: "--term-bg-2",
+    red: "--term-err",
+    green: "--term-ok",
+    yellow: "--term-warn",
+    blue: "--term-blue",
+    magenta: "--term-magenta",
+    cyan: "--term-cyan",
+    white: "--term-fg",
+    brightBlack: "--term-muted",
+    brightRed: "--term-err",
+    brightGreen: "--term-ok",
+    brightYellow: "--term-warn",
+    brightBlue: "--term-blue",
+    brightMagenta: "--term-magenta",
+    brightCyan: "--term-cyan",
+    brightWhite: "--term-fg",
+  };
+  const theme = {};
+  for (const [key, token] of Object.entries(colours)) {
+    const hex = tokenHex(token);
+    if (hex) theme[key] = hex;
+  }
+  const selection = tokenHex("--term-control");
+  // xterm paints the selection over the text, so it takes the control colour at 60% alpha.
+  if (selection) theme.selectionBackground = selection + "99";
+  return theme;
+}
+
 function escapeHtml(s) {
   return String(s)
     .replace(/&/g, "&amp;")
@@ -121,6 +194,8 @@ class V86Runner {
     this.ready = false;
     this.setupSent = false;
     this.profile = IMAGES[def.image] || IMAGES.buildroot;
+    this.words = uiStrings("terminal", ENGLISH);
+    this.lastEscape = -Infinity;
   }
 
   loadSolved() {
@@ -141,26 +216,26 @@ class V86Runner {
 
   render() {
     const d = this.def;
+    const w = this.words;
     this.el.classList.add("tr-challenge", "tr-v86");
     this.el.innerHTML = `
       <div class="tr-term-bar">
-        <span class="tr-term-dots"><i></i><i></i><i></i></span>
-        <span class="tr-term-name">${escapeHtml(d.title || "Real Linux shell")}</span>
-        <span class="tr-term-steps" data-role="badge">${this.solved ? "solved ✓" : "real VM"}</span>
+        <span class="tr-term-name">${escapeHtml(d.title || w.title)}</span>
+        <span class="tr-term-steps" data-role="badge">${escapeHtml(this.solved ? w.solved_badge : w.vm_badge)}</span>
       </div>
       <div class="tr-term-progress"><span data-role="bar"></span></div>
       <div class="tr-term-task" data-role="instruction">${escapeHtml(d.instruction || "")}</div>
       <div class="tr-v86-screen" data-role="screen">
-        <button type="button" class="tr-v86-start" data-role="start">▶ ${escapeHtml(this.profile.label)}</button>
+        <button type="button" class="tr-v86-start" data-role="start">▶ ${escapeHtml(w[this.profile.label])}</button>
       </div>
       <div class="tr-v86-status" data-role="status"></div>
       <div class="tr-term-foot">
         <div class="tr-term-foot-btns">
-          <button type="button" class="tr-term-btn" data-role="verify" disabled>Verify</button>
-          <button type="button" class="tr-term-btn" data-role="hint">Hint</button>
-          <button type="button" class="tr-term-btn" data-role="reboot" disabled>Reboot</button>
+          <button type="button" class="lumen-btn lumen-btn--quiet" data-role="verify" disabled>${escapeHtml(w.verify)}</button>
+          <button type="button" class="lumen-btn lumen-btn--quiet" data-role="hint">${escapeHtml(w.hint)}</button>
+          <button type="button" class="lumen-btn lumen-btn--quiet" data-role="reboot" disabled>${escapeHtml(w.reboot)}</button>
         </div>
-        <span class="tr-term-tip">real Linux, runs in your browser</span>
+        <span class="tr-term-tip">${escapeHtml(w.tip)} &middot; ${escapeHtml(w.release)}</span>
       </div>`;
 
     this.badgeEl = this.el.querySelector('[data-role="badge"]');
@@ -189,22 +264,34 @@ class V86Runner {
     this.statusEl.className = "tr-v86-status" + (kind ? " tr-v86-status-" + kind : "");
   }
 
-  start() {
+  async start() {
+    if (this.started) return;
+    this.started = true;
     this.screenEl.innerHTML = "";
-    this.setStatus("Downloading the kernel and booting Linux…", "muted");
-    if (!this.solved) this.badgeEl.textContent = "booting…";
+    this.setStatus(this.words.downloading, "muted");
+    if (!this.solved) this.badgeEl.textContent = this.words.booting_badge;
     this.barEl.style.width = "20%";
+
+    // xterm measures its cell size when it opens, so the mono face has to be
+    // loaded first or the grid is laid out for the fallback font.
+    const fontFamily = tokenValue("--font-mono");
+    try {
+      await document.fonts.load(`13px ${fontFamily}`);
+    } catch (_e) {
+      /* measure with whatever face is available */
+    }
 
     this.term = new Terminal({
       cols: 80,
       rows: 24,
       fontSize: 13,
-      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+      fontFamily,
       cursorBlink: true,
       convertEol: false,
-      theme: { background: "#0d0d0d", foreground: "#e6e6e6", cursor: "#38ef7d" },
+      theme: terminalTheme(),
     });
     this.term.open(this.screenEl);
+    this.term.attachCustomKeyEventHandler((e) => this.onTerminalKey(e));
 
     // Click-to-interact overlay. The VM only captures keyboard + scroll once the
     // user clicks into it; clicking anywhere outside releases it again, so the
@@ -213,11 +300,17 @@ class V86Runner {
     this.overlay.className = "tr-v86-overlay";
     this.overlay.innerHTML =
       '<span class="tr-v86-spinner"></span>' +
-      '<span class="tr-v86-ovtext" data-role="ovtext">Booting Linux…</span>';
+      `<span class="tr-v86-ovtext" data-role="ovtext">${escapeHtml(this.words.booting)}</span>`;
     this.screenEl.appendChild(this.overlay);
     this.ovTextEl = this.overlay.querySelector('[data-role="ovtext"]');
     this.overlay.addEventListener("mousedown", (e) => {
       if (this.ready) {
+        e.preventDefault();
+        this.activate();
+      }
+    });
+    this.overlay.addEventListener("keydown", (e) => {
+      if (this.ready && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         this.activate();
       }
@@ -285,7 +378,7 @@ class V86Runner {
     // shows, send the setup that chroots into the rich rootfs.
     if (p.setup && !this.setupSent && p.bootPromptRe.test(this.capture.slice(-4))) {
       this.setupSent = true;
-      this.setStatus("Starting the lab (ssh + tools)…", "muted");
+      this.setStatus(this.words.starting_lab, "muted");
       this.emulator.serial0_send(p.setup);
       return;
     }
@@ -298,21 +391,20 @@ class V86Runner {
 
   onReady() {
     this.ready = true;
-    this.setStatus(
-      this.solved
-        ? "This challenge is already solved, the box is a fresh throwaway, feel free to poke around."
-        : "Booted! This is a real Linux shell. Do the task above, then click Verify.",
-      this.solved ? "ok" : "",
-    );
+    this.setStatus(this.solved ? this.words.already_solved : this.words.booted, this.solved ? "ok" : "");
     this.verifyBtn.disabled = false;
     this.rebootBtn.disabled = false;
-    if (!this.solved) this.badgeEl.textContent = "ready";
+    if (!this.solved) this.badgeEl.textContent = this.words.ready_badge;
     this.barEl.style.width = this.solved ? "100%" : "55%";
     // Switch the overlay to "click to interact": don't auto-grab the keyboard,
     // so the page stays scrollable until the user opts into the terminal.
     if (this.overlay) {
       this.overlay.classList.add("tr-v86-overlay-ready");
-      this.setOverlayText("▶ Click to use the terminal");
+      this.setOverlayText("▶ " + this.words.use);
+      // Ready, the overlay is the control that gives the terminal the keyboard.
+      this.overlay.setAttribute("role", "button");
+      this.overlay.setAttribute("tabindex", "0");
+      this.overlay.setAttribute("aria-label", this.words.use);
     }
     // Optional per-challenge scenario seeding (create files to fix, data to
     // search, etc). Runs once in the shell after the box is ready.
@@ -328,19 +420,37 @@ class V86Runner {
     if (this.ovTextEl) this.ovTextEl.textContent = text;
   }
 
+  // Escape while the terminal has the keyboard (see DOUBLE_ESCAPE_MS). Returning false keeps the
+  // key from xterm, so it never reaches the guest.
+  onTerminalKey(e) {
+    if (e.key !== "Escape" || e.type !== "keydown" || !this.active || e.repeat) return true;
+    const now = e.timeStamp || performance.now();
+    if (now - this.lastEscape <= DOUBLE_ESCAPE_MS) {
+      this.lastEscape = -Infinity;
+      // Released once xterm is done with this event; focus then moves to the control that takes
+      // the keyboard back, so Enter resumes typing.
+      setTimeout(() => this.deactivate({ focusOverlay: true }), 0);
+      return false;
+    }
+    this.lastEscape = now;
+    return true;
+  }
+
   activate() {
     if (!this.term) return;
+    this.lastEscape = -Infinity;
     this.active = true;
     this.el.classList.add("tr-v86-active");
     if (this.overlay) this.overlay.style.display = "none";
     this.term.focus();
   }
 
-  deactivate() {
+  deactivate({ focusOverlay = false } = {}) {
     this.active = false;
     this.el.classList.remove("tr-v86-active");
     if (this.overlay) this.overlay.style.display = "";
     if (this.term) this.term.blur();
+    if (focusOverlay && this.overlay && this.ready) this.overlay.focus();
   }
 
   // Fetch all 9p content files in parallel to warm the browser HTTP cache, so
@@ -367,7 +477,7 @@ class V86Runner {
         done += 1;
         if (!this.ready) {
           this.setOverlayText(
-            `Booting Linux… (cached ${done.toLocaleString()} / ${total.toLocaleString()} files)`,
+            fill(this.words.caching, { done: done.toLocaleString(), total: total.toLocaleString() }),
           );
         }
       }
@@ -391,7 +501,7 @@ class V86Runner {
   async verify() {
     const v = this.def.verify;
     if (!v || !this.emulator) return;
-    this.setStatus("Running the check inside the VM…", "muted");
+    this.setStatus(this.words.checking, "muted");
     const start = this.capture.length;
     const OPEN = "TRVo8x7q";
     const CLOSE = "TRVc8x7q";
@@ -406,13 +516,13 @@ class V86Runner {
       this.solved = true;
       this.saveSolved();
       recordSolve(this.def.id);
-      this.badgeEl.textContent = "solved ✓";
+      this.badgeEl.textContent = this.words.solved_badge;
       this.badgeEl.classList.add("tr-term-steps-ok");
       this.el.classList.add("tr-solved");
       this.barEl.style.width = "100%";
-      this.setStatus(v.success || "Correct, solved!", "ok");
+      this.setStatus(v.success || this.words.correct, "ok");
     } else {
-      this.setStatus(v.fail || "Not solved yet, check the task and try again.", "err");
+      this.setStatus(v.fail || this.words.not_solved, "err");
     }
   }
 
@@ -428,13 +538,16 @@ class V86Runner {
     this.deactivate();
     if (this.overlay) {
       this.overlay.classList.remove("tr-v86-overlay-ready");
-      this.setOverlayText("Booting Linux…");
+      this.overlay.removeAttribute("role");
+      this.overlay.removeAttribute("tabindex");
+      this.overlay.removeAttribute("aria-label");
+      this.setOverlayText(this.words.booting);
     }
-    this.setStatus("Rebooting…", "muted");
+    this.setStatus(this.words.rebooting, "muted");
     try {
       this.emulator.restart();
     } catch (_e) {
-      this.setStatus("Reboot not supported, reload the page to restart.", "err");
+      this.setStatus(this.words.reboot_unsupported, "err");
     }
   }
 }
@@ -445,7 +558,7 @@ export async function mount(el, def) {
     await loadLibV86();
   } catch (_e) {
     el.classList.add("tr-challenge");
-    el.textContent = "Could not load the in-browser Linux runtime.";
+    el.textContent = uiStrings("terminal", ENGLISH).load_failed;
     return;
   }
   new V86Runner(el, def).render();

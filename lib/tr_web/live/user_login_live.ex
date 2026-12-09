@@ -3,34 +3,34 @@ defmodule TrWeb.UserLoginLive do
 
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-sm">
-      <div class="font-mono text-accent-light dark:text-accent mb-4">$ login --user</div>
-      <.header class="text-center dark:text-zinc-100">
-        {gettext("Sign in to account")}
-        <:subtitle>
+    <div class="lumen-page lumen-narrow">
+      <header class="lumen-page-head">
+        <h1 class="lumen-page-title">{gettext("Sign in to account")}</h1>
+        <p class="lumen-page-lede">
           {gettext("Don't have an account?")}
-          <.link
-            navigate={~p"/users/register"}
-            class="font-semibold text-accent-light dark:text-accent hover:underline"
-          >
-            {gettext("Sign up")}
-          </.link>
+          <.link navigate={~p"/users/register"}>{gettext("Sign up")}</.link>
           {gettext("for an account now.")}
-        </:subtitle>
-      </.header>
+        </p>
+      </header>
 
       <TrWeb.OAuthComponent.buttons
         oauth_google_url={@oauth_google_url}
         oauth_github_url={@oauth_github_url}
       />
 
-      <.simple_form for={@form} id="login_form" action={~p"/users/log_in"} phx-update="ignore">
+      <.simple_form
+        for={@form}
+        id="login_form"
+        class="lumen-form"
+        action={~p"/users/log_in"}
+        phx-update="ignore"
+      >
         <.input field={@form[:email]} type="email" label={gettext("Email")} required />
         <.input field={@form[:password]} type="password" label={gettext("Password")} required />
 
         <:actions>
           <.input field={@form[:remember_me]} type="checkbox" label={gettext("Keep me logged in")} />
-          <.link href={~p"/users/reset_password"} class="text-sm font-semibold">
+          <.link href={~p"/users/reset_password"} class="lumen-link">
             {gettext("Forgot your password?")}
           </.link>
         </:actions>

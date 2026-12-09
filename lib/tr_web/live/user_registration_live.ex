@@ -6,21 +6,15 @@ defmodule TrWeb.UserRegistrationLive do
 
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-sm">
-      <div class="font-mono text-accent-light dark:text-accent mb-4">$ register --new-user</div>
-      <.header class="text-center">
-        {gettext("Register for an account")}
-        <:subtitle>
+    <div class="lumen-page lumen-narrow">
+      <header class="lumen-page-head">
+        <h1 class="lumen-page-title">{gettext("Register for an account")}</h1>
+        <p class="lumen-page-lede">
           {gettext("Already registered?")}
-          <.link
-            navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/users/log_in"}
-            class="font-semibold text-accent-light dark:text-accent hover:underline"
-          >
-            {gettext("Sign in")}
-          </.link>
+          <.link navigate={log_in_path()}>{pgettext("registration lede", "Sign in")}</.link>
           {gettext("to your account now.")}
-        </:subtitle>
-      </.header>
+        </p>
+      </header>
 
       <TrWeb.OAuthComponent.buttons
         oauth_google_url={@oauth_google_url}
@@ -30,6 +24,7 @@ defmodule TrWeb.UserRegistrationLive do
       <.simple_form
         for={@form}
         id="registration_form"
+        class="lumen-form"
         phx-submit="save"
         phx-change="validate"
         phx-trigger-action={@trigger_submit}
@@ -43,15 +38,17 @@ defmodule TrWeb.UserRegistrationLive do
         <.input
           field={@form[:display_name]}
           type="text"
-          label="Superhero name (Used for comments)"
+          label={gettext("Superhero name (Used for comments)")}
           value={@display_name}
           required
         />
-        <.input field={@form[:email]} type="email" label="Email" required />
-        <.input field={@form[:password]} type="password" label="Password" required />
+        <.input field={@form[:email]} type="email" label={gettext("Email")} required />
+        <.input field={@form[:password]} type="password" label={gettext("Password")} required />
 
         <:actions>
-          <.button phx-disable-with="Creating account..." class="w-full">Create an account</.button>
+          <.button phx-disable-with={gettext("Creating account...")} class="w-full">
+            {gettext("Create an account")}
+          </.button>
         </:actions>
       </.simple_form>
     </div>
@@ -105,6 +102,8 @@ defmodule TrWeb.UserRegistrationLive do
       assign(socket, form: form)
     end
   end
+
+  defp log_in_path, do: ~p"/#{Gettext.get_locale(TrWeb.Gettext)}/users/log_in"
 
   defp get_display_name() do
     Tr.Faker.display_name()

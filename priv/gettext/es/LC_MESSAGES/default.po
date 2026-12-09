@@ -11,53 +11,54 @@ msgstr ""
 "Language: es\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/tr_web/components/core_components.ex:506
+#: lib/tr_web/components/core_components.ex:479
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Acciones"
 
 #: lib/tr_web/components/core_components.ex:83
-#: lib/tr_web/components/core_components.ex:177
+#: lib/tr_web/components/core_components.ex:166
+#: lib/tr_web/components/layouts.ex:186
 #, elixir-autogen, elixir-format
 msgid "close"
 msgstr "Cerrar"
 
-#: lib/tr_web/live/user_settings_live.ex:197
+#: lib/tr_web/live/user_settings_live.ex:207
 #, elixir-autogen, elixir-format
 msgid "A link to confirm your email change has been sent to the new address."
 msgstr "Un enlace para confirmar el cambio de correo electrónico ha sido enviado a la nueva dirección."
 
-#: lib/tr_web/live/user_settings_live.ex:250
+#: lib/tr_web/live/user_settings_live.ex:260
 #, elixir-autogen, elixir-format
 msgid "Accept emails changed successfully."
-msgstr "Aceptar correos electrónicos cambiado con éxito."
+msgstr "Preferencia de correos cambiada con éxito."
 
 #: lib/tr_web/controllers/user_session_controller.ex:8
 #, elixir-autogen, elixir-format
 msgid "Account created successfully!"
-msgstr "Cuenta creada con éxito!"
+msgstr "¡Cuenta creada con éxito!"
 
-#: lib/tr_web/live/user_registration_live.ex:14
+#: lib/tr_web/live/user_registration_live.ex:13
 #, elixir-autogen, elixir-format
 msgid "Already registered?"
-msgstr "Ya registrado?"
+msgstr "¿Ya estás registrado?"
 
-#: lib/tr_web/live/user_settings_live.ex:105
+#: lib/tr_web/live/user_settings_live.ex:115
 #, elixir-autogen, elixir-format
 msgid "Change Accept Emails"
-msgstr "Cambiar aceptar correos electrónicos"
+msgstr "Cambiar preferencia de correos"
 
-#: lib/tr_web/live/user_settings_live.ex:52
+#: lib/tr_web/live/user_settings_live.ex:55
 #, elixir-autogen, elixir-format
 msgid "Change Email"
 msgstr "Cambiar correo electrónico"
 
-#: lib/tr_web/live/user_settings_live.ex:87
+#: lib/tr_web/live/user_settings_live.ex:96
 #, elixir-autogen, elixir-format
 msgid "Change Password"
 msgstr "Cambiar contraseña"
 
-#: lib/tr_web/live/user_settings_live.ex:30
+#: lib/tr_web/live/user_settings_live.ex:32
 #, elixir-autogen, elixir-format
 msgid "Change display name"
 msgstr "Cambiar nombre"
@@ -67,62 +68,64 @@ msgstr "Cambiar nombre"
 msgid "Comment hidden, awaiting moderation..."
 msgstr "Comentario oculto, esperando moderación..."
 
-#: lib/tr_web/live/post_live.ex:413
+#: lib/tr_web/live/post_live.ex:472
 #, elixir-autogen, elixir-format
 msgid "Comment saved successfully."
 msgstr "Comentario guardado con éxito."
 
-#: lib/tr_web/live/post_live.ex:257
+#: lib/tr_web/live/post_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "Comments"
 msgstr "Comentarios"
 
-#: lib/tr_web/live/user_confirmation_live.ex:9
+#: lib/tr_web/live/user_confirmation_live.ex:10
 #, elixir-autogen, elixir-format
 msgid "Confirm Account"
 msgstr "Confirmar cuenta"
 
-#: lib/tr_web/live/user_confirmation_live.ex:15
+#: lib/tr_web/live/user_confirmation_live.ex:27
 #, elixir-autogen, elixir-format
 msgid "Confirm my account"
 msgstr "Confirmar mi cuenta"
 
-#: lib/tr_web/live/user_reset_password_live.ex:25
+#: lib/tr_web/live/user_reset_password_live.ex:33
+#: lib/tr_web/live/user_settings_live.ex:84
 #, elixir-autogen, elixir-format
 msgid "Confirm new password"
 msgstr "Confirmar nueva contraseña"
 
-#: lib/tr_web/live/user_confirmation_live.ex:14
+#: lib/tr_web/live/user_confirmation_live.ex:26
 #, elixir-autogen, elixir-format
 msgid "Confirming..."
 msgstr "Confirmando..."
 
-#: lib/tr_web/components/layouts/app.html.heex:106
+#: lib/tr_web/components/layouts.ex:108
+#: lib/tr_web/live/dashboard_live.ex:114
 #, elixir-autogen, elixir-format
 msgid "Dashboard"
 msgstr "Panel de control"
 
-#: lib/tr_web/live/user_settings_live.ex:25
+#: lib/tr_web/live/user_settings_live.ex:27
 #, elixir-autogen, elixir-format
 msgid "Display Name"
-msgstr "Nombre"
+msgstr "Nombre para mostrar"
 
-#: lib/tr_web/live/user_settings_live.ex:171
+#: lib/tr_web/live/user_settings_live.ex:181
 #, elixir-autogen, elixir-format
 msgid "Display name changed successfully."
 msgstr "Nombre cambiado con éxito."
 
-#: lib/tr_web/live/user_login_live.ex:11
+#: lib/tr_web/live/user_login_live.ex:10
 #, elixir-autogen, elixir-format
 msgid "Don't have an account?"
-msgstr "No tienes una cuenta?"
+msgstr "¿No tenés una cuenta?"
 
-#: lib/tr_web/live/user_settings_live.ex:121
+#: lib/tr_web/live/user_settings_live.ex:131
 #, elixir-autogen, elixir-format
 msgid "Email change link is invalid or it has expired."
 msgstr "Enlace de cambio de correo electrónico no válido o ha caducado."
 
-#: lib/tr_web/live/user_settings_live.ex:118
+#: lib/tr_web/live/user_settings_live.ex:128
 #, elixir-autogen, elixir-format
 msgid "Email changed successfully."
 msgstr "Correo electrónico cambiado con éxito."
@@ -137,33 +140,33 @@ msgstr "Correo electrónico no verificado"
 #: lib/tr_web/live/user_login_live.ex:34
 #, elixir-autogen, elixir-format
 msgid "Forgot your password?"
-msgstr "Olvídaste tu contraseña?"
+msgstr "¿Olvidaste tu contraseña?"
 
-#: lib/tr_web/live/user_forgot_password_live.ex:43
+#: lib/tr_web/live/user_forgot_password_live.ex:55
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system, you will receive instructions to reset your password shortly."
-msgstr "Si su correo electrónico está en nuestro sistema, recibirá instrucciones para restablecer su contraseña en breve."
+msgstr "Si tu correo está en nuestro sistema, en breve vas a recibir instrucciones para restablecer tu contraseña."
 
 #: lib/tr_web/controllers/user_session_controller.ex:32
 #, elixir-autogen, elixir-format
 msgid "Invalid email or password"
 msgstr "Correo electrónico o contraseña no válidos"
 
-#: lib/tr_web/controllers/error_html/404.html.heex:2
+#: lib/tr_web/controllers/error_html/not_found.html.heex:6
 #, elixir-autogen, elixir-format
 msgid "It seems we cannot find the page you are looking for, but please check out the following tags and latest\n  articles..."
-msgstr "Parace que no podemos encontrar la página que buscas, pero por favor revisa las siguientes etiquetas y los últimos artículos..."
+msgstr "Parece que no podemos encontrar la página que buscás, pero revisá las siguientes etiquetas y los últimos artículos..."
 
-#: lib/tr_web/components/layouts/app.html.heex:183
-#: lib/tr_web/live/user_confirmation_live.ex:22
-#: lib/tr_web/live/user_forgot_password_live.ex:24
-#: lib/tr_web/live/user_reset_password_live.ex:37
+#: lib/tr_web/components/layouts.ex:121
+#: lib/tr_web/live/user_confirmation_instructions_live.ex:36
+#: lib/tr_web/live/user_confirmation_live.ex:34
+#: lib/tr_web/live/user_forgot_password_live.ex:36
+#: lib/tr_web/live/user_reset_password_live.ex:45
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr "Iniciar sesión"
 
-#: lib/tr_web/components/layouts/app.html.heex:175
-#: lib/tr_web/components/layouts/home.html.heex:58
+#: lib/tr_web/components/layouts.ex:118
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "Salir"
@@ -173,108 +176,109 @@ msgstr "Salir"
 msgid "Logged out successfully."
 msgstr "Sesión cerrada con éxito."
 
-#: lib/tr_web/components/comment.ex:57
-#: lib/tr_web/live/user_registration_live.ex:40
-#: lib/tr_web/live/user_reset_password_live.ex:18
+#: lib/tr_web/components/comment.ex:58
+#: lib/tr_web/live/user_registration_live.ex:35
+#: lib/tr_web/live/user_reset_password_live.ex:21
 #, elixir-autogen, elixir-format
 msgid "Oops, something went wrong! Please check the errors below."
-msgstr "Ups, algo salió mal! Por favor revise los errores a continuación."
+msgstr "¡Ups, algo salió mal! Revisá los errores de abajo."
 
-#: lib/tr_web/live/user_reset_password_live.ex:65
+#: lib/tr_web/live/user_reset_password_live.ex:73
 #, elixir-autogen, elixir-format
 msgid "Password reset successfully."
-msgstr "Reinicio de contraseña exitoso."
+msgstr "Contraseña restablecida con éxito."
 
 #: lib/tr_web/controllers/user_session_controller.ex:14
 #, elixir-autogen, elixir-format
 msgid "Password updated successfully!"
-msgstr "Contraseña actualizada con éxito!"
+msgstr "¡Contraseña actualizada con éxito!"
 
-#: lib/tr_web/live/post_live.ex:303
+#: lib/tr_web/live/post_live.ex:269
 #, elixir-autogen, elixir-format
 msgid "Please sign in to be able to write comments."
-msgstr "Por favor inicie sesión para poder escribir comentarios."
+msgstr "Por favor iniciá sesión para poder escribir comentarios."
 
 #: lib/tr_web/controllers/user_session_controller.ex:38
 #, elixir-autogen, elixir-format
 msgid "Please verify your account"
-msgstr "Por favor verifique su cuenta"
+msgstr "Por favor, verificá tu cuenta"
 
-#: lib/tr_web/components/layouts/app.html.heex:190
-#: lib/tr_web/live/user_confirmation_live.ex:21
-#: lib/tr_web/live/user_forgot_password_live.ex:23
-#: lib/tr_web/live/user_reset_password_live.ex:36
+#: lib/tr_web/components/layouts.ex:124
+#: lib/tr_web/live/user_confirmation_instructions_live.ex:35
+#: lib/tr_web/live/user_confirmation_live.ex:33
+#: lib/tr_web/live/user_forgot_password_live.ex:35
+#: lib/tr_web/live/user_reset_password_live.ex:44
 #, elixir-autogen, elixir-format
 msgid "Register"
 msgstr "Registrarse"
 
-#: lib/tr_web/live/user_registration_live.ex:12
+#: lib/tr_web/live/user_registration_live.ex:11
 #, elixir-autogen, elixir-format
 msgid "Register for an account"
-msgstr "Regístrate"
+msgstr "Creá una cuenta"
 
-#: lib/tr_web/live/user_reset_password_live.ex:30
+#: lib/tr_web/live/user_reset_password_live.ex:10
+#: lib/tr_web/live/user_reset_password_live.ex:38
 #, elixir-autogen, elixir-format
 msgid "Reset Password"
-msgstr "Reinicio de contraseña"
+msgstr "Restablecer contraseña"
 
-#: lib/tr_web/live/user_reset_password_live.ex:83
+#: lib/tr_web/live/user_reset_password_live.ex:91
 #, elixir-autogen, elixir-format
 msgid "Reset password link is invalid or it has expired."
 msgstr "El enlace de restablecimiento de contraseña no es válido o ha caducado."
 
-#: lib/tr_web/components/comment.ex:68
+#: lib/tr_web/components/comment.ex:69
 #, elixir-autogen, elixir-format
 msgid "Saving..."
 msgstr "Guardando..."
 
-#: lib/tr_web/live/user_forgot_password_live.ex:18
+#: lib/tr_web/live/user_forgot_password_live.ex:29
 #, elixir-autogen, elixir-format
 msgid "Send password reset instructions"
 msgstr "Enviar instrucciones de restablecimiento de contraseña"
 
 #: lib/tr_web/live/user_login_live.ex:39
-#: lib/tr_web/live/user_registration_live.ex:19
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
-#: lib/tr_web/live/user_login_live.ex:9
+#: lib/tr_web/live/user_login_live.ex:8
 #, elixir-autogen, elixir-format
 msgid "Sign in to account"
-msgstr "Iniciar session"
+msgstr "Iniciá sesión en tu cuenta"
 
-#: lib/tr_web/live/user_login_live.ex:16
+#: lib/tr_web/live/user_login_live.ex:11
 #, elixir-autogen, elixir-format
 msgid "Sign up"
 msgstr "Registrate"
 
-#: lib/tr_web/live/post_live.ex:359
+#: lib/tr_web/live/post_live.ex:418
 #, elixir-autogen, elixir-format
 msgid "There is been an error removing your reaction."
 msgstr "Hubo un error al eliminar tu reacción."
 
-#: lib/tr_web/live/post_live.ex:420
+#: lib/tr_web/live/post_live.ex:479
 #, elixir-autogen, elixir-format
 msgid "There is been an error saving your comment."
 msgstr "Hubo un error al guardar tu comentario."
 
-#: lib/tr_web/live/post_live.ex:371
+#: lib/tr_web/live/post_live.ex:430
 #, elixir-autogen, elixir-format
 msgid "There is been an error saving your reaction."
 msgstr "Hubo un error al guardar tu reacción."
 
-#: lib/tr_web/live/search_live.ex:29
+#: lib/tr_web/live/search_live.ex:42
 #, elixir-autogen, elixir-format
 msgid "Try full terms like: linux, kubernetes, elixir..."
-msgstr "Proba términos completos como: linux, kubernetes, elixir..."
+msgstr "Probá términos completos como: linux, kubernetes, elixir..."
 
-#: lib/tr_web/live/user_confirmation_live.ex:55
+#: lib/tr_web/live/user_confirmation_live.ex:67
 #, elixir-autogen, elixir-format
 msgid "User confirmation link is invalid or it has expired."
 msgstr "El enlace de confirmación de usuario no es válido o ha caducado."
 
-#: lib/tr_web/live/user_confirmation_live.ex:40
+#: lib/tr_web/live/user_confirmation_live.ex:52
 #, elixir-autogen, elixir-format
 msgid "User confirmed successfully."
 msgstr "Usuario confirmado con éxito."
@@ -282,77 +286,82 @@ msgstr "Usuario confirmado con éxito."
 #: lib/tr_web/controllers/user_session_controller.ex:18
 #, elixir-autogen, elixir-format
 msgid "Welcome back!"
-msgstr "Bienvenido de nuevo!"
+msgstr "¡Bienvenido de nuevo!"
 
-#: lib/tr_web/live/post_live.ex:342
+#: lib/tr_web/live/post_live.ex:401
 #, elixir-autogen, elixir-format
 msgid "You need to be logged in to react."
-msgstr "Necestias iniciar sesión para reaccionar."
+msgstr "Necesitás iniciar sesión para reaccionar."
 
-#: lib/tr_web/live/post_live.ex:387
+#: lib/tr_web/live/post_live.ex:446
 #, elixir-autogen, elixir-format
 msgid "You need to validate your account"
-msgstr "Necestias validar tu cuenta"
+msgstr "Necesitás validar tu cuenta"
 
-#: lib/tr_web/live/user_login_live.ex:18
+#: lib/tr_web/live/user_login_live.ex:12
 #, elixir-autogen, elixir-format
 msgid "for an account now."
-msgstr "para una cuenta ahora."
+msgstr "ahora."
 
-#: lib/tr_web/live/post_live.ex:235
-#: lib/tr_web/live/post_live.ex:245
+#: lib/tr_web/live/post_live.ex:661
 #, elixir-autogen, elixir-format
 msgid "sponsor's page."
-msgstr "la pagina de auspiciantes."
+msgstr "la página de auspiciantes."
 
-#: lib/tr_web/live/user_registration_live.ex:21
+#: lib/tr_web/live/user_registration_live.ex:15
 #, elixir-autogen, elixir-format
 msgid "to your account now."
-msgstr "a tu cuenta ahora."
+msgstr "en tu cuenta ahora."
 
-#: lib/tr_web/live/user_settings_live.ex:11
+#: lib/tr_web/live/user_settings_live.ex:10
 #, elixir-autogen, elixir-format
 msgid "Account Settings"
-msgstr "Cuenta"
+msgstr "Configuración de la cuenta"
 
 #: lib/tr_web/live/user_settings_live.ex:12
 #, elixir-autogen, elixir-format
 msgid "Manage your account email address and password settings"
-msgstr "Configuracion"
+msgstr "Administrá tu correo electrónico y tu contraseña"
 
-#: lib/tr_web/live/post_live.ex:233
-#: lib/tr_web/live/post_live.ex:243
+#: lib/tr_web/live/post_live.ex:659
 #, elixir-autogen, elixir-format
 msgid "To see the full page, please visit the"
-msgstr "Para ver la página completa, visite"
+msgstr "Para ver la página completa, visitá"
 
 #: lib/tr_web/live/user_confirmation_instructions_live.ex:10
 #, elixir-autogen, elixir-format
 msgid "No confirmation instructions received?"
-msgstr "No recibiste instrucciones de confirmación?"
+msgstr "¿No recibiste las instrucciones de confirmación?"
 
 #: lib/tr_web/live/user_confirmation_instructions_live.ex:11
 #, elixir-autogen, elixir-format
 msgid "We'll send a new confirmation link to your inbox"
-msgstr "Te enviaremos un nuevo enlace de confirmación a tu bandeja de entrada"
+msgstr "Te vamos a mandar un nuevo enlace de confirmación a tu casilla"
 
 #: lib/tr_web/live/user_forgot_password_live.ex:11
 #, elixir-autogen, elixir-format
 msgid "We'll send a password reset link to your inbox"
-msgstr "Te enviaremos un enlace de restablecimiento de contraseña a tu bandeja de entrada"
+msgstr "Te vamos a mandar un enlace para restablecer tu contraseña a tu casilla"
 
 #: lib/tr_web/live/user_login_live.ex:32
 #, elixir-autogen, elixir-format
 msgid "Keep me logged in"
-msgstr "Manterme conectado"
+msgstr "Mantenerme conectado"
 
-#: lib/tr_web/live/contact_live.ex:132
+#: lib/tr_web/live/contact_live.ex:142
+#: lib/tr_web/live/user_confirmation_instructions_live.ex:23
+#: lib/tr_web/live/user_confirmation_instructions_live.ex:24
+#: lib/tr_web/live/user_forgot_password_live.ex:23
+#: lib/tr_web/live/user_forgot_password_live.ex:24
 #: lib/tr_web/live/user_login_live.ex:28
+#: lib/tr_web/live/user_registration_live.ex:45
+#: lib/tr_web/live/user_settings_live.ex:44
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr "Correo electrónico"
 
 #: lib/tr_web/live/user_login_live.ex:29
+#: lib/tr_web/live/user_registration_live.ex:46
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr "Contraseña"
@@ -362,66 +371,51 @@ msgstr "Contraseña"
 msgid "Signing in..."
 msgstr "Iniciando sesión..."
 
-#: lib/tr_web/controllers/page_controller.ex:94
+#: lib/tr_web/controllers/page_controller.ex:115
 #, elixir-autogen, elixir-format
 msgid "Learn about DevOps, Linux, Containers, Kubernetes, CI/CD, AWS, Terraform | SegFault"
-msgstr "Aprende sobre DevOps, Linux, Containers, Kubernetes, CI/CD, AWS, Terraform | SegFault"
+msgstr "Aprendé sobre DevOps, Linux, Containers, Kubernetes, CI/CD, AWS, Terraform | SegFault"
 
-#: lib/tr_web/controllers/page_controller.ex:100
+#: lib/tr_web/controllers/page_controller.ex:121
 #, elixir-autogen, elixir-format
 msgid "Learn about DevOps, Linux, Containers, Kubernetes, CI/CD, AWS, Terraform, Docker, and more."
-msgstr "Aprende sobre DevOps, Linux, Containers, Kubernetes, CI/CD, AWS, Terraform, Docker, y mas."
+msgstr "Aprendé sobre DevOps, Linux, Containers, Kubernetes, CI/CD, AWS, Terraform, Docker y más."
 
-#: lib/tr_web/live/post_live.ex:618
-#, elixir-autogen, elixir-format
-msgid "Buy Me a Coffee"
-msgstr "Invitame un cafe"
-
-#: lib/tr_web/live/post_live.ex:589
-#, elixir-autogen, elixir-format
-msgid "If you find this content useful, consider supporting the blog."
-msgstr "Si te resulta util este contenido, considera apoyar el blog."
-
-#: lib/tr_web/live/blog_live.ex:44
+#: lib/tr_web/live/blog_live.ex:47
 #, elixir-autogen, elixir-format
 msgid "Latest post"
-msgstr "Ultimo articulo"
+msgstr "Último artículo"
 
 #: lib/tr_web/controllers/page_xml/index.xml.eex:4
 #, elixir-autogen, elixir-format
 msgid "Learn about DevOps, Linux, Containers, Kubernetes, CI/CD, AWS | SegFault"
-msgstr "Aprende sobre DevOps, Linux, Containers, Kubernetes, CI/CD, AWS | SegFault"
+msgstr "Aprendé sobre DevOps, Linux, Containers, Kubernetes, CI/CD, AWS | SegFault"
 
 #: lib/tr_web/components/layouts/root.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "Learn about DevOps, Linux, Containers, Kubernetes, CI/CD, AWS,\n       Terraform, Docker, and more. Explore insights,\n       tutorials, and experiments."
-msgstr "Aprende sobre DevOps, Linux, Containers, Kubernetes, CI/CD, AWS, Terraform, Docker, y mas. Descubri ideas, tutoriales y experimentos."
+msgstr "Aprendé sobre DevOps, Linux, Containers, Kubernetes, CI/CD, AWS, Terraform, Docker y más. Descubrí ideas, tutoriales y experimentos."
 
 #: lib/tr_web/controllers/page_xml/index.xml.eex:7
 #, elixir-autogen, elixir-format
 msgid "Learn about Devops, Linux, Kubernetes,\n    AWS, Terraform, Docker, and more. Explore insights,\n    tutorials, and experiments."
-msgstr "Aprende sobre DevOps, Linux, Kubernetes, AWS, Terraform, Docker, y mas. Descubri ideas, tutoriales y experimentos."
+msgstr "Aprendé sobre DevOps, Linux, Kubernetes, AWS, Terraform, Docker y más. Descubrí ideas, tutoriales y experimentos."
 
-#: lib/tr_web/live/post_live.ex:317
+#: lib/tr_web/live/post_live.ex:286
 #, elixir-autogen, elixir-format
 msgid "Related Posts"
-msgstr "Articulos relacionados"
+msgstr "Artículos relacionados"
 
-#: lib/tr_web/live/blog_live.ex:73
-#: lib/tr_web/live/post_live.ex:586
-#, elixir-autogen, elixir-format
-msgid "Support this blog"
-msgstr "Apoya este blog"
-
-#: lib/tr_web/live/blog_live.ex:55
-#: lib/tr_web/live/post_live.ex:93
+#: lib/tr_web/components/post.ex:33
+#: lib/tr_web/live/blog_live.ex:56
+#: lib/tr_web/live/post_live.ex:98
 #, elixir-autogen, elixir-format
 msgid "min read"
 msgstr "min de lectura"
 
-#: lib/tr_web/components/layouts/app.html.heex:96
-#: lib/tr_web/components/layouts/home.html.heex:9
-#: lib/tr_web/controllers/page_html/home.html.heex:104
+#: lib/tr_web/components/layouts.ex:35
+#: lib/tr_web/components/layouts.ex:196
+#: lib/tr_web/controllers/page_html/home.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "About"
 msgstr "Acerca de"
@@ -430,131 +424,144 @@ msgstr "Acerca de"
 #: lib/tr_web/controllers/google_auth_controller.ex:57
 #, elixir-autogen, elixir-format
 msgid "Authentication failed, please try again"
-msgstr ""
+msgstr "La autenticación falló, probá de nuevo"
 
-#: lib/tr_web/components/layouts/app.html.heex:47
-#: lib/tr_web/components/layouts/home.html.heex:7
-#: lib/tr_web/components/layouts/home.html.heex:42
+#: lib/tr_web/components/layouts.ex:29
+#: lib/tr_web/components/layouts.ex:88
+#: lib/tr_web/components/layouts.ex:192
+#: lib/tr_web/controllers/error_html/not_found.html.heex:13
+#: lib/tr_web/controllers/error_html/not_found.html.heex:27
+#: lib/tr_web/live/blog_live.ex:30
 #, elixir-autogen, elixir-format
 msgid "Blog"
 msgstr "Blog"
 
-#: lib/tr_web/live/labs_live.ex:122
+#: lib/tr_web/live/labs_live.ex:120
 #, elixir-autogen, elixir-format
 msgid "Certificate"
-msgstr ""
+msgstr "Certificado"
 
-#: lib/tr_web/components/oauth.ex:60
+#: lib/tr_web/components/oauth.ex:40
 #, elixir-autogen, elixir-format
 msgid "Continue with GitHub"
-msgstr ""
+msgstr "Continuar con GitHub"
 
-#: lib/tr_web/components/oauth.ex:41
+#: lib/tr_web/components/oauth.ex:29
 #, elixir-autogen, elixir-format
 msgid "Continue with Google"
-msgstr ""
+msgstr "Continuar con Google"
 
-#: lib/tr_web/components/layouts/app.html.heex:154
-#: lib/tr_web/components/layouts/home.html.heex:52
+#: lib/tr_web/components/layouts.ex:99
 #, elixir-autogen, elixir-format
 msgid "Cookies"
 msgstr "Cookies"
 
-#: lib/tr_web/live/labs_live.ex:131
+#: lib/tr_web/live/labs_live.ex:129
 #, elixir-autogen, elixir-format
 msgid "Copy badge"
-msgstr ""
+msgstr "Copiar insignia"
 
-#: lib/tr_web/live/blog_live.ex:33
+#: lib/tr_web/live/blog_live.ex:32
 #, elixir-autogen, elixir-format
 msgid "DevOps, Linux, Containers, Kubernetes, and cloud technologies."
-msgstr "DevOps, Linux, Containers, Kubernetes, y tecnologias en la nube."
+msgstr "DevOps, Linux, Containers, Kubernetes y tecnologías en la nube."
 
-#: lib/tr_web/live/contact_live.ex:116
+#: lib/tr_web/live/contact_live.ex:115
 #, elixir-autogen, elixir-format
 msgid "Get in touch"
 msgstr "Contacto"
 
-#: lib/tr_web/live/labs_live.ex:41
+#: lib/tr_web/live/labs_live.ex:37
 #, elixir-autogen, elixir-format
 msgid "Hands-on challenges you finish right here in your browser. No signup, no servers: scripted command drills plus real Linux boxes compiled to WebAssembly. Pick a track, or jump straight into any lab."
-msgstr ""
+msgstr "Desafíos prácticos que terminás acá mismo, en tu navegador. Sin registrarte y sin servidores: ejercicios guiados de comandos y máquinas Linux reales compiladas a WebAssembly. Elegí un recorrido o saltá directo a cualquier lab."
 
-#: lib/tr_web/live/labs_live.ex:38
+#: lib/tr_web/live/labs_live.ex:35
 #, elixir-autogen, elixir-format
 msgid "Interactive Labs"
-msgstr ""
+msgstr "Labs interactivos"
 
-#: lib/tr_web/components/layouts/app.html.heex:78
-#: lib/tr_web/components/layouts/home.html.heex:8
+#: lib/tr_web/components/layouts.ex:32
+#: lib/tr_web/components/layouts.ex:195
 #, elixir-autogen, elixir-format
 msgid "Labs"
 msgstr "Labs"
 
-#: lib/tr_web/live/contact_live.ex:136
+#: lib/tr_web/components/comment.ex:60
+#: lib/tr_web/live/contact_live.ex:149
 #, elixir-autogen, elixir-format
 msgid "Message"
 msgstr "Mensaje"
 
-#: lib/tr_web/live/contact_live.ex:131
+#: lib/tr_web/live/contact_live.ex:138
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr "Nombre"
 
-#: lib/tr_web/components/layouts/app.html.heex:115
-#: lib/tr_web/live/post_live.ex:200
+#: lib/tr_web/live/post_live.ex:321
+#: lib/tr_web/live/post_live.ex:322
+#: lib/tr_web/live/post_live.ex:332
+#: lib/tr_web/live/post_live.ex:333
 #, elixir-autogen, elixir-format
 msgid "On this page"
-msgstr ""
+msgstr "En esta página"
 
-#: lib/tr_web/live/post_live.ex:260
+#: lib/tr_web/live/post_live.ex:227
 #, elixir-autogen, elixir-format
 msgid "Online"
-msgstr ""
+msgstr "En línea"
 
-#: lib/tr_web/live/labs_live.ex:140
+#: lib/tr_web/live/labs_live.ex:138
 #, elixir-autogen, elixir-format
 msgid "Posts with labs"
-msgstr ""
+msgstr "Artículos con labs"
 
-#: lib/tr_web/live/contact_live.ex:118
+#: lib/tr_web/live/contact_live.ex:117
 #, elixir-autogen, elixir-format
 msgid "Questions, corrections, or just want to say hi? Fill in the form and it lands in my inbox. I answer every real message, usually within a few days."
 msgstr "¿Preguntas, correcciones o simplemente querés saludar? Completá el formulario y llega directo a mi casilla. Respondo todos los mensajes reales, generalmente en unos pocos días."
 
-#: lib/tr_web/components/layouts/app.html.heex:56
-#: lib/tr_web/components/layouts/home.html.heex:12
+#: lib/tr_web/components/layouts.ex:48
+#: lib/tr_web/live/search_live.ex:24
 #, elixir-autogen, elixir-format
 msgid "Search"
 msgstr "Buscar"
 
-#: lib/tr_web/live/contact_live.ex:154
+#: lib/tr_web/live/contact_live.ex:167
 #, elixir-autogen, elixir-format
 msgid "Send message"
 msgstr "Enviar mensaje"
 
-#: lib/tr_web/live/contact_live.ex:153
+#: lib/tr_web/live/contact_live.ex:166
+#: lib/tr_web/live/user_confirmation_instructions_live.ex:28
+#: lib/tr_web/live/user_forgot_password_live.ex:28
 #, elixir-autogen, elixir-format
 msgid "Sending..."
 msgstr "Enviando..."
 
-#: lib/tr_web/live/post_live.ex:157
+#: lib/tr_web/live/post_live.ex:174
 #, elixir-autogen, elixir-format
 msgid "Share"
 msgstr "Compartir"
 
-#: lib/tr_web/components/layouts/app.html.heex:71
+#: lib/tr_web/components/layouts.ex:89
+#: lib/tr_web/components/layouts.ex:194
+#: lib/tr_web/controllers/error_html/not_found.html.heex:18
+#: lib/tr_web/controllers/page_html/by_tag.html.heex:5
+#: lib/tr_web/controllers/page_html/tags.html.heex:3
+#: lib/tr_web/live/blog_live.ex:36
+#: lib/tr_web/live/dashboard_live.ex:127
+#: lib/tr_web/live/post_live.ex:89
 #, elixir-autogen, elixir-format
 msgid "Tags"
-msgstr ""
+msgstr "Etiquetas"
 
 #: lib/tr_web/live/contact_live.ex:81
 #, elixir-autogen, elixir-format
 msgid "Thank you! Your message has been sent."
 msgstr "¡Gracias! Tu mensaje fue enviado."
 
-#: lib/tr_web/components/layouts/app.html.heex:137
-#: lib/tr_web/components/layouts/home.html.heex:23
+#: lib/tr_web/components/layouts.ex:61
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "Tema"
@@ -564,17 +571,17 @@ msgstr "Tema"
 msgid "Too many messages from your network, please try again in an hour."
 msgstr "Demasiados mensajes desde tu red, probá de nuevo en una hora."
 
-#: lib/tr_web/live/labs_live.ex:120
+#: lib/tr_web/live/labs_live.ex:112
 #, elixir-autogen, elixir-format
 msgid "Track complete!"
-msgstr ""
+msgstr "¡Recorrido completo!"
 
-#: lib/tr_web/live/labs_live.ex:75
+#: lib/tr_web/live/labs_live.ex:83
 #, elixir-autogen, elixir-format
 msgid "Tracks"
-msgstr ""
+msgstr "Recorridos"
 
-#: lib/tr_web/live/contact_live.ex:160
+#: lib/tr_web/live/contact_live.ex:122
 #, elixir-autogen, elixir-format
 msgid "You can also find me on"
 msgstr "También me podés encontrar en"
@@ -584,78 +591,80 @@ msgstr "También me podés encontrar en"
 msgid "Your message could not be sent right now, please try again later."
 msgstr "Tu mensaje no pudo enviarse en este momento, probá de nuevo más tarde."
 
-#: lib/tr_web/live/contact_live.ex:174
+#: lib/tr_web/live/contact_live.ex:125
 #, elixir-autogen, elixir-format
 msgid "and"
 msgstr "y"
 
-#: lib/tr_web/live/labs_live.ex:64
+#: lib/tr_web/live/labs_live.ex:67
 #, elixir-autogen, elixir-format
 msgid "day streak"
-msgstr ""
+msgstr "días de racha"
 
-#: lib/tr_web/live/post_live.ex:113
+#: lib/tr_web/live/post_live.ex:115
 #, elixir-autogen, elixir-format
 msgid "interactive lab"
-msgstr ""
+msgstr "lab interactivo"
 
-#: lib/tr_web/live/post_live.ex:112
+#: lib/tr_web/live/post_live.ex:114
 #, elixir-autogen, elixir-format
 msgid "interactive labs"
-msgstr ""
+msgstr "labs interactivos"
 
-#: lib/tr_web/live/labs_live.ex:153
+#: lib/tr_web/components/layouts.ex:189
+#: lib/tr_web/live/labs_live.ex:145
 #, elixir-autogen, elixir-format
 msgid "lab"
-msgstr ""
+msgstr "lab"
 
-#: lib/tr_web/live/labs_live.ex:152
+#: lib/tr_web/live/labs_live.ex:144
 #, elixir-autogen, elixir-format
 msgid "labs"
-msgstr ""
+msgstr "labs"
 
-#: lib/tr_web/live/labs_live.ex:66
+#: lib/tr_web/live/labs_live.ex:71
 #, elixir-autogen, elixir-format
 msgid "longest"
-msgstr ""
+msgstr "racha más larga"
 
-#: lib/tr_web/components/oauth.ex:66
+#: lib/tr_web/components/oauth.ex:43
 #, elixir-autogen, elixir-format
 msgid "or"
-msgstr ""
+msgstr "o"
 
-#: lib/tr_web/live/labs_live.ex:47
+#: lib/tr_web/live/labs_live.ex:42
 #, elixir-autogen, elixir-format
 msgid "progress"
-msgstr ""
+msgstr "progreso"
 
-#: lib/tr_web/live/labs_live.ex:68
+#: lib/tr_web/live/labs_live.ex:75
 #, elixir-autogen, elixir-format
 msgid "solved"
-msgstr ""
+msgstr "resueltos"
 
-#: lib/tr_web/live/post_live.ex:95
+#: lib/tr_web/live/post_live.ex:102
 #, elixir-autogen, elixir-format
 msgid "updated"
-msgstr ""
+msgstr "actualizado"
 
-#: lib/tr_web/controllers/page_html/home.html.heex:100
+#: lib/tr_web/controllers/page_html/home.html.heex:105
 #, elixir-autogen, elixir-format
 msgid "A segmentation fault occurs when a program accesses memory it should not. It is a reminder of what careful engineering prevents. Segfault was founded and is run by Gabriel Garrido."
 msgstr "Un segmentation fault ocurre cuando un programa accede a memoria que no debería tocar. Es un recordatorio de lo que la ingeniería cuidadosa evita. Segfault fue fundada y está dirigida por Gabriel Garrido."
 
-#: lib/tr/company.ex:61
+#: lib/tr/company.ex:74
 #, elixir-autogen, elixir-format
 msgid "AI-assisted incident investigation. When an alert fires, sreagent analyses it against your existing observability stack and delivers a root cause with supporting evidence."
 msgstr "Investigación de incidentes asistida por IA. Cuando salta una alerta, sreagent la analiza contra tu stack de observabilidad actual y entrega una causa raíz con la evidencia que la respalda."
 
-#: lib/tr_web/controllers/page_html/home.html.heex:98
+#: lib/tr_web/controllers/page_html/home.html.heex:103
 #, elixir-autogen, elixir-format
 msgid "About the name"
 msgstr "Sobre el nombre"
 
-#: lib/tr_web/components/layouts/home.html.heex:10
-#: lib/tr_web/components/layouts/home.html.heex:45
+#: lib/tr_web/components/layouts.ex:38
+#: lib/tr_web/components/layouts.ex:92
+#: lib/tr_web/components/layouts.ex:197
 #, elixir-autogen, elixir-format
 msgid "Contact"
 msgstr "Contacto"
@@ -670,12 +679,12 @@ msgstr "Contactanos"
 msgid "Diagram of a process memory map with one access landing outside every mapped region"
 msgstr "Diagrama del mapa de memoria de un proceso, con un acceso que cae fuera de todas las regiones mapeadas"
 
-#: lib/tr/company.ex:77
+#: lib/tr/company.ex:90
 #, elixir-autogen, elixir-format
 msgid "For guitarists"
 msgstr "Para guitarristas"
 
-#: lib/tr/company.ex:59
+#: lib/tr/company.ex:72
 #, elixir-autogen, elixir-format
 msgid "For on-call and platform teams"
 msgstr "Para equipos de guardia y de plataforma"
@@ -685,27 +694,29 @@ msgstr "Para equipos de guardia y de plataforma"
 msgid "Independent software company"
 msgstr "Empresa de software independiente"
 
-#: lib/tr_web/components/layouts/home.html.heex:38
+#: lib/tr_web/components/layouts.ex:84
 #, elixir-autogen, elixir-format
 msgid "Know how the system works before you ship it."
 msgstr "Entendé cómo funciona el sistema antes de publicarlo."
 
-#: lib/tr_web/components/layouts/home.html.heex:4
+#: lib/tr_web/components/layouts.ex:23
 #, elixir-autogen, elixir-format
 msgid "Main"
 msgstr "Principal"
 
-#: lib/tr_web/components/layouts/home.html.heex:46
+#: lib/tr_web/components/layouts.ex:93
+#: lib/tr_web/components/layouts.ex:198
 #, elixir-autogen, elixir-format
 msgid "Privacy"
 msgstr "Privacidad"
 
-#: lib/tr_web/components/layouts/home.html.heex:6
+#: lib/tr_web/components/layouts.ex:26
+#: lib/tr_web/components/layouts.ex:191
 #, elixir-autogen, elixir-format
 msgid "Products"
 msgstr "Productos"
 
-#: lib/tr/company.ex:103
+#: lib/tr/company.ex:116
 #, elixir-autogen, elixir-format
 msgid "Security first."
 msgstr "La seguridad primero."
@@ -715,17 +726,17 @@ msgstr "La seguridad primero."
 msgid "Security-first software,"
 msgstr "Software con la seguridad primero,"
 
-#: lib/tr_web/controllers/page_controller.ex:141
+#: lib/tr_web/controllers/page_controller.ex:171
 #, elixir-autogen, elixir-format
 msgid "Segfault is an independent software company. We build sreagent, AI-assisted incident investigation, and fretcade, guitar practice that listens."
 msgstr "Segfault es una empresa de software independiente. Creamos sreagent, investigación de incidentes asistida por IA, y fretcade, práctica de guitarra que escucha."
 
-#: lib/tr/company.ex:79
+#: lib/tr/company.ex:92
 #, elixir-autogen, elixir-format
 msgid "Structured daily guitar practice. fretcade listens through your microphone, scores your playing, and adapts the routine to your progress."
 msgstr "Práctica de guitarra diaria y estructurada. fretcade escucha a través de tu micrófono, puntúa lo que tocás y adapta la rutina a tu progreso."
 
-#: lib/tr/company.ex:112
+#: lib/tr/company.ex:126
 #, elixir-autogen, elixir-format
 msgid "Understood in depth."
 msgstr "Entendido en profundidad."
@@ -735,12 +746,12 @@ msgstr "Entendido en profundidad."
 msgid "View products"
 msgstr "Ver productos"
 
-#: lib/tr/company.ex:83
+#: lib/tr/company.ex:96
 #, elixir-autogen, elixir-format
 msgid "Visit fretcade.com"
 msgstr "Visitá fretcade.com"
 
-#: lib/tr/company.ex:65
+#: lib/tr/company.ex:78
 #, elixir-autogen, elixir-format
 msgid "Visit sreagent.app"
 msgstr "Visitá sreagent.app"
@@ -750,17 +761,17 @@ msgstr "Visitá sreagent.app"
 msgid "We design and operate products that help people solve real problems, built with security as the first requirement and a thorough understanding of the systems underneath."
 msgstr "Diseñamos y operamos productos que ayudan a la gente a resolver problemas reales, construidos con la seguridad como primer requisito y un entendimiento profundo de los sistemas sobre los que se apoyan."
 
-#: lib/tr/company.ex:114
+#: lib/tr/company.ex:128
 #, elixir-autogen, elixir-format
 msgid "We have published detailed, hands-on engineering material since 2018, and we only run systems in production that we can explain end to end."
 msgstr "Publicamos material de ingeniería detallado y práctico desde 2018, y en producción solo corremos sistemas que podemos explicar de punta a punta."
 
-#: lib/tr/company.ex:105
+#: lib/tr/company.ex:118
 #, elixir-autogen, elixir-format
 msgid "We test our own infrastructure the way an attacker would, and publish what we learn so others can defend against it."
 msgstr "Probamos nuestra propia infraestructura como lo haría un atacante, y publicamos lo que aprendemos para que otros puedan defenderse."
 
-#: lib/tr/company.ex:88
+#: lib/tr/company.ex:101
 #, elixir-autogen, elixir-format
 msgid "fretcade song player showing playback controls and guitar notation with tablature"
 msgstr "Reproductor de canciones de fretcade con los controles de reproducción y la notación de guitarra con tablatura"
@@ -770,7 +781,7 @@ msgstr "Reproductor de canciones de fretcade con los controles de reproducción 
 msgid "in depth."
 msgstr "en profundidad."
 
-#: lib/tr/company.ex:70
+#: lib/tr/company.ex:83
 #, elixir-autogen, elixir-format
 msgid "sreagent investigation page showing a summary and root cause for a failing checkout service"
 msgstr "Página de investigación de sreagent con un resumen y la causa raíz de una falla en un servicio de checkout"
@@ -780,7 +791,815 @@ msgstr "Página de investigación de sreagent con un resumen y la causa raíz de
 msgid "understood"
 msgstr "entendido"
 
-#: lib/tr_web/controllers/page_controller.ex:138
+#: lib/tr_web/controllers/page_controller.ex:168
 #, elixir-autogen, elixir-format
 msgid "SegFault: security-first software, understood in depth"
 msgstr "SegFault: software con la seguridad primero, entendido en profundidad"
+
+#: lib/tr/company.ex:132
+#, elixir-autogen, elixir-format
+msgid "All posts"
+msgstr "Todos los artículos"
+
+#: lib/tr/company.ex:122
+#, elixir-autogen, elixir-format
+msgid "All security posts"
+msgstr "Todos los artículos de seguridad"
+
+#: lib/tr_web/live/search_live.ex:56
+#, elixir-autogen, elixir-format
+msgid "No posts match \"%{query}\"."
+msgstr "Ningún artículo coincide con \"%{query}\"."
+
+#: lib/tr_web/components/layouts.ex:193
+#: lib/tr_web/live/search_live.ex:36
+#, elixir-autogen, elixir-format
+msgid "Search posts"
+msgstr "Buscar artículos"
+
+#: lib/tr_web/components/comment.ex:52
+#, elixir-autogen, elixir-format
+msgid "Clear"
+msgstr "Limpiar"
+
+#: lib/tr_web/components/comment.ex:34
+#, elixir-autogen, elixir-format
+msgid "Reply"
+msgstr "Responder"
+
+#: lib/tr_web/components/comment.ex:46
+#, elixir-autogen, elixir-format
+msgid "Replying in thread #%{id} as %{name}"
+msgstr "Respondiendo en el hilo #%{id} como %{name}"
+
+#: lib/tr_web/components/comment.ex:70
+#, elixir-autogen, elixir-format
+msgid "Send"
+msgstr "Enviar"
+
+#: lib/tr_web/components/layouts.ex:190
+#: lib/tr_web/controllers/error_html/not_found.html.heex:12
+#: lib/tr_web/controllers/error_html/server_error.html.heex:8
+#, elixir-autogen, elixir-format
+msgid "Home"
+msgstr "Inicio"
+
+#: lib/tr_web/live/dashboard_live.ex:150
+#, elixir-autogen, elixir-format
+msgid "%{count} users"
+msgstr "%{count} usuarios"
+
+#: lib/tr_web/live/dashboard_live.ex:130
+#, elixir-autogen, elixir-format
+msgid "%{minutes} min"
+msgstr "%{minutes} min"
+
+#: lib/tr_web/live/user_settings_live.ex:111
+#, elixir-autogen, elixir-format
+msgid "Accept Emails"
+msgstr "Aceptar correos"
+
+#: lib/tr_web/live/dashboard_live.ex:142
+#, elixir-autogen, elixir-format
+msgid "Active Rooms"
+msgstr "Salas activas"
+
+#: lib/tr_web/live/dashboard_live.ex:136
+#, elixir-autogen, elixir-format
+msgid "Approved Comments"
+msgstr "Comentarios aprobados"
+
+#: lib/tr_web/live/dashboard_live.ex:197
+#: lib/tr_web/live/dashboard_live.ex:206
+#, elixir-autogen, elixir-format
+msgid "Are you sure?"
+msgstr "¿Estás seguro?"
+
+#: lib/tr_web/components/core_components.ex:195
+#, elixir-autogen, elixir-format
+msgid "Attempting to reconnect"
+msgstr "Intentando reconectar"
+
+#: lib/tr_web/live/dashboard_live.ex:129
+#, elixir-autogen, elixir-format
+msgid "Avg Read Time"
+msgstr "Lectura promedio"
+
+#: lib/tr_web/live/user_settings_live.ex:32
+#: lib/tr_web/live/user_settings_live.ex:55
+#: lib/tr_web/live/user_settings_live.ex:96
+#: lib/tr_web/live/user_settings_live.ex:115
+#, elixir-autogen, elixir-format
+msgid "Changing..."
+msgstr "Cambiando..."
+
+#: lib/tr_web/components/layouts.ex:219
+#, elixir-autogen, elixir-format
+msgid "Click to use the terminal"
+msgstr "Hacé clic para usar la terminal"
+
+#: lib/tr_web/components/layouts.ex:183
+#, elixir-autogen, elixir-format
+msgid "Close"
+msgstr "Cerrar"
+
+#: lib/tr_web/components/layouts.ex:181
+#, elixir-autogen, elixir-format
+msgid "Command palette"
+msgstr "Paleta de comandos"
+
+#: lib/tr_web/live/dashboard_live.ex:313
+#, elixir-autogen, elixir-format
+msgid "Comment approved successfully."
+msgstr "Comentario aprobado con éxito."
+
+#: lib/tr_web/live/dashboard_live.ex:322
+#, elixir-autogen, elixir-format
+msgid "Comment deleted successfully."
+msgstr "Comentario eliminado con éxito."
+
+#: lib/tr_web/live/dashboard_live.ex:119
+#, elixir-autogen, elixir-format
+msgid "Connected Users"
+msgstr "Usuarios conectados"
+
+#: lib/tr_web/live/dashboard_live.ex:124
+#, elixir-autogen, elixir-format
+msgid "Content"
+msgstr "Contenido"
+
+#: lib/tr_web/live/user_registration_live.ex:50
+#, elixir-autogen, elixir-format
+msgid "Create an account"
+msgstr "Crear una cuenta"
+
+#: lib/tr_web/live/user_registration_live.ex:49
+#, elixir-autogen, elixir-format
+msgid "Creating account..."
+msgstr "Creando la cuenta..."
+
+#: lib/tr_web/live/dashboard_live.ex:242
+#, elixir-autogen, elixir-format
+msgid "Cross-Posting"
+msgstr "Publicación cruzada"
+
+#: lib/tr_web/live/user_settings_live.ex:50
+#: lib/tr_web/live/user_settings_live.ex:90
+#, elixir-autogen, elixir-format
+msgid "Current password"
+msgstr "Contraseña actual"
+
+#: lib/tr_web/live/dashboard_live.ex:134
+#, elixir-autogen, elixir-format
+msgid "Engagement"
+msgstr "Participación"
+
+#: lib/tr_web/components/core_components.ex:185
+#, elixir-autogen, elixir-format
+msgid "Error!"
+msgstr "¡Error!"
+
+#: lib/tr_web/live/dashboard_live.ex:391
+#: lib/tr_web/live/dashboard_live.ex:411
+#, elixir-autogen, elixir-format
+msgid "Failed to generate content: %{reason}"
+msgstr "No se pudo generar el contenido: %{reason}"
+
+#: lib/tr_web/controllers/error_html/server_error.html.heex:9
+#, elixir-autogen, elixir-format
+msgid "Go to Blog"
+msgstr "Ir al blog"
+
+#: lib/tr_web/live/user_confirmation_instructions_live.ex:55
+#, elixir-autogen, elixir-format
+msgid "If your email is in our system and it has not been confirmed yet, you will receive an email with instructions shortly."
+msgstr "Si tu correo está en nuestro sistema y todavía no fue confirmado, en breve vas a recibir un correo con instrucciones."
+
+#: lib/tr_web/components/layouts.ex:182
+#, elixir-autogen, elixir-format
+msgid "Jump to a page, lab, or post…"
+msgstr "Saltá a una página, un lab o un artículo…"
+
+#: lib/tr_web/live/labs_live.ex:52
+#, elixir-autogen, elixir-format
+msgid "Jump to a track"
+msgstr "Ir a un recorrido"
+
+#: lib/tr_web/live/dashboard_live.ex:244
+#, elixir-autogen, elixir-format
+msgid "LinkedIn not configured (set LINKEDIN_ACCESS_TOKEN and LINKEDIN_PERSON_URN)"
+msgstr "LinkedIn no está configurado (definí LINKEDIN_ACCESS_TOKEN y LINKEDIN_PERSON_URN)"
+
+#: lib/tr_web/live/dashboard_live.ex:345
+#, elixir-autogen, elixir-format
+msgid "LinkedIn post failed: %{reason}"
+msgstr "Falló la publicación en LinkedIn: %{reason}"
+
+#: lib/tr_web/live/dashboard_live.ex:170
+#, elixir-autogen, elixir-format
+msgid "Moderation"
+msgstr "Moderación"
+
+#: lib/tr_web/live/dashboard_live.ex:164
+#, elixir-autogen, elixir-format
+msgid "Most Commented"
+msgstr "Más comentados"
+
+#: lib/tr_web/live/dashboard_live.ex:159
+#, elixir-autogen, elixir-format
+msgid "Most Reacted"
+msgstr "Con más reacciones"
+
+#: lib/tr_web/live/user_reset_password_live.ex:27
+#: lib/tr_web/live/user_settings_live.ex:78
+#, elixir-autogen, elixir-format
+msgid "New password"
+msgstr "Nueva contraseña"
+
+#: lib/tr_web/live/dashboard_live.ex:144
+#, elixir-autogen, elixir-format
+msgid "No active rooms"
+msgstr "No hay salas activas"
+
+#: lib/tr_web/live/dashboard_live.ex:165
+#, elixir-autogen, elixir-format
+msgid "No comments yet"
+msgstr "Todavía no hay comentarios"
+
+#: lib/tr_web/live/dashboard_live.ex:160
+#, elixir-autogen, elixir-format
+msgid "No reactions yet"
+msgstr "Todavía no hay reacciones"
+
+#: lib/tr_web/components/layouts.ex:187
+#, elixir-autogen, elixir-format
+msgid "No results"
+msgstr "Sin resultados"
+
+#: lib/tr_web/live/dashboard_live.ex:137
+#, elixir-autogen, elixir-format
+msgid "Pending Comments"
+msgstr "Comentarios pendientes"
+
+#: lib/tr_web/live/dashboard_live.ex:261
+#, elixir-autogen, elixir-format
+msgid "Post to LinkedIn?"
+msgstr "¿Publicar en LinkedIn?"
+
+#: lib/tr_web/live/dashboard_live.ex:339
+#, elixir-autogen, elixir-format
+msgid "Posted to LinkedIn successfully."
+msgstr "Publicado en LinkedIn con éxito."
+
+#: lib/tr_web/live/dashboard_live.ex:125
+#, elixir-autogen, elixir-format
+msgid "Posts (EN)"
+msgstr "Artículos (EN)"
+
+#: lib/tr_web/live/dashboard_live.ex:126
+#, elixir-autogen, elixir-format
+msgid "Posts (ES)"
+msgstr "Artículos (ES)"
+
+#: lib/tr_web/live/dashboard_live.ex:286
+#, elixir-autogen, elixir-format
+msgid "Push draft to Substack?"
+msgstr "¿Enviar el borrador a Substack?"
+
+#: lib/tr_web/components/layouts.ex:199
+#, elixir-autogen, elixir-format
+msgid "RSS feed"
+msgstr "Feed RSS"
+
+#: lib/tr_web/live/dashboard_live.ex:216
+#, elixir-autogen, elixir-format
+msgid "Recent Users"
+msgstr "Usuarios recientes"
+
+#: lib/tr_web/live/dashboard_live.ex:118
+#, elixir-autogen, elixir-format
+msgid "Registered Users"
+msgstr "Usuarios registrados"
+
+#: lib/tr_web/live/user_confirmation_instructions_live.ex:29
+#, elixir-autogen, elixir-format
+msgid "Resend confirmation instructions"
+msgstr "Reenviar las instrucciones de confirmación"
+
+#: lib/tr_web/live/user_reset_password_live.ex:37
+#, elixir-autogen, elixir-format
+msgid "Resetting..."
+msgstr "Restableciendo..."
+
+#: lib/tr_web/components/core_components.ex:473
+#, elixir-autogen, elixir-format
+msgid "Scrollable table"
+msgstr "Tabla desplazable"
+
+#: lib/tr_web/live/dashboard_live.ex:247
+#, elixir-autogen, elixir-format
+msgid "Slug"
+msgstr "Slug"
+
+#: lib/tr_web/controllers/error_html/server_error.html.heex:5
+#, elixir-autogen, elixir-format
+msgid "Something went wrong. Please try again later."
+msgstr "Algo salió mal. Probá de nuevo más tarde."
+
+#: lib/tr_web/live/dashboard_live.ex:120
+#, elixir-autogen, elixir-format
+msgid "Subscribers"
+msgstr "Suscriptores"
+
+#: lib/tr_web/live/dashboard_live.ex:363
+#, elixir-autogen, elixir-format
+msgid "Substack draft created successfully."
+msgstr "Borrador de Substack creado con éxito."
+
+#: lib/tr_web/live/dashboard_live.ex:371
+#, elixir-autogen, elixir-format
+msgid "Substack draft failed: %{reason}"
+msgstr "Falló el borrador de Substack: %{reason}"
+
+#: lib/tr_web/components/core_components.ex:184
+#, elixir-autogen, elixir-format
+msgid "Success!"
+msgstr "¡Listo!"
+
+#: lib/tr_web/live/user_registration_live.ex:41
+#, elixir-autogen, elixir-format
+msgid "Superhero name (Used for comments)"
+msgstr "Nombre de superhéroe (se usa en los comentarios)"
+
+#: lib/tr_web/components/layouts.ex:301
+#, elixir-autogen, elixir-format
+msgid "Switch to English (EN)"
+msgstr "Cambiar a inglés (EN)"
+
+#: lib/tr_web/components/layouts.ex:302
+#, elixir-autogen, elixir-format
+msgid "Switch to Spanish (ES)"
+msgstr "Cambiar a español (ES)"
+
+#: lib/tr_web/live/dashboard_live.ex:117
+#, elixir-autogen, elixir-format
+msgid "System"
+msgstr "Sistema"
+
+#: lib/tr_web/controllers/error_html/server_error.html.heex:6
+#, elixir-autogen, elixir-format
+msgid "The server encountered an internal error."
+msgstr "El servidor tuvo un error interno."
+
+#: lib/tr_web/components/layouts.ex:200
+#, elixir-autogen, elixir-format
+msgid "Toggle light / dark theme"
+msgstr "Alternar tema claro / oscuro"
+
+#: lib/tr_web/live/dashboard_live.ex:138
+#, elixir-autogen, elixir-format
+msgid "Total Comments"
+msgstr "Comentarios totales"
+
+#: lib/tr_web/live/dashboard_live.ex:135
+#, elixir-autogen, elixir-format
+msgid "Total Reactions"
+msgstr "Reacciones totales"
+
+#: lib/tr_web/live/dashboard_live.ex:121
+#, elixir-autogen, elixir-format
+msgid "Unannounced"
+msgstr "Sin anunciar"
+
+#: lib/tr_web/components/core_components.ex:189
+#, elixir-autogen, elixir-format
+msgid "We can't find the internet"
+msgstr "No encontramos internet"
+
+#: lib/tr_web/live/dashboard_live.ex:190
+#, elixir-autogen, elixir-format
+msgid "actions"
+msgstr "acciones"
+
+#: lib/tr_web/live/dashboard_live.ex:173
+#, elixir-autogen, elixir-format
+msgid "all"
+msgstr "todos"
+
+#: lib/tr_web/live/dashboard_live.ex:199
+#, elixir-autogen, elixir-format
+msgid "approve"
+msgstr "aprobar"
+
+#: lib/tr_web/live/dashboard_live.ex:189
+#, elixir-autogen, elixir-format
+msgid "body"
+msgstr "texto"
+
+#: lib/tr_web/live/dashboard_live.ex:222
+#, elixir-autogen, elixir-format
+msgid "confirmed"
+msgstr "confirmado"
+
+#: lib/tr_web/live/dashboard_live.ex:272
+#: lib/tr_web/live/dashboard_live.ex:297
+#, elixir-autogen, elixir-format
+msgid "copy"
+msgstr "copiar"
+
+#: lib/tr_web/live/dashboard_live.ex:208
+#, elixir-autogen, elixir-format
+msgid "delete"
+msgstr "eliminar"
+
+#: lib/tr_web/live/dashboard_live.ex:288
+#, elixir-autogen, elixir-format
+msgid "draft"
+msgstr "crear borrador"
+
+#: lib/tr_web/live/dashboard_live.ex:278
+#, elixir-autogen, elixir-format
+msgid "drafted"
+msgstr "en borrador"
+
+#: lib/tr_web/live/dashboard_live.ex:188
+#: lib/tr_web/live/dashboard_live.ex:219
+#, elixir-autogen, elixir-format
+msgid "email"
+msgstr "correo"
+
+#: lib/tr_web/live/dashboard_live.ex:220
+#, elixir-autogen, elixir-format
+msgid "github"
+msgstr "github"
+
+#: lib/tr_web/live/dashboard_live.ex:184
+#: lib/tr_web/live/dashboard_live.ex:218
+#, elixir-autogen, elixir-format
+msgid "id"
+msgstr "id"
+
+#: lib/tr_web/live/dashboard_live.ex:221
+#, elixir-autogen, elixir-format
+msgid "name"
+msgstr "nombre"
+
+#: lib/tr_web/components/layouts.ex:184
+#, elixir-autogen, elixir-format
+msgid "navigate"
+msgstr "navegar"
+
+#: lib/tr_web/live/dashboard_live.ex:227
+#: lib/tr_web/live/dashboard_live.ex:235
+#, elixir-autogen, elixir-format
+msgid "no"
+msgstr "no"
+
+#: lib/tr_web/components/layouts.ex:185
+#, elixir-autogen, elixir-format
+msgid "open"
+msgstr "abrir"
+
+#: lib/tr_web/components/layouts.ex:188
+#, elixir-autogen, elixir-format
+msgid "post"
+msgstr "artículo"
+
+#: lib/tr_web/live/dashboard_live.ex:253
+#, elixir-autogen, elixir-format
+msgid "posted"
+msgstr "publicado"
+
+#: lib/tr_web/components/layouts.ex:221
+#, elixir-autogen, elixir-format
+msgid "real Linux, runs in your browser"
+msgstr "Linux real, corre en tu navegador"
+
+#: lib/tr_web/live/dashboard_live.ex:185
+#, elixir-autogen, elixir-format
+msgid "slug"
+msgstr "slug"
+
+#: lib/tr_web/live/dashboard_live.ex:230
+#, elixir-autogen, elixir-format
+msgid "subscribed"
+msgstr "suscripto"
+
+#: lib/tr_web/live/dashboard_live.ex:179
+#, elixir-autogen, elixir-format
+msgid "unapproved"
+msgstr "sin aprobar"
+
+#: lib/tr_web/live/dashboard_live.ex:224
+#: lib/tr_web/live/dashboard_live.ex:232
+#, elixir-autogen, elixir-format
+msgid "yes"
+msgstr "sí"
+
+#: lib/tr_web/live/dashboard_live.ex:263
+#, elixir-autogen, elixir-format
+msgctxt "dashboard action"
+msgid "post"
+msgstr "publicar"
+
+#: lib/tr_web/live/user_registration_live.ex:14
+#, elixir-autogen, elixir-format
+msgctxt "registration lede"
+msgid "Sign in"
+msgstr "Iniciá sesión"
+
+#: lib/tr_web/components/layouts.ex:205
+#, elixir-autogen, elixir-format
+msgid "Code Copied"
+msgstr "Código copiado"
+
+#: lib/tr_web/components/layouts.ex:204
+#, elixir-autogen, elixir-format
+msgid "Copy Code"
+msgstr "Copiar código"
+
+#: lib/tr_web/components/layouts.ex:206
+#: lib/tr_web/components/layouts.ex:291
+#, elixir-autogen, elixir-format
+msgid "Copy failed"
+msgstr "No se pudo copiar"
+
+#: lib/tr_web/components/layouts.ex:296
+#, elixir-autogen, elixir-format
+msgid "Awarded for completing the"
+msgstr "Otorgado por completar"
+
+#: lib/tr_web/components/layouts.ex:241
+#, elixir-autogen, elixir-format
+msgid "Booted! This is a real Linux shell. Do the task above, then click Verify."
+msgstr "¡Arrancó! Esta es una shell de Linux real. Hacé la tarea de arriba y después hacé clic en Verificar."
+
+#: lib/tr_web/components/layouts.ex:233
+#, elixir-autogen, elixir-format
+msgid "Booting Linux…"
+msgstr "Iniciando Linux…"
+
+#: lib/tr_web/components/layouts.ex:234
+#, elixir-autogen, elixir-format
+msgid "Booting Linux… (cached {done} / {total} files)"
+msgstr "Iniciando Linux… ({done} / {total} archivos en caché)"
+
+#: lib/tr_web/components/layouts.ex:294
+#, elixir-autogen, elixir-format
+msgid "Certificate of Completion"
+msgstr "Certificado de finalización"
+
+#: lib/tr_web/components/layouts.ex:253
+#, elixir-autogen, elixir-format
+msgid "Challenge"
+msgstr "Desafío"
+
+#: lib/tr_web/components/layouts.ex:259
+#, elixir-autogen, elixir-format
+msgid "Challenge already solved."
+msgstr "Desafío ya resuelto."
+
+#: lib/tr_web/components/layouts.ex:265
+#, elixir-autogen, elixir-format
+msgid "Challenge complete."
+msgstr "Desafío completado."
+
+#: lib/tr_web/components/layouts.ex:207
+#, elixir-autogen, elixir-format
+msgid "Copied!"
+msgstr "¡Copiado!"
+
+#: lib/tr_web/components/layouts.ex:243
+#, elixir-autogen, elixir-format
+msgid "Correct, solved!"
+msgstr "¡Correcto, resuelto!"
+
+#: lib/tr_web/components/layouts.ex:293
+#, elixir-autogen, elixir-format
+msgid "Could not generate the certificate image."
+msgstr "No se pudo generar la imagen del certificado."
+
+#: lib/tr_web/components/layouts.ex:247
+#, elixir-autogen, elixir-format
+msgid "Could not load the in-browser Linux runtime."
+msgstr "No se pudo cargar el Linux que corre en el navegador."
+
+#: lib/tr_web/components/layouts.ex:284
+#, elixir-autogen, elixir-format
+msgid "Could not load this debugging mystery."
+msgstr "No se pudo cargar este misterio de debugging."
+
+#: lib/tr_web/components/layouts.ex:276
+#, elixir-autogen, elixir-format
+msgid "Debugging mystery"
+msgstr "Misterio de debugging"
+
+#: lib/tr_web/components/layouts.ex:232
+#, elixir-autogen, elixir-format
+msgid "Downloading the kernel and booting Linux…"
+msgstr "Descargando el kernel e iniciando Linux…"
+
+#: lib/tr_web/components/layouts.ex:230
+#: lib/tr_web/components/layouts.ex:255
+#, elixir-autogen, elixir-format
+msgid "Hint"
+msgstr "Pista"
+
+#: lib/tr_web/components/layouts.ex:270
+#, elixir-autogen, elixir-format
+msgid "Interactive mode \"{mode}\" is not available yet."
+msgstr "El modo interactivo \"{mode}\" todavía no está disponible."
+
+#: lib/tr_web/components/layouts.ex:292
+#, elixir-autogen, elixir-format
+msgid "Name to put on the certificate (optional):"
+msgstr "Nombre para el certificado (opcional):"
+
+#: lib/tr_web/components/layouts.ex:264
+#, elixir-autogen, elixir-format
+msgid "Not quite, that command doesn't satisfy this step."
+msgstr "Casi, pero ese comando no cumple este paso."
+
+#: lib/tr_web/components/layouts.ex:244
+#, elixir-autogen, elixir-format
+msgid "Not solved yet, check the task and try again."
+msgstr "Todavía no está resuelto, revisá la tarea y probá de nuevo."
+
+#: lib/tr_web/components/layouts.ex:220
+#, elixir-autogen, elixir-format
+msgid "Press Esc twice to leave the terminal"
+msgstr "Apretá Esc dos veces para salir de la terminal"
+
+#: lib/tr_web/components/layouts.ex:222
+#, elixir-autogen, elixir-format
+msgid "Real Linux shell"
+msgstr "Shell de Linux real"
+
+#: lib/tr_web/components/layouts.ex:231
+#, elixir-autogen, elixir-format
+msgid "Reboot"
+msgstr "Reiniciar"
+
+#: lib/tr_web/components/layouts.ex:246
+#, elixir-autogen, elixir-format
+msgid "Reboot not supported, reload the page to restart."
+msgstr "No se puede reiniciar, recargá la página para empezar de nuevo."
+
+#: lib/tr_web/components/layouts.ex:245
+#, elixir-autogen, elixir-format
+msgid "Rebooting…"
+msgstr "Reiniciando…"
+
+#: lib/tr_web/components/layouts.ex:256
+#, elixir-autogen, elixir-format
+msgid "Reset"
+msgstr "Empezar de nuevo"
+
+#: lib/tr_web/components/layouts.ex:242
+#, elixir-autogen, elixir-format
+msgid "Running the check inside the VM…"
+msgstr "Corriendo la verificación dentro de la VM…"
+
+#: lib/tr_web/components/layouts.ex:263
+#: lib/tr_web/components/layouts.ex:281
+#, elixir-autogen, elixir-format
+msgid "Solved!"
+msgstr "¡Resuelto!"
+
+#: lib/tr_web/components/layouts.ex:279
+#, elixir-autogen, elixir-format
+msgid "Start over"
+msgstr "Empezar de nuevo"
+
+#: lib/tr_web/components/layouts.ex:224
+#, elixir-autogen, elixir-format
+msgid "Start the Linux box (Alpine + ssh & tools, runs in your browser)"
+msgstr "Iniciá la máquina Linux (Alpine + ssh y herramientas, corre en tu navegador)"
+
+#: lib/tr_web/components/layouts.ex:223
+#, elixir-autogen, elixir-format
+msgid "Start the Linux box (~10 MB, runs in your browser)"
+msgstr "Iniciá la máquina Linux (~10 MB, corre en tu navegador)"
+
+#: lib/tr_web/components/layouts.ex:235
+#, elixir-autogen, elixir-format
+msgid "Starting the lab (ssh + tools)…"
+msgstr "Arrancando el lab (ssh + herramientas)…"
+
+#: lib/tr_web/components/layouts.ex:282
+#, elixir-autogen, elixir-format
+msgid "That wasn't it."
+msgstr "No era eso."
+
+#: lib/tr_web/components/layouts.ex:269
+#, elixir-autogen, elixir-format
+msgid "The in-browser Linux environment could not be loaded."
+msgstr "No se pudo cargar el entorno de Linux del navegador."
+
+#: lib/tr_web/components/layouts.ex:237
+#, elixir-autogen, elixir-format
+msgid "This challenge is already solved, the box is a fresh throwaway, feel free to poke around."
+msgstr "Este desafío ya está resuelto, la máquina es nueva y descartable, curioseá todo lo que quieras."
+
+#: lib/tr_web/components/layouts.ex:268
+#, elixir-autogen, elixir-format
+msgid "This interactive challenge could not be loaded."
+msgstr "No se pudo cargar este desafío interactivo."
+
+#: lib/tr_web/components/layouts.ex:229
+#, elixir-autogen, elixir-format
+msgid "Verify"
+msgstr "Verificar"
+
+#: lib/tr_web/components/layouts.ex:227
+#, elixir-autogen, elixir-format
+msgid "booting…"
+msgstr "iniciando…"
+
+#: lib/tr_web/components/layouts.ex:295
+#, elixir-autogen, elixir-format
+msgid "has completed the"
+msgstr "completó"
+
+#: lib/tr_web/components/layouts.ex:262
+#, elixir-autogen, elixir-format
+msgid "hint: {hint}"
+msgstr "pista: {hint}"
+
+#: lib/tr_web/components/layouts.ex:257
+#, elixir-autogen, elixir-format
+msgid "history"
+msgstr "historial"
+
+#: lib/tr_web/components/layouts.ex:297
+#, elixir-autogen, elixir-format
+msgid "learning track"
+msgstr "(recorrido de aprendizaje)"
+
+#: lib/tr_web/components/layouts.ex:277
+#, elixir-autogen, elixir-format
+msgid "mystery"
+msgstr "misterio"
+
+#: lib/tr_web/components/layouts.ex:228
+#, elixir-autogen, elixir-format
+msgid "ready"
+msgstr "lista"
+
+#: lib/tr_web/components/layouts.ex:226
+#: lib/tr_web/live/labs_live.ex:27
+#, elixir-autogen, elixir-format
+msgid "real VM"
+msgstr "VM real"
+
+#: lib/tr_web/components/layouts.ex:225
+#: lib/tr_web/components/layouts.ex:260
+#: lib/tr_web/components/layouts.ex:278
+#, elixir-autogen, elixir-format
+msgid "solved ✓"
+msgstr "resuelto ✓"
+
+#: lib/tr_web/components/layouts.ex:267
+#, elixir-autogen, elixir-format
+msgid "solved, type 'reset' to try again"
+msgstr "resuelto, escribí 'reset' para probar de nuevo"
+
+#: lib/tr_web/components/layouts.ex:261
+#, elixir-autogen, elixir-format
+msgid "step {n} / {total}"
+msgstr "paso {n} / {total}"
+
+#: lib/tr_web/components/layouts.ex:254
+#, elixir-autogen, elixir-format
+msgid "terminal command input"
+msgstr "entrada de comandos de la terminal"
+
+#: lib/tr_web/components/layouts.ex:266
+#, elixir-autogen, elixir-format
+msgid "type 'reset' to retry"
+msgstr "escribí 'reset' para reintentar"
+
+#: lib/tr_web/components/layouts.ex:258
+#, elixir-autogen, elixir-format
+msgid "type {help} for a hint"
+msgstr "escribí {help} para ver una pista"
+
+#: lib/tr_web/components/layouts.ex:280
+#, elixir-autogen, elixir-format
+msgid "work the problem, pick your next move"
+msgstr "analizá el problema y elegí tu próximo paso"
+
+#: lib/tr_web/components/layouts.ex:283
+#, elixir-autogen, elixir-format
+msgid "← Back, try another angle"
+msgstr "← Volver, probá otro enfoque"
+
+#: lib/tr_web/components/layouts.ex:290
+#, elixir-autogen, elixir-format
+msgid "✓ Copied markdown"
+msgstr "✓ Markdown copiado"
+
+#: lib/tr_web/live/labs_live.ex:28
+#, elixir-autogen, elixir-format
+msgid "drill"
+msgstr "ejercicio"

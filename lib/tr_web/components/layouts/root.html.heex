@@ -10,7 +10,7 @@
        tutorials, and experiments.") %>
     <% og_desc = assigns[:og_description] || default_description %>
     <% og_title = assigns[:page_title] || "SegFault" %>
-    <% og_image = assigns[:og_image] || url(~p"/images/segfault.webp") %>
+    <% og_image = assigns[:og_image] || url(~p"/images/og-home.png") %>
     <% og_url = assigns[:og_url] || "https://segfault.pw" %>
     <% og_type = assigns[:og_type] || "website" %>
 
@@ -51,7 +51,7 @@
             "@type" => "Organization",
             "name" => "SegFault",
             "url" => TrWeb.Endpoint.url(),
-            "logo" => url(~p"/android-chrome-512x512.png"),
+            "logo" => url(~p"/images/segfault-logo.png"),
             "founder" => %{"@type" => "Person", "name" => "Gabriel Garrido"},
             "sameAs" => ["https://github.com/segfaultpw"]
           }
@@ -95,28 +95,15 @@
       crossorigin
       href={assigns[:preload_font]}
     />
+    <%!-- Render-blocking on purpose and before the stylesheet: it sets the theme class before the
+          first paint (see assets/js/theme.js). --%>
+    <script phx-track-static type="text/javascript" src={~p"/assets/theme.js"}>
+    </script>
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
     </script>
   </head>
-  <body class={[
-    "bg-terminal-50 dark:bg-terminal-900 dark:text-zinc-200 font-sans antialiased",
-    assigns[:body_class]
-  ]}>
+  <body class="lumen-body font-sans antialiased">
     {@inner_content}
-    <script
-      :if={!assigns[:hide_bmc]}
-      data-name="BMC-Widget"
-      data-cfasync="false"
-      src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
-      data-id="kainlite"
-      data-description="Support me on Buy me a coffee!"
-      data-message=""
-      data-color="#00ff41"
-      data-position="Right"
-      data-x_margin="18"
-      data-y_margin="18"
-    >
-    </script>
   </body>
 </html>

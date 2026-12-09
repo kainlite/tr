@@ -13,7 +13,8 @@ defmodule TrWeb.Integration.ContactIntegrationTest do
       session
       |> visit("/en/about")
       |> click(link("contact form"))
-      |> assert_has(css("h1", text: "Get in touch"))
+      # Page titles are lowercased with CSS and Chromium reports the transformed text.
+      |> assert_has(css("h1", text: "get in touch"))
       |> fill_in(css("#contact_form input[name='contact[name]']"), with: "Ada Lovelace")
       |> fill_in(css("#contact_form input[name='contact[email]']"), with: "ada@example.com")
       |> fill_in(css("#contact_form textarea[name='contact[message]']"),

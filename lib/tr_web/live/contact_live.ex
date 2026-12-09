@@ -110,76 +110,65 @@ defmodule TrWeb.ContactLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="max-w-2xl mx-auto">
-      <div class="font-mono text-accent-light dark:text-accent mb-6">$ mail -s "hello" segfault</div>
-      <.header>
-        {gettext("Get in touch")}
-        <:subtitle>
+    <div class="lumen-split">
+      <header class="lumen-page-head">
+        <h1 class="lumen-page-title">{gettext("Get in touch")}</h1>
+        <p class="lumen-page-lede">
           {gettext(
             "Questions, corrections, or just want to say hi? Fill in the form and it lands in my inbox. I answer every real message, usually within a few days."
           )}
-        </:subtitle>
-      </.header>
+        </p>
+        <p class="lumen-hint">
+          {gettext("You can also find me on")}
+          <a href="https://github.com/kainlite">GitHub</a>,
+          <a href="https://www.linkedin.com/in/gabrielgarrido/">LinkedIn</a>
+          {gettext("and")} <a href="https://twitter.com/kainlite">Twitter</a>.
+        </p>
+      </header>
 
-      <.simple_form
-        for={@form}
-        id="contact_form"
-        phx-change="validate"
-        phx-submit="submit"
-        autocomplete="on"
-      >
-        <.input field={@form[:name]} type="text" label={gettext("Name")} required maxlength="100" />
-        <.input field={@form[:email]} type="email" label={gettext("Email")} required maxlength="160" />
-        <.input
-          field={@form[:message]}
-          type="textarea"
-          label={gettext("Message")}
-          required
-          rows="8"
-          maxlength="5000"
-        />
-        <div class="absolute -left-[9999px] top-auto w-px h-px overflow-hidden" aria-hidden="true">
-          <label for="contact_extra">Leave this field empty</label>
-          <input
-            type="text"
-            id="contact_extra"
-            name="contact[extra]"
-            value=""
-            tabindex="-1"
-            autocomplete="off"
+      <div class="lumen-card">
+        <.simple_form
+          for={@form}
+          id="contact_form"
+          class="lumen-form"
+          phx-change="validate"
+          phx-submit="submit"
+          autocomplete="on"
+        >
+          <.input field={@form[:name]} type="text" label={gettext("Name")} required maxlength="100" />
+          <.input
+            field={@form[:email]}
+            type="email"
+            label={gettext("Email")}
+            required
+            maxlength="160"
           />
-        </div>
-        <:actions>
-          <.button phx-disable-with={gettext("Sending...")} class="w-full">
-            {gettext("Send message")}
-          </.button>
-        </:actions>
-      </.simple_form>
-
-      <p class="mt-8 text-sm text-zinc-500 dark:text-zinc-400">
-        <span>{gettext("You can also find me on")}</span>
-        <a
-          href="https://github.com/kainlite"
-          class="text-accent-light dark:text-accent hover:text-accent-dim dark:hover:text-accent-muted"
-        >
-          GitHub
-        </a>
-        <span>,</span>
-        <a
-          href="https://www.linkedin.com/in/gabrielgarrido/"
-          class="text-accent-light dark:text-accent hover:text-accent-dim dark:hover:text-accent-muted"
-        >
-          LinkedIn
-        </a>
-        <span>{gettext("and")}</span>
-        <a
-          href="https://twitter.com/kainlite"
-          class="text-accent-light dark:text-accent hover:text-accent-dim dark:hover:text-accent-muted"
-        >
-          Twitter
-        </a>
-        <span>.</span>
-      </p>
+          <.input
+            field={@form[:message]}
+            type="textarea"
+            label={gettext("Message")}
+            required
+            rows="8"
+            maxlength="5000"
+          />
+          <div class="absolute -left-[9999px] top-auto w-px h-px overflow-hidden" aria-hidden="true">
+            <label for="contact_extra">Leave this field empty</label>
+            <input
+              type="text"
+              id="contact_extra"
+              name="contact[extra]"
+              value=""
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
+          <:actions>
+            <.button phx-disable-with={gettext("Sending...")} class="w-full">
+              {gettext("Send message")}
+            </.button>
+          </:actions>
+        </.simple_form>
+      </div>
     </div>
     """
   end

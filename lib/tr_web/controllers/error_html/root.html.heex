@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="scrollbar-gutter: stable;">
+<html lang={locale()} style="scrollbar-gutter: stable;">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,7 +9,7 @@
     <meta name="description" content={description} />
     <meta property="og:title" content={assigns[:page_title] || "SegFault"} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={url(~p"/images/segfault.webp")} />
+    <meta property="og:image" content={url(~p"/images/og-home.png")} />
     <meta name="robots" content="noindex" />
 
     <link rel="icon" type="image/svg+xml" href={~p"/favicon.svg"} />
@@ -21,66 +21,38 @@
     <.live_title>
       {assigns[:page_title] || "SegFault"}
     </.live_title>
+    <%!-- Render-blocking on purpose and before the stylesheet: it sets the theme class before the
+          first paint (see assets/js/theme.js). --%>
+    <script phx-track-static type="text/javascript" src={~p"/assets/theme.js"}>
+    </script>
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
     </script>
   </head>
-  <body class="bg-terminal-50 dark:bg-terminal-900 dark:text-white font-sans antialiased">
-    <header class="dark:bg-terminal-900 dark:text-white">
-      <section class="p-4">
-        <.link navigate="/en/" class="no-underline inline-block">
-          <div class="logo-full">
-            <div class="logo-addr">0x0000DEAD</div>
-            <div class="logo-main">
-              <span class="logo-prompt">$</span><span class="logo-wordmark">segfault</span><span class="logo-cursor"></span>
-            </div>
-            <div class="logo-bottom">
-              <span class="logo-signal">SIGSEGV (11) -- core dumped</span>
-              <span class="logo-pw">.pw</span>
-            </div>
-          </div>
-        </.link>
-      </section>
-    </header>
+  <body class="lumen-body font-sans antialiased">
+    <div class="lumen">
+      <TrWeb.Layouts.lumen_nav
+        locale={locale()}
+        other_locale={other_locale()}
+        other_locale_path={@language_path}
+        current_path={@current_path}
+      />
 
-    <main class="sm:px-6 lg:px-8 min-h-[70vh]">
-      <div class="mx-auto max-w-screen-2xl border border-terminal-300 dark:border-terminal-600 p-8">
+      <main class="lumen-main">
         {@inner_content}
-      </div>
-    </main>
-  </body>
+      </main>
 
-  <footer class="bg-terminal-900 dark:bg-terminal-950 text-terminal-400 text-center py-4">
-    <article class="column text-sm">
-      <ul>
-        <li>
-          <a href="https://segfault.pw/en/blog">
-            This blog
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/kainlite/tr">Github repository</a>
-        </li>
-        <li>
-          <a href="https://twitter.com/kainlite">Twitter @kainlite</a>
-        </li>
-        <li>
-          <.link
-            rel="alternate"
-            type="application/rss+xml"
-            title="Blog Title"
-            navigate={~p"/index.xml"}
-          >
-            RSS
-          </.link>
-        </li>
-        <li>
-          <.link navigate={~p"/en/privacy"}>
-            Privacy policy
-          </.link>
-        </li>
-      </ul>
-    </article>
-    <p class="text-base">© 2021 SegFault</p>
-  </footer>
+      <%!-- Without a session there is no telling whether the visitor is signed in, so the
+            footer offers no log in or register link here. --%>
+      <TrWeb.Layouts.lumen_footer
+        locale={locale()}
+        other_locale={other_locale()}
+        other_locale_path={@language_path}
+        current_user={assigns[:current_user]}
+        show_auth_links={false}
+      />
+
+      <TrWeb.Layouts.lumen_palette_data locale={locale()} />
+    </div>
+  </body>
 </html>

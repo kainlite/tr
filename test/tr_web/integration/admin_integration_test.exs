@@ -31,7 +31,8 @@ defmodule TrWeb.Integration.AdminIntegrationTest do
 
     session
     |> visit("/admin/dashboard")
-    |> assert_has(css("span", text: "sre-dashboard --stats"))
+    # Page titles and buttons are lowercased with CSS and Chromium reports the transformed text.
+    |> assert_has(css("h1.lumen-page-title", text: "dashboard"))
     |> assert_has(css("table#comments"))
     |> assert_has(css("table#comments th", text: "id"))
     |> assert_has(css("table#comments th", text: "email"))
@@ -47,10 +48,12 @@ defmodule TrWeb.Integration.AdminIntegrationTest do
 
     session
     |> visit("/admin/dashboard")
-    |> assert_has(css("span", text: "sre-dashboard --stats"))
+    |> assert_has(css("h1.lumen-page-title", text: "dashboard"))
     |> assert_has(css("table#comments"))
+    # The buttons are phx-click links: a click before the LiveView has joined does nothing.
+    |> assert_has(css("[data-phx-main].phx-connected"))
     |> accept_confirm(fn s ->
-      click(s, css("a", text: "[approve]"))
+      click(s, css("table#comments a.lumen-btn", text: "approve"))
     end)
 
     session
@@ -64,10 +67,12 @@ defmodule TrWeb.Integration.AdminIntegrationTest do
 
     session
     |> visit("/admin/dashboard")
-    |> assert_has(css("span", text: "sre-dashboard --stats"))
+    |> assert_has(css("h1.lumen-page-title", text: "dashboard"))
     |> assert_has(css("table#comments"))
+    # The buttons are phx-click links: a click before the LiveView has joined does nothing.
+    |> assert_has(css("[data-phx-main].phx-connected"))
     |> accept_confirm(fn s ->
-      click(s, css("a", text: "[delete]"))
+      click(s, css("table#comments a.lumen-btn--danger", text: "delete"))
     end)
 
     session

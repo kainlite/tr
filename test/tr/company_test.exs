@@ -99,22 +99,54 @@ defmodule Tr.CompanyTest do
     end
   end
 
-  describe "short_title/1" do
-    test "drops the series prefix before the first colon" do
-      assert Company.short_title("Breaking and Defending Kubernetes: Attacking Your Own Cluster") ==
-               "Attacking Your Own Cluster"
+  describe "short_title/2" do
+    test "drops a series prefix before the first colon" do
+      assert Company.short_title(
+               "Breaking and Defending Kubernetes: Attacking Your Own Cluster",
+               Tr.Blog.series_prefixes("en")
+             ) == "Attacking Your Own Cluster"
+    end
+
+    test "keeps the whole title when the text before the colon is not a series" do
+      title = "Kubernetes RBAC deep dive: Understanding authorization with kubectl and curl"
+
+      assert Company.short_title(title, Tr.Blog.series_prefixes("en")) == title
+      assert Company.short_title("A: B", []) == "A: B"
     end
 
     test "keeps a title without a colon" do
-      assert Company.short_title("No colon here") == "No colon here"
+      assert Company.short_title("No colon here", ["No colon here"]) == "No colon here"
     end
 
     test "only splits on the first colon" do
-      assert Company.short_title("A: B: C") == "B: C"
+      assert Company.short_title("A: B: C", ["A"]) == "B: C"
+      assert Company.short_title("A: B: C", ["A: B"]) == "A: B: C"
     end
 
     test "keeps the whole title when nothing follows the separator" do
-      assert Company.short_title("Trailing: ") == "Trailing: "
+      assert Company.short_title("Trailing: ", ["Trailing"]) == "Trailing: "
+    end
+  end
+
+  describe "Tr.Blog.series_prefixes/1" do
+    test "lists a prefix only when two or more posts in that language share it" do
+      for locale <- ["en", "es"] do
+        series = Tr.Blog.series_prefixes(locale)
+        assert series != []
+
+        # Every series has at least its first, already released, part in the language.
+        for prefix <- series do
+          assert Enum.any?(Tr.Blog.posts(locale), &String.starts_with?(&1.title, prefix <> ": ")),
+                 "#{prefix} names no #{locale} post"
+        end
+      end
+
+      assert "Breaking and Defending Kubernetes" in Tr.Blog.series_prefixes("en")
+      assert "Rompiendo y Defendiendo Kubernetes" in Tr.Blog.series_prefixes("es")
+      assert "DevOps from Zero to Hero" in Tr.Blog.series_prefixes("en")
+      refute "Kubernetes RBAC deep dive" in Tr.Blog.series_prefixes("en")
+      refute "Kubernetes RBAC a fondo" in Tr.Blog.series_prefixes("es")
+      refute "Breaking and Defending Kubernetes" in Tr.Blog.series_prefixes("es")
     end
   end
 
@@ -146,6 +178,26 @@ defmodule Tr.CompanyTest do
                Enum.map(ids, &"/en/blog/#{&1}")
     end
 
+    test "shortens a series title and keeps a one-off title whole" do
+      assert [series, one_off] =
+               Company.proof_posts("en", [
+                 "breaking-and-defending-kubernetes-attacking-your-own-cluster",
+                 "rbac-deep-dive"
+               ])
+
+      assert series.title == "Attacking Your Own Cluster"
+
+      assert one_off.title ==
+               "Kubernetes RBAC deep dive: Understanding authorization with kubectl and curl"
+
+      assert [es_series] =
+               Company.proof_posts("es", [
+                 "breaking-and-defending-kubernetes-attacking-your-own-cluster"
+               ])
+
+      assert es_series.title == "Atacando tu Propio Cluster"
+    end
+
     test "uses the post in the requested language" do
       [post] = Company.proof_posts("es", ["devops-from-zero-to-hero-observability"])
 
@@ -163,10 +215,96 @@ defmodule Tr.CompanyTest do
       assert Enum.all?(principles, &(is_binary(&1.body) and &1.body != ""))
     end
 
-    test "depth has three proof posts" do
+    test "the configured ids are the security and depth lists, in order" do
+      assert Company.proof_post_ids(:security) == [
+               "breaking-and-defending-kubernetes-attacking-your-own-cluster",
+               "breaking-and-defending-kubernetes-detecting-what-we-just-did",
+               "breaking-and-defending-kubernetes-threat-modelling-atlantis",
+               "devops-from-zero-to-hero-security-hardening",
+               "sre-security-as-code",
+               "sre-secrets-management-in-kubernetes",
+               "rbac-deep-dive",
+               "kubernetes_authentication_and_authorization",
+               "kubernetes_image_policy_webhook_explained",
+               "actually_using_vault_on_kubernetes"
+             ]
+
+      assert Company.proof_post_ids(:depth) == [
+               "devops-from-zero-to-hero-incident-response",
+               "devops-from-zero-to-hero-observability",
+               "devops-from-zero-to-hero-the-complete-pipeline",
+               "devops-from-zero-to-hero-kubernetes-fundamentals"
+             ]
+    end
+
+    test "every configured id has a post file" do
+      for principle <- [:security, :depth], id <- Company.proof_post_ids(principle) do
+        assert [_ | _] = Path.wildcard("priv/posts/*/*-#{id}.md"), "no post file for #{id}"
+      end
+    end
+
+    test "depth links its four posts in order" do
       depth = Enum.find(Company.principles("en"), &(&1.id == :depth))
 
-      assert length(depth.posts) == 3
+      assert Enum.map(depth.posts, & &1.path) ==
+               Enum.map(Company.proof_post_ids(:depth), &"/en/blog/#{&1}")
+    end
+
+    test "security lists the resolving posts in the configured order, at most eight" do
+      security = Enum.find(Company.principles("en"), &(&1.id == :security))
+      published = MapSet.new(Tr.Blog.posts("en"), & &1.id)
+
+      expected =
+        :security
+        |> Company.proof_post_ids()
+        |> Enum.filter(&MapSet.member?(published, &1))
+        |> Enum.take(8)
+
+      assert Company.max_proof_posts() == 8
+      assert length(security.posts) <= 8
+      assert Enum.map(security.posts, & &1.path) == Enum.map(expected, &"/en/blog/#{&1}")
+    end
+
+    test "proof_posts/3 keeps at most the limit, from the front" do
+      ids = Company.proof_post_ids(:security) ++ Company.proof_post_ids(:depth)
+      all = Company.proof_posts("en", ids)
+
+      assert length(all) > 8
+      assert Company.proof_posts("en", ids, 8) == Enum.take(all, 8)
+      assert Company.proof_posts("en", ids, 0) == []
+    end
+
+    test "no post appears in both lists" do
+      security = Company.proof_post_ids(:security)
+      depth = Company.proof_post_ids(:depth)
+
+      assert MapSet.disjoint?(MapSet.new(security), MapSet.new(depth))
+
+      for locale <- ["en", "es"] do
+        [security, depth] = Company.principles(locale)
+        paths = Enum.map(security.posts ++ depth.posts, & &1.path)
+
+        assert paths == Enum.uniq(paths)
+      end
+    end
+
+    test "each principle links to all of its posts" do
+      [security, depth] = Company.principles("en")
+
+      assert security.more == %{label: "All security posts", path: "/en/blog/tags/security"}
+      assert depth.more == %{label: "All posts", path: "/en/blog"}
+    end
+
+    test "the links to all posts are localised" do
+      Gettext.put_locale(TrWeb.Gettext, "es")
+      [security, depth] = Company.principles("es")
+
+      assert security.more == %{
+               label: "Todos los artículos de seguridad",
+               path: "/es/blog/tags/security"
+             }
+
+      assert depth.more == %{label: "Todos los artículos", path: "/es/blog"}
     end
 
     test "principle copy is the spec copy in English" do

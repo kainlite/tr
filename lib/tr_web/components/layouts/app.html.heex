@@ -1,216 +1,26 @@
-<div class="flex min-h-screen">
-  <!-- Mobile hamburger button -->
-  <button
-    id="sidebar-toggle"
-    phx-click={JS.toggle(to: "#sidebar-overlay") |> JS.toggle(to: "#sidebar", display: "flex")}
-    class="fixed top-4 left-4 z-50 lg:hidden p-2 bg-terminal-100 dark:bg-terminal-800 border border-terminal-300 dark:border-terminal-600"
-    aria-label="toggle menu"
-  >
-    <.icon name="hero-bars-3" class="w-6 h-6 text-terminal-500 dark:text-terminal-300" />
-  </button>
+<div class="lumen">
+  <.lumen_nav
+    locale={shell_locale()}
+    other_locale={shell_other_locale()}
+    other_locale_path={@language_path}
+    current_path={@current_path}
+  />
 
-  <!-- Mobile overlay -->
-  <div
-    id="sidebar-overlay"
-    phx-click={JS.toggle(to: "#sidebar-overlay") |> JS.toggle(to: "#sidebar")}
-    class="fixed inset-0 bg-black/50 z-30 lg:hidden hidden"
-  >
+  <div class="lumen-flash">
+    <.flash_group flash={@flash} />
   </div>
 
-  <!-- Sidebar -->
-  <aside
-    id="sidebar"
-    class="fixed left-0 top-0 z-40 h-screen w-56 flex-col justify-between
-           bg-terminal-100 dark:bg-terminal-800 border-r border-terminal-300 dark:border-terminal-600
-           hidden lg:flex overflow-y-auto"
-  >
-    <div>
-      <!-- Logo -->
-      <div class="p-4 border-b border-terminal-300 dark:border-terminal-600">
-        <.link
-          navigate={"/" <> Gettext.get_locale(TrWeb.Gettext)}
-          class="no-underline block"
-        >
-          <div class="logo-compact">
-            <span class="logo-prompt">$</span><span class="logo-wordmark">segfault</span><span class="logo-cursor"></span>
-          </div>
-        </.link>
-      </div>
-
-      <!-- Navigation -->
-      <nav class="p-3 space-y-1">
-        <.link
-          navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog"}
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent hover:bg-terminal-200 dark:hover:bg-terminal-700 no-underline transition-colors"
-        >
-          <.icon name="hero-list-bullet" class="w-5 h-5" />
-          <span>{gettext("Blog")}</span>
-        </.link>
-        <button
-          type="button"
-          data-open-palette
-          aria-keyshortcuts="Meta+K Control+K"
-          class="w-full flex items-center gap-3 px-3 py-2 h-auto bg-transparent border-0 font-mono text-sm font-normal normal-case tracking-normal leading-normal text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent hover:bg-terminal-200 dark:hover:bg-terminal-700 cursor-pointer transition-colors"
-        >
-          <.icon name="hero-magnifying-glass" class="w-5 h-5" />
-          <span>{gettext("Search")}</span>
-          <kbd
-            id="palette-kbd-hint"
-            phx-update="ignore"
-            data-palette-kbd
-            class="ml-auto font-mono text-[10px] leading-none px-1.5 py-1 rounded border border-terminal-300 dark:border-terminal-600 text-terminal-400"
-          >
-            ⌘K
-          </kbd>
-        </button>
-        <.link
-          navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog/tags"}
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent hover:bg-terminal-200 dark:hover:bg-terminal-700 no-underline transition-colors"
-        >
-          <.icon name="hero-tag" class="w-5 h-5" />
-          <span>{gettext("Tags")}</span>
-        </.link>
-        <.link
-          navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/labs"}
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent hover:bg-terminal-200 dark:hover:bg-terminal-700 no-underline transition-colors"
-        >
-          <.icon name="hero-beaker" class="w-5 h-5" />
-          <span>{gettext("Labs")}</span>
-        </.link>
-        <%!-- Contextual sub-nav: when on the Labs page, list the tracks (deep-link + scroll). --%>
-        <div :if={assigns[:section] == :labs} class="mb-1">
-          <a
-            :for={t <- assigns[:tracks] || []}
-            href={"/#{Gettext.get_locale(TrWeb.Gettext)}/labs#track-#{t.slug}"}
-            class="flex items-center gap-2 pl-9 pr-3 py-1.5 font-mono text-xs text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent hover:bg-terminal-200 dark:hover:bg-terminal-700 no-underline transition-colors"
-          >
-            <span class="shrink-0">{t.icon}</span>
-            <span class="truncate">{t.title}</span>
-          </a>
-        </div>
-        <.link
-          navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/about"}
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent hover:bg-terminal-200 dark:hover:bg-terminal-700 no-underline transition-colors"
-        >
-          <.icon name="hero-user" class="w-5 h-5" />
-          <span>{gettext("About")}</span>
-        </.link>
-
-        <%= if Map.get(assigns, :current_user) && @current_user.admin do %>
-          <div class="border-t border-terminal-300 dark:border-terminal-600 my-2"></div>
-          <.link
-            href={~p"/admin/dashboard?comments=unapproved"}
-            class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-accent-light dark:text-accent hover:bg-terminal-200 dark:hover:bg-terminal-700 no-underline transition-colors"
-          >
-            <span class="text-accent-light dark:text-accent">></span>
-            <span>{gettext("Dashboard")}</span>
-          </.link>
-        <% end %>
-        <%!-- Contextual sub-nav: on a blog post, mirror its "On this page" TOC (desktop). --%>
-        <div
-          :if={assigns[:post] && assigns[:post].toc not in [nil, []]}
-          class="hidden lg:block mt-2 pt-2 border-t border-terminal-300 dark:border-terminal-600"
-        >
-          <div class="px-3 py-1 font-mono text-[11px] uppercase tracking-wide text-terminal-400">
-            {gettext("On this page")}
-          </div>
-          <a
-            :for={h <- assigns[:post].toc}
-            href={"#" <> h.id}
-            data-toc-id={h.id}
-            style={"padding-left: #{0.75 + h.indent * 0.7}rem"}
-            class="tr-side-toc-link block pr-3 py-1 font-mono text-xs leading-snug text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent no-underline transition-colors"
-          >
-            {h.text}
-          </a>
-        </div>
-      </nav>
-
-      <!-- Toggles -->
-      <div class="p-3 border-t border-terminal-300 dark:border-terminal-600 space-y-1">
-        <.link
-          phx-click={JS.dispatch("toogle-darkmode")}
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent no-underline cursor-pointer transition-colors"
-        >
-          <span class="hidden dark:inline-block"><.icon name="hero-sun" class="w-5 h-5" /></span>
-          <span class="inline-block dark:hidden"><.icon name="hero-moon" class="w-5 h-5" /></span>
-          <span>{gettext("Theme")}</span>
-        </.link>
-        <% locale = if Gettext.get_locale(TrWeb.Gettext) == "en", do: "es", else: "en" %>
-        <.link
-          navigate={~p"/#{locale}/blog"}
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent no-underline transition-colors"
-        >
-          <.icon name="hero-language" class="w-5 h-5" />
-          <span>{String.upcase(locale)}</span>
-        </.link>
-        <.link
-          id="cookie-consent-preferences"
-          phx-update="ignore"
-          data-cc="show-preferencesModal"
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent no-underline cursor-pointer transition-colors"
-        >
-          <.icon name="hero-information-circle" class="w-5 h-5" />
-          <span>{gettext("Cookies")}</span>
-        </.link>
-      </div>
-    </div>
-
-    <!-- Auth section at bottom -->
-    <div class="p-3 border-t border-terminal-300 dark:border-terminal-600">
-      <%= if Map.get(assigns, :current_user) do %>
-        <.link
-          href={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/users/settings"}
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent no-underline transition-colors"
-        >
-          <.icon name="hero-user-circle" class="w-5 h-5" />
-          <span class="truncate">{@current_user.email}</span>
-        </.link>
-        <.link
-          href={~p"/users/log_out"}
-          method="delete"
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-danger dark:hover:text-danger no-underline transition-colors"
-        >
-          <.icon name="hero-arrow-left-start-on-rectangle" class="w-5 h-5" />
-          <span>{gettext("Log out")}</span>
-        </.link>
-      <% else %>
-        <.link
-          href={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/users/log_in"}
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent no-underline transition-colors"
-        >
-          <.icon name="hero-arrow-right-end-on-rectangle" class="w-5 h-5" />
-          <span>{gettext("Log in")}</span>
-        </.link>
-        <.link
-          href={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/users/register"}
-          class="flex items-center gap-3 px-3 py-2 font-mono text-sm text-terminal-500 dark:text-terminal-400 hover:text-accent-light dark:hover:text-accent no-underline transition-colors"
-        >
-          <.icon name="hero-user-plus" class="w-5 h-5" />
-          <span>{gettext("Register")}</span>
-        </.link>
-      <% end %>
-    </div>
-  </aside>
-
-  <!-- Main content -->
-  <main class="flex-1 min-w-0 lg:ml-56 min-h-screen px-4 sm:px-6 lg:px-8 pt-16 lg:pt-6 pb-6">
-    <div class="mx-auto max-w-screen-xl">
-      <.flash_group flash={@flash} />
-      {@inner_content}
-    </div>
+  <main class="lumen-main">
+    {@inner_content}
   </main>
-  <% palette_locale = Gettext.get_locale(TrWeb.Gettext) %>
-  <% palette_posts =
-    for p <- Tr.Blog.posts(palette_locale),
-        do: %{t: p.title, u: "/#{palette_locale}/blog/#{p.id}"} %>
-  <script type="application/json" id="tr-post-index">
-    <%= raw(Jason.encode!(palette_posts, escape: :html_safe)) %>
-  </script>
-  <% palette_tracks =
-    for t <- Tr.Labs.tracks(),
-        do: %{t: t.title, u: "/#{palette_locale}/labs#track-#{t.slug}", icon: t.icon} %>
-  <script type="application/json" id="tr-labs-index">
-    <%= raw(Jason.encode!(palette_tracks, escape: :html_safe)) %>
-  </script>
+
+  <.lumen_footer
+    locale={shell_locale()}
+    other_locale={shell_other_locale()}
+    other_locale_path={@language_path}
+    current_user={assigns[:current_user]}
+    show_auth_links
+  />
+
+  <.lumen_palette_data locale={shell_locale()} />
 </div>

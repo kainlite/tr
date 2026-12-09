@@ -54,7 +54,7 @@ defmodule TrWeb.CoreComponents do
     >
       <div
         id={"#{@id}-bg"}
-        class="fixed inset-0 bg-zinc-50/90 dark:bg-terminal-950/90 transition-opacity"
+        class="fixed inset-0 bg-lumen-paper/90 transition-opacity"
         aria-hidden="true"
       />
       <div
@@ -73,49 +73,48 @@ defmodule TrWeb.CoreComponents do
               phx-window-keydown={hide_modal(@on_cancel, @id)}
               phx-key="escape"
               phx-click-away={hide_modal(@on_cancel, @id)}
-              class="hidden relative rounded-none bg-terminal-50 dark:bg-terminal-800 dark:text-zinc-200 p-14 border border-terminal-300 dark:border-terminal-600 transition"
+              class="hidden relative rounded-xl border border-lumen-rule bg-lumen-paper-2 p-8 text-lumen-ink sm:p-14"
             >
-              <div class="absolute top-6 right-5">
+              <div class="absolute top-3 right-3">
                 <button
                   phx-click={hide_modal(@on_cancel, @id)}
                   type="button"
-                  class="-m-3 flex-none p-3 opacity-20 hover:opacity-40"
+                  class="flex h-11 w-11 items-center justify-center rounded-full text-lumen-ink-2 hover:bg-lumen-paper-3 hover:text-lumen-ink"
                   aria-label={gettext("close")}
                 >
                   <.icon name="hero-x-mark-solid" class="w-5 h-5" />
                 </button>
               </div>
               <div id={"#{@id}-content"}>
-                <header :if={@title != []}>
+                <header :if={@title != []} class="mb-4">
                   <h1
                     id={"#{@id}-title"}
-                    class="text-lg font-semibold leading-8 text-zinc-800 dark:text-zinc-100"
+                    class="font-display text-3xl leading-tight text-lumen-ink lowercase"
                   >
                     {render_slot(@title)}
                   </h1>
                   <p
                     :if={@subtitle != []}
                     id={"#{@id}-description"}
-                    class="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400"
+                    class="mt-2 text-sm leading-6 text-lumen-ink-2"
                   >
                     {render_slot(@subtitle)}
                   </p>
                 </header>
                 {render_slot(@inner_block)}
-                <div :if={@confirm != [] or @cancel != []} class="ml-6 mb-4 flex items-center gap-5">
+                <div :if={@confirm != [] or @cancel != []} class="mt-8 flex items-center gap-4">
                   <.button
                     :for={confirm <- @confirm}
                     id={"#{@id}-confirm"}
                     phx-click={@on_confirm}
                     phx-disable-with
-                    class="py-2 px-3"
                   >
                     {render_slot(confirm)}
                   </.button>
                   <.link
                     :for={cancel <- @cancel}
                     phx-click={hide_modal(@on_cancel, @id)}
-                    class="text-sm font-semibold leading-6 text-zinc-900 hover:text-zinc-700"
+                    class="lumen-btn lumen-btn--quiet"
                   >
                     {render_slot(cancel)}
                   </.link>
@@ -155,32 +154,17 @@ defmodule TrWeb.CoreComponents do
       phx-mounted={@autoshow && show("##{@id}")}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class={[
-        "fixed hidden top-2 right-2 w-80 sm:w-96 z-50 rounded-none p-3 ring-1",
-        @kind == :info &&
-          "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 ring-emerald-500 dark:ring-emerald-700 fill-cyan-900",
-        @kind == :error &&
-          "bg-rose-50 dark:bg-rose-900/30 p-3 text-rose-900 dark:text-rose-200 shadow-md ring-rose-500 dark:ring-rose-700 fill-rose-900"
-      ]}
+      class={["lumen-notice hidden", @kind == :error && "lumen-notice--error"]}
       {@rest}
     >
-      <p :if={@title} class="flex items-center gap-1.5 text-[1rem] font-semibold leading-6">
-        <.icon :if={@kind == :info} name="hero-information-circle-mini" class="w-4 h-4" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle-mini" class="w-4 h-4" />
+      <p :if={@title} class="lumen-notice__title">
+        <.icon :if={@kind == :info} name="hero-information-circle-mini" class="h-4 w-4" />
+        <.icon :if={@kind == :error} name="hero-exclamation-circle-mini" class="h-4 w-4" />
         {@title}
       </p>
-      <p class="mt-2 text-[1.25rem] mb-[0.5rem]">{msg}</p>
-      <button
-        :if={@close}
-        type="button"
-        class="group absolute top-2 right-1 p-[0.9rem] h-[2.3rem] "
-        aria-label={gettext("close")}
-      >
-        <.icon
-          name="hero-x-mark-solid"
-          class="group absolute w-5 h-5 top-2 right-1 opacity-[0.7] group-hover:text-white group-hover:opacity-90
-          text-black"
-        />
+      <p class="lumen-notice__body">{msg}</p>
+      <button :if={@close} type="button" class="lumen-notice__close" aria-label={gettext("close")}>
+        <.icon name="hero-x-mark-solid" class="h-5 w-5" />
       </button>
     </div>
     """
@@ -197,18 +181,19 @@ defmodule TrWeb.CoreComponents do
 
   def flash_group(assigns) do
     ~H"""
-    <.flash kind={:info} title="Success!" flash={@flash} />
-    <.flash kind={:error} title="Error!" flash={@flash} />
+    <.flash kind={:info} title={gettext("Success!")} flash={@flash} />
+    <.flash kind={:error} title={gettext("Error!")} flash={@flash} />
     <.flash
       id="disconnected"
       kind={:error}
-      title="We can't find the internet"
+      title={gettext("We can't find the internet")}
       close={false}
       autoshow={false}
       phx-disconnected={show("#disconnected")}
       phx-connected={hide("#disconnected")}
     >
-      Attempting to reconnect <.icon name="hero-arrow-path" class="ml-1 w-3 h-3 animate-spin" />
+      {gettext("Attempting to reconnect")}
+      <.icon name="hero-arrow-path" class="ml-1 w-3 h-3 animate-spin" />
     </.flash>
     """
   end
@@ -239,9 +224,9 @@ defmodule TrWeb.CoreComponents do
   def simple_form(assigns) do
     ~H"""
     <.form :let={f} for={@for} as={@as} {@rest}>
-      <div class="space-y-8 bg-terminal-50 dark:bg-terminal-900 dark:text-white mt-10">
+      <div class="mt-10 space-y-6">
         {render_slot(@inner_block, f)}
-        <div :for={action <- @actions} class="mt-2 flex items-center justify-between gap-6">
+        <div :for={action <- @actions} class="mt-2 flex flex-wrap items-center justify-between gap-4">
           {render_slot(action, f)}
         </div>
       </div>
@@ -267,12 +252,7 @@ defmodule TrWeb.CoreComponents do
     ~H"""
     <button
       type={@type}
-      class={[
-        "phx-submit-loading:opacity-75 rounded-none bg-accent-light dark:bg-accent hover:bg-accent-dark dark:hover:bg-accent-muted py-2 px-3",
-        "text-sm font-mono font-semibold leading-6 text-white dark:text-terminal-900 active:text-white/80",
-        "transition-all duration-200 hover:shadow-glow-sm",
-        @class
-      ]}
+      class={["lumen-btn phx-submit-loading:opacity-75", @class]}
       {@rest}
     >
       {render_slot(@inner_block)}
@@ -328,8 +308,8 @@ defmodule TrWeb.CoreComponents do
       assign_new(assigns, :checked, fn -> Phoenix.HTML.Form.normalize_value("checkbox", value) end)
 
     ~H"""
-    <div>
-      <label class="flex items-center gap-4 text-sm leading-6 text-zinc-600">
+    <div class="lumen-field">
+      <label class="flex min-h-[2.75rem] cursor-pointer items-center gap-3 text-sm leading-6 text-lumen-ink-2">
         <input type="hidden" name={@name} value="false" />
         <input
           type="checkbox"
@@ -337,7 +317,7 @@ defmodule TrWeb.CoreComponents do
           name={@name}
           value="true"
           checked={@checked}
-          class="rounded-none border-terminal-300 dark:border-terminal-600 text-accent-light dark:text-accent focus:ring-accent/20 mb-[3px]"
+          class="lumen-checkbox"
           {@rest}
         />
         {@label}
@@ -349,13 +329,14 @@ defmodule TrWeb.CoreComponents do
 
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div>
+    <div class="lumen-field">
       <.label for={@id}>{@label}</.label>
       <select
         id={@id}
         name={@name}
-        class="mt-1 block w-full py-2 px-3 border border-terminal-300 dark:border-terminal-600 bg-white dark:bg-terminal-900 dark:text-white rounded-none focus:outline-none focus:ring-accent/20 focus:border-accent-light dark:focus:border-accent sm:text-sm font-mono"
+        class={["lumen-input", @errors != [] && "lumen-input--invalid"]}
         multiple={@multiple}
+        aria-invalid={@errors != [] && "true"}
         {@rest}
       >
         <option :if={@prompt} value="">{@prompt}</option>
@@ -368,18 +349,13 @@ defmodule TrWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div>
+    <div class="lumen-field">
       <.label for={@id}>{@label}</.label>
       <textarea
         id={@id || @name}
         name={@name}
-        class={[
-          "mt-2 block min-h-[6rem] w-full rounded-none border-terminal-300 dark:border-terminal-600 py-[7px] px-[11px] dark:bg-terminal-900 dark:text-white font-mono",
-          "text-zinc-900 focus:border-accent-light dark:focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10 sm:text-sm sm:leading-6",
-          "phx-no-feedback:border-terminal-300 phx-no-feedback:focus:border-accent-light phx-no-feedback:focus:ring-accent/10",
-          "border-terminal-300 focus:border-accent-light focus:ring-accent/10",
-          @errors != [] && "border-rose-400 focus:border-rose-400 focus:ring-rose-400/10"
-        ]}
+        class={["lumen-input", @errors != [] && "lumen-input--invalid"]}
+        aria-invalid={@errors != [] && "true"}
         {@rest}
       ><%= Phoenix.HTML.Form.normalize_value("textarea", @value) %></textarea>
       <.error :for={msg <- @errors}>{msg}</.error>
@@ -389,20 +365,15 @@ defmodule TrWeb.CoreComponents do
 
   def input(assigns) do
     ~H"""
-    <div>
+    <div class="lumen-field">
       <.label for={@id}>{@label}</.label>
       <input
         type={@type}
         name={@name}
         id={@id || @name}
         value={Phoenix.HTML.Form.normalize_value(@type, @value)}
-        class={[
-          "mt-2 block w-full rounded-none border-terminal-300 dark:border-terminal-600 py-[7px] px-[11px] font-mono",
-          "text-zinc-900 dark:text-gray-200 focus:outline-none focus:ring-4 focus:ring-accent/10 focus:border-accent-light dark:focus:border-accent sm:text-sm sm:leading-6",
-          "phx-no-feedback:border-terminal-300 phx-no-feedback:focus:border-accent-light phx-no-feedback:focus:ring-accent/10",
-          "border-terminal-300 focus:border-accent-light focus:ring-accent/10",
-          @errors != [] && "border-rose-400 focus:border-rose-400 focus:ring-rose-400/10"
-        ]}
+        class={["lumen-input", @errors != [] && "lumen-input--invalid"]}
+        aria-invalid={@errors != [] && "true"}
         {@rest}
       />
       <.error :for={msg <- @errors}>{msg}</.error>
@@ -418,10 +389,7 @@ defmodule TrWeb.CoreComponents do
 
   def label(assigns) do
     ~H"""
-    <label
-      for={@for}
-      class="block text-sm font-semibold leading-6 text-zinc-800 dark:bg-terminal-900 dark:text-white font-mono"
-    >
+    <label for={@for} class="lumen-label">
       {render_slot(@inner_block)}
     </label>
     """
@@ -434,8 +402,8 @@ defmodule TrWeb.CoreComponents do
 
   def error(assigns) do
     ~H"""
-    <p class="phx-no-feedback:hidden mt-3 flex gap-3 text-sm leading-6 text-rose-600">
-      <.icon name="hero-exclamation-circle-mini" class="mt-0.5 w-5 h-5 flex-none" />
+    <p class="lumen-error phx-no-feedback:hidden">
+      <.icon name="hero-exclamation-circle-mini" class="mt-0.5 h-4 w-4 flex-none" />
       {render_slot(@inner_block)}
     </p>
     """
@@ -454,10 +422,10 @@ defmodule TrWeb.CoreComponents do
     ~H"""
     <header class={[@actions != [] && "flex items-center justify-between gap-6", @class]}>
       <div>
-        <h1 class="text-lg font-semibold leading-8 text-terminal-500 dark:text-terminal-50 font-mono">
+        <h1 class="lumen-page-title">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+        <p :if={@subtitle != []} class="mt-4 text-lumen-ink-2">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -498,42 +466,40 @@ defmodule TrWeb.CoreComponents do
       end
 
     ~H"""
-    <div class="overflow-y-auto px-4 sm:overflow-visible sm:px-0">
-      <table class="mt-11 w-[40rem] sm:w-full" id={@id}>
-        <thead class="text-left text-[0.8125rem] leading-6 text-zinc-500">
+    <div
+      class="lumen-table-scroll mt-8"
+      tabindex="0"
+      role="region"
+      aria-label={gettext("Scrollable table")}
+    >
+      <table class="lumen-table" id={@id}>
+        <thead>
           <tr>
-            <th :for={col <- @col} class="p-0 pb-4 pr-6 font-normal">{col[:label]}</th>
-            <th class="relative p-0 pb-4"><span class="sr-only">{gettext("Actions")}</span></th>
+            <th :for={col <- @col}>{col[:label]}</th>
+            <th><span class="sr-only">{gettext("Actions")}</span></th>
           </tr>
         </thead>
         <tbody
           id={"tbody-#{@id}"}
           phx-update={match?(%Phoenix.LiveView.LiveStream{}, @rows) && "stream"}
-          class="relative divide-y divide-zinc-100 dark:divide-zinc-700 border-t border-zinc-200 dark:border-zinc-700 text-sm leading-6 text-zinc-700 dark:text-zinc-300"
         >
-          <tr
-            :for={row <- @rows}
-            id={@row_id && @row_id.(row)}
-            class="group hover:bg-terminal-100 dark:hover:bg-terminal-700"
-          >
+          <tr :for={row <- @rows} id={@row_id && @row_id.(row)}>
             <td
               :for={{col, i} <- Enum.with_index(@col)}
               phx-click={@row_click && @row_click.(row)}
-              class={["relative p-0", @row_click && "hover:cursor-pointer"]}
+              class={[@row_click && "hover:cursor-pointer"]}
             >
-              <div class="block py-4 pr-6">
-                <span class="absolute -inset-y-px right-0 -left-4 group-hover:bg-terminal-100 dark:group-hover:bg-terminal-700 sm:rounded-l-xl" />
-                <span class={["relative", i == 0 && "font-semibold text-zinc-900 dark:text-zinc-100"]}>
+              <div class="block">
+                <span class={[i == 0 && "font-medium text-lumen-ink"]}>
                   {render_slot(col, @row_item.(row))}
                 </span>
               </div>
             </td>
-            <td :if={@action != []} class="relative p-0 w-14">
-              <div class="relative whitespace-nowrap py-4 text-right text-sm font-medium">
-                <span class="absolute -inset-y-px -right-4 left-0 group-hover:bg-terminal-100 dark:group-hover:bg-terminal-700 sm:rounded-r-xl" />
+            <td :if={@action != []} class="w-14">
+              <div class="whitespace-nowrap text-right">
                 <span
                   :for={action <- @action}
-                  class="relative ml-4 font-semibold leading-6 text-zinc-900 dark:text-zinc-100 hover:text-zinc-700 dark:hover:text-accent"
+                  class="ml-4 font-medium text-lumen-ink"
                 >
                   {render_slot(action, @row_item.(row))}
                 </span>
@@ -563,10 +529,10 @@ defmodule TrWeb.CoreComponents do
   def list(assigns) do
     ~H"""
     <div class="mt-14">
-      <dl class="-my-4 divide-y divide-zinc-100">
+      <dl class="-my-4 divide-y divide-lumen-rule">
         <div :for={item <- @item} class="flex gap-4 py-4 sm:gap-8">
-          <dt class="w-1/4 flex-none text-[0.8125rem] leading-6 text-zinc-500">{item.title}</dt>
-          <dd class="text-sm leading-6 text-zinc-700">{render_slot(item)}</dd>
+          <dt class="lumen-label w-1/4 flex-none">{item.title}</dt>
+          <dd class="text-sm leading-6 text-lumen-ink-2">{render_slot(item)}</dd>
         </div>
       </dl>
     </div>
@@ -586,10 +552,7 @@ defmodule TrWeb.CoreComponents do
   def back(assigns) do
     ~H"""
     <div class="mt-16">
-      <.link
-        navigate={@navigate}
-        class="text-sm font-semibold leading-6 text-zinc-900 hover:text-zinc-700"
-      >
+      <.link navigate={@navigate} class="lumen-btn lumen-btn--quiet">
         <.icon name="hero-arrow-left-solid" class="w-3 h-3" />
         {render_slot(@inner_block)}
       </.link>
@@ -615,7 +578,7 @@ defmodule TrWeb.CoreComponents do
       <.icon name="hero-cake" />
       <.icon name="hero-cake-solid" />
       <.icon name="hero-cake-mini" />
-      <.icon name="hero-bolt" class="bg-blue-500 w-10 h-10" />
+      <.icon name="hero-bolt" class="bg-lumen-accent w-10 h-10" />
   """
   attr :name, :string, required: true
   attr :class, :string, default: nil
@@ -632,7 +595,7 @@ defmodule TrWeb.CoreComponents do
     JS.show(js,
       to: selector,
       transition:
-        {"transition-all transform ease-out duration-300",
+        {"transition-[opacity,transform] ease-out duration-300",
          "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95",
          "opacity-100 translate-y-0 sm:scale-100"}
     )
@@ -643,7 +606,7 @@ defmodule TrWeb.CoreComponents do
       to: selector,
       time: 200,
       transition:
-        {"transition-all transform ease-in duration-200",
+        {"transition-[opacity,transform] ease-in duration-200",
          "opacity-100 translate-y-0 sm:scale-100",
          "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"}
     )
@@ -654,7 +617,8 @@ defmodule TrWeb.CoreComponents do
     |> JS.show(to: "##{id}")
     |> JS.show(
       to: "##{id}-bg",
-      transition: {"transition-all transform ease-out duration-300", "opacity-0", "opacity-100"}
+      transition:
+        {"transition-[opacity,transform] ease-out duration-300", "opacity-0", "opacity-100"}
     )
     |> show("##{id}-container")
     |> JS.add_class("overflow-hidden", to: "body")
@@ -665,7 +629,8 @@ defmodule TrWeb.CoreComponents do
     js
     |> JS.hide(
       to: "##{id}-bg",
-      transition: {"transition-all transform ease-in duration-200", "opacity-100", "opacity-0"}
+      transition:
+        {"transition-[opacity,transform] ease-in duration-200", "opacity-100", "opacity-0"}
     )
     |> hide("##{id}-container")
     |> JS.hide(to: "##{id}", transition: {"block", "block", "hidden"})

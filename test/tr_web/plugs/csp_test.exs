@@ -37,6 +37,37 @@ defmodule TrWeb.Plugs.CSPTest do
     assert style =~ "'unsafe-inline'"
   end
 
+  test "the donation widget's hosts are gone and every other source is unchanged" do
+    refute CSP.header() =~ "buymeacoffee"
+    refute CSP.header() =~ "https://github.com"
+
+    assert CSP.header() ==
+             "default-src 'self'; " <>
+               "script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://static.cloudflareinsights.com; " <>
+               "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " <>
+               "img-src 'self' data: https:; " <>
+               "font-src 'self' data: https://cdn.jsdelivr.net; " <>
+               "connect-src 'self' https://cdn.jsdelivr.net https://cloudflareinsights.com; " <>
+               "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; " <>
+               "worker-src 'self' blob:; object-src 'none'; base-uri 'self'; " <>
+               "frame-ancestors 'self'; form-action 'self'"
+  end
+
+  test "the YouTube frame sources stay only while the sponsor video frame exists" do
+    assert CSP.header() =~
+             "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com"
+
+    # Their one consumer: the sponsor-only video on a post flagged `sponsored: true`. If this frame
+    # goes, the two sources go with it.
+    post_live = File.read!("lib/tr_web/live/post_live.ex")
+    assert post_live =~ "<iframe"
+    assert post_live =~ "src={decrypt(@post.video)}"
+
+    moduledoc = File.read!("lib/tr_web/plugs/csp.ex")
+    assert moduledoc =~ "PostLive.post_body"
+    refute moduledoc =~ "videos on sponsored posts"
+  end
+
   test "the header is applied to browser routes", %{conn: conn} do
     conn = get(conn, ~p"/en/about")
     assert [csp] = get_resp_header(conn, "content-security-policy")

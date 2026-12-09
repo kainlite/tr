@@ -18,76 +18,48 @@ defmodule TrWeb.BlogLive do
       |> assign(:og_hreflang_es, TrWeb.Endpoint.url() <> "/es/blog")
       |> assign(:posts, posts)
       |> assign(:featured_post, featured_post)
+      |> assign(:locale, locale)
     }
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="space-y-6">
-      <!-- Terminal header -->
-      <div class="font-mono">
-        <span class="text-accent-light dark:text-accent">$</span>
-        <span class="text-terminal-400 ml-2">whoami</span>
-        <p class="text-lg mt-1 text-zinc-900 dark:text-zinc-100">
-          SegFault - {gettext("DevOps, Linux, Containers, Kubernetes, and cloud technologies.")}
+    <div class="lumen-page">
+      <header class="lumen-page-head">
+        <h1 class="lumen-page-title">{gettext("Blog")}</h1>
+        <p class="lumen-page-lede">
+          {gettext("DevOps, Linux, Containers, Kubernetes, and cloud technologies.")}
         </p>
-      </div>
-
-      <!-- Featured post -->
-      <%= if @featured_post do %>
-        <div
-          id={@featured_post.id}
-          class="border-l-2 border-accent-light dark:border-accent pl-4 py-2"
-        >
-          <div class="font-mono text-xs text-accent-light dark:text-accent uppercase tracking-wider mb-1">
-            {gettext("Latest post")}
-          </div>
-          <.link
-            navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog/#{@featured_post.id}"}
-            class="block no-underline group"
-          >
-            <h2 class="text-xl sm:text-2xl font-bold font-mono text-zinc-900 dark:text-zinc-100 group-hover:text-accent-light dark:group-hover:text-accent transition-colors">
-              {@featured_post.title}
-            </h2>
+        <div class="lumen-actions">
+          <.link navigate={~p"/#{@locale}/blog/tags"} class="lumen-btn lumen-btn--quiet">
+            {gettext("Tags")}
           </.link>
-          <div class="font-mono text-sm text-terminal-400 mt-1">
-            {@featured_post.date} | {Tr.Blog.reading_time(@featured_post)} {gettext("min read")}
-          </div>
-          <p class="mt-2 text-zinc-600 dark:text-zinc-300 line-clamp-2">
-            {@featured_post.description}
-          </p>
         </div>
-      <% end %>
+      </header>
 
-      <!-- Post list -->
-      <div class="space-y-0">
-        <%= for post <- Enum.drop(@posts, 1) do %>
-          {PostComponent.render_post_card(%{post: post})}
-        <% end %>
-      </div>
+      <article
+        :if={@featured_post}
+        id={@featured_post.id}
+        class="lumen-card lumen-feature"
+        data-role="featured"
+      >
+        <p class="lumen-eyebrow">{gettext("Latest post")}</p>
+        <h2 class="lumen-feature__title">
+          <.link navigate={~p"/#{@locale}/blog/#{@featured_post.id}"}>
+            {@featured_post.title}
+          </.link>
+        </h2>
+        <p class="lumen-meta">
+          <time datetime={Date.to_iso8601(@featured_post.date)}>{@featured_post.date}</time>
+          <span aria-hidden="true">·</span>
+          <span>{Tr.Blog.reading_time(@featured_post)} {gettext("min read")}</span>
+        </p>
+        <p class="lumen-feature__text">{@featured_post.description}</p>
+      </article>
 
-      <!-- Support section -->
-      <div class="border-t border-terminal-300 dark:border-terminal-600 pt-4 font-mono text-sm text-terminal-400">
-        <span class="text-accent-light dark:text-accent">$</span>
-        <span class="ml-2">{gettext("Support this blog")}:</span>
-        <a
-          href="https://buymeacoffee.com/kainlite"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="ml-2 text-accent-light dark:text-accent hover:underline"
-        >
-          Buy Me a Coffee
-        </a>
-        <span class="mx-1">|</span>
-        <a
-          href="https://github.com/sponsors/kainlite"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-accent-light dark:text-accent hover:underline"
-        >
-          GitHub Sponsors
-        </a>
+      <div id="posts" class="lumen-rows">
+        <PostComponent.render_post_card :for={post <- Enum.drop(@posts, 1)} post={post} />
       </div>
     </div>
     """

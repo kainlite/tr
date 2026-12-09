@@ -1,0 +1,34 @@
+<div class="lumen-page">
+  <header class="lumen-page-head">
+    <p class="lumen-eyebrow">SIGSEGV (11) · <span class="lumen-addr">0x0000DEAD</span></p>
+    <h1 class="lumen-page-title">404</h1>
+    <p class="lumen-page-lede">
+      {gettext(
+        "It seems we cannot find the page you are looking for, but please check out the following tags and latest
+  articles..."
+      )}
+    </p>
+    <div class="lumen-actions">
+      <a class="lumen-btn" href={~p"/#{locale()}"}>{gettext("Home")}</a>
+      <a class="lumen-btn lumen-btn--quiet" href={~p"/#{locale()}/blog"}>{gettext("Blog")}</a>
+    </div>
+  </header>
+
+  <section class="lumen-stack">
+    <h2 class="lumen-eyebrow">{gettext("Tags")}</h2>
+    <ul class="lumen-tags" role="list">
+      <%= for tag <- Tr.Blog.all_tags() do %>
+        {TrWeb.PostComponent.render_tag_card(%{tag: tag})}
+      <% end %>
+    </ul>
+  </section>
+
+  <section class="lumen-stack">
+    <h2 class="lumen-eyebrow">{gettext("Blog")}</h2>
+    <div class="lumen-rows">
+      <%= for post <- Tr.Blog.recent_posts(locale(), 7) do %>
+        {TrWeb.PostComponent.render_post_card(%{post: post})}
+      <% end %>
+    </div>
+  </section>
+</div>

@@ -100,11 +100,62 @@ defmodule TrWeb.PageControllerTest do
       assert response(conn, 200) =~ "RSS is not dead yet"
     end
 
+    test "the tags index lists every tag as a kit tag link with its post count", %{conn: conn} do
+      document = conn |> get(~p"/en/blog/tags") |> html_response(200) |> Floki.parse_document!()
+
+      assert [title] = Floki.find(document, "main h1.lumen-page-title")
+      assert Floki.text(title) |> String.trim() == "Tags"
+
+      links = Floki.find(document, "main a.lumen-tag")
+      assert length(links) == length(Tr.Blog.all_tags())
+
+      [kubernetes] = Floki.find(document, ~s|main a.lumen-tag[href="/en/blog/tags/kubernetes"]|)
+      count = Enum.count(Tr.Blog.by_tag("en", "kubernetes"))
+
+      assert kubernetes |> Floki.find(".lumen-meta") |> Floki.text() |> String.trim() ==
+               Integer.to_string(count)
+    end
+
+    test "the Spanish tags index links the Spanish tag pages", %{conn: conn} do
+      document = conn |> get(~p"/es/blog/tags") |> html_response(200) |> Floki.parse_document!()
+
+      hrefs = document |> Floki.find("main a.lumen-tag") |> Floki.attribute("href")
+      assert hrefs != []
+      assert Enum.all?(hrefs, &String.starts_with?(&1, "/es/blog/tags/"))
+      assert document |> Floki.find("main h1") |> Floki.text() =~ "Etiquetas"
+    end
+
+    test "a tag page titles itself with the tag and lists its posts as rows", %{conn: conn} do
+      document =
+        conn |> get(~p"/en/blog/tags/security") |> html_response(200) |> Floki.parse_document!()
+
+      assert document |> Floki.find("main h1.lumen-page-title") |> Floki.text() =~ "security"
+      assert [_] = Floki.find(document, ~s|main header a[href="/en/blog/tags"]|)
+
+      posts = Tr.Blog.by_tag("en", "security")
+      rows = Floki.find(document, "#posts article")
+      assert length(rows) == length(posts)
+
+      newest_first = posts |> Enum.sort_by(& &1.date, {:desc, Date}) |> Enum.map(& &1.id)
+      assert Enum.flat_map(rows, &Floki.attribute(&1, "id")) == newest_first
+
+      for post <- posts do
+        assert [_] =
+                 Floki.find(
+                   document,
+                   ~s|#posts article[id="#{post.id}"] h2 a[href="/en/blog/#{post.id}"]|
+                 )
+      end
+    end
+
     test "fetch privacy page", %{conn: conn} do
       conn = get(conn, ~p"/privacy")
 
-      assert response(conn, 200) =~
-               "The examples, code snippets, and blog articles provided herein are offered for educational or illustrative purposes\n    only."
+      # Compare the words, not the template's source indentation.
+      text = conn |> response(200) |> String.replace(~r/\s+/, " ")
+
+      assert text =~
+               "The examples, code snippets, and blog articles provided herein are offered for educational or illustrative purposes only."
     end
 
     test "fetch about page", %{conn: conn} do

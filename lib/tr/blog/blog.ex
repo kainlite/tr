@@ -48,7 +48,7 @@ defmodule Tr.Blog do
   # and turn `> [!WARNING]` blockquotes into callouts. Done here (not in
   # Post.build) so the compile-time dependency on Tr.Blog.Enhance is explicit.
   @posts Enum.map(@posts, fn post ->
-           {body, toc} = Tr.Blog.Enhance.process(post.body)
+           {body, toc} = Tr.Blog.Enhance.process(post.body, post.lang)
            %{post | body: body, toc: toc}
          end)
 
@@ -64,6 +64,27 @@ defmodule Tr.Blog do
             |> Enum.sort_by(& &1.date, {:desc, Date})
             |> Enum.filter(&(&1.lang == "es"))
 
+  # A series is a title prefix (the text before the first ": ") that two or more posts marked
+  # published share in one language. Future-dated parts count, so a series reads as one from its
+  # first article on.
+  @series_prefixes (for lang <- ["en", "es"], into: %{} do
+                      prefixes =
+                        @published_posts
+                        |> Enum.filter(&(&1.lang == lang))
+                        |> Enum.flat_map(fn post ->
+                          case String.split(post.title, ": ", parts: 2) do
+                            [prefix, rest] when rest != "" -> [prefix]
+                            _ -> []
+                          end
+                        end)
+                        |> Enum.frequencies()
+                        |> Enum.filter(fn {_prefix, count} -> count >= 2 end)
+                        |> Enum.map(fn {prefix, _count} -> prefix end)
+                        |> Enum.sort()
+
+                      {lang, prefixes}
+                    end)
+
   defp filter_by_date(posts) do
     tomorrow = Date.add(Date.utc_today(), 1)
     Enum.filter(posts, &Date.before?(&1.date, tomorrow))
@@ -74,6 +95,9 @@ defmodule Tr.Blog do
   end
 
   def all_posts, do: filter_by_date(@published_posts)
+
+  @doc "Every post marked published in both languages, including those dated in the future."
+  def published_posts, do: @published_posts
 
   def all_slugs do
     all_posts()
@@ -90,7 +114,17 @@ defmodule Tr.Blog do
     |> Enum.sort()
   end
 
-  def by_tag(locale, tag), do: get_posts_by_tag!(locale, tag)
+  @doc """
+  The title prefixes that name a series in `locale`: each is shared by two or
+  more published posts in that language.
+  """
+  @spec series_prefixes(String.t()) :: [String.t()]
+  def series_prefixes(locale), do: Map.get(@series_prefixes, locale, [])
+
+  @doc "The posts in `locale` tagged `tag`, newest first."
+  def by_tag(locale, tag),
+    do: locale |> get_posts_by_tag!(tag) |> Enum.sort_by(& &1.date, {:desc, Date})
+
   def recent_posts(locale \\ "en", num \\ 5), do: Enum.take(posts(locale), num)
   def get_latest_post(locale \\ "en", num \\ 1), do: Enum.at(Enum.take(posts(locale), num), 0)
 

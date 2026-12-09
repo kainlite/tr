@@ -1,20 +1,24 @@
 defmodule TrWeb.PostComponent do
   @moduledoc """
-  Comment dumb component
+  The pieces the blog's lists are made of: a tag link with its post count, and
+  a ruled row per post (date and reading time, title, tags). Rows go inside a
+  `lumen-rows` container; the title keeps the post's own capitalisation.
   """
   use TrWeb, :html
 
+  @doc """
+  A tag link in a list item. It shows the tag's post count unless `count: false` is given, as the
+  post page does for its own tags.
+  """
   def render_tag_card(assigns) do
+    # Callers pass plain maps, which have no attr defaults, so the flag's default is set here.
+    assigns = Map.put_new(assigns, :count, true)
+
     ~H"""
-    <li class="tag-pill list-none mx-1 px-3 py-1.5 hover:shadow-glow-sm">
-      <.link
-        navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog/tags/#{@tag}"}
-        class="inline-flex items-center gap-2 font-mono text-sm no-underline"
-      >
-        <span class="text-terminal-500 dark:text-accent-muted">[{@tag}]</span>
-        <span class="text-terminal-400 text-xs">
-          {Enum.count(Tr.Blog.by_tag(Gettext.get_locale(TrWeb.Gettext), @tag))}
-        </span>
+    <li class="m-0 list-none">
+      <.link navigate={~p"/#{locale()}/blog/tags/#{@tag}"} class="lumen-tag">
+        {@tag}
+        <span :if={@count} class="lumen-meta">{Enum.count(Tr.Blog.by_tag(locale(), @tag))}</span>
       </.link>
     </li>
     """
@@ -22,36 +26,25 @@ defmodule TrWeb.PostComponent do
 
   def render_post_card(assigns) do
     ~H"""
-    <div id={@post.id} class="border-b border-terminal-300 dark:border-terminal-600 py-4">
-      <div class="flex items-start justify-between gap-4">
-        <div class="flex-1 min-w-0">
-          <h2 class="text-lg font-bold font-mono break-words">
-            <.link
-              navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog/#{@post.id}"}
-              class="text-zinc-900 dark:text-zinc-100 hover:text-accent-light dark:hover:text-accent transition-colors no-underline"
-            >
-              {@post.title}
-            </.link>
-          </h2>
-          <div class="font-mono text-sm text-terminal-400 mt-1">
-            {@post.date} | {Tr.Blog.reading_time(@post)} {Gettext.gettext(TrWeb.Gettext, "min read")}
-          </div>
-          <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300 line-clamp-2">
-            {raw(@post.description)}
-          </p>
-          <div class="flex flex-wrap gap-2 mt-2">
-            <%= for tag <- @post.tags do %>
-              <.link
-                navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog/tags/#{tag}"}
-                class="font-mono text-xs text-terminal-400 dark:text-accent-muted hover:text-accent-light dark:hover:text-accent no-underline transition-colors"
-              >
-                [{tag}]
-              </.link>
-            <% end %>
-          </div>
-        </div>
-      </div>
-    </div>
+    <article id={@post.id} class="lumen-row">
+      <p class="lumen-meta lumen-row__meta">
+        <time datetime={Date.to_iso8601(@post.date)}>{@post.date}</time>
+        <span aria-hidden="true">·</span>
+        <span>{Tr.Blog.reading_time(@post)} {gettext("min read")}</span>
+      </p>
+      <h2 class="lumen-row__title">
+        <.link navigate={~p"/#{locale()}/blog/#{@post.id}"}>{@post.title}</.link>
+      </h2>
+      <ul :if={@post.tags != []} class="lumen-row__tags" role="list">
+        <li :for={tag <- @post.tags}>
+          <.link navigate={~p"/#{locale()}/blog/tags/#{tag}"} class="lumen-tag">{tag}</.link>
+        </li>
+      </ul>
+    </article>
     """
   end
+
+  # Callers pass plain maps (`render_post_card(%{post: post})`) as well as HEEx attributes, so the
+  # locale is read here instead of being assigned.
+  defp locale, do: Gettext.get_locale(TrWeb.Gettext)
 end

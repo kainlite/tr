@@ -4,7 +4,7 @@
   description: "This will be a short course to master docker on linux, check the high level overview to learn more and
   be the first to sponsor this content",
   tags: ~w(docker docker-course),
-  published: true,
+  published: false,
   image: "docker-logo.svg",
   sponsored: true,
   video: "AQpBRVMuR0NNLlYxr3Oe7hVldg5uA8JYE8xaibEkXvpftYwwajjIk05yhtnMmXmLZWzDhME7f9Au3E/QTZm5v3h90mI2lSIGKSJhIHc=",
@@ -79,7 +79,7 @@ Follow me on [LinkedIn](https://www.linkedin.com/in/gabrielgarrido/) and watch t
   author: "Gabriel Garrido",
   description: "En este curso pago vamos a ver docker en detalle, empezando por entender que es un contenedor.",
   tags: ~w(docker docker-course),
-  published: true,
+  published: false,
   image: "docker-logo.svg",
   sponsored: true,
   video: "AQpBRVMuR0NNLlYxa9rICtZPw9eAY88DExAv1hUQqI2TzLg9KTbLELcpnvGQfy6bbJuKd+eoVckZ3lN1SkSEJovTM3p+tFVP/cHbmEE=",

@@ -6,6 +6,13 @@
 // here; heavier runners (a real Linux VM via v86) are loaded on demand later.
 
 import { ScriptedRunner } from "./scripted.js";
+import { fill, uiStrings } from "../ui-strings.js";
+
+const ENGLISH = {
+  load_failed: "This interactive challenge could not be loaded.",
+  v86_failed: "The in-browser Linux environment could not be loaded.",
+  mode_unavailable: 'Interactive mode "{mode}" is not available yet.',
+};
 
 async function loadDefinition(id) {
   const res = await fetch(`/challenges/${encodeURIComponent(id)}.json`, {
@@ -39,13 +46,14 @@ export async function mountChallenge(el) {
   const id = el.dataset.challenge;
   const mode = el.dataset.mode || "scripted";
   if (!id) return;
+  const words = uiStrings("challenge", ENGLISH);
 
   let def;
   try {
     def = await loadDefinition(id);
   } catch (err) {
     el.classList.add("tr-challenge");
-    el.textContent = "This interactive challenge could not be loaded.";
+    el.textContent = words.load_failed;
     console.error("[challenge]", err);
     return;
   }
@@ -59,11 +67,11 @@ export async function mountChallenge(el) {
       await TrV86.mount(el, def);
     } catch (err) {
       el.classList.add("tr-challenge");
-      el.textContent = "The in-browser Linux environment could not be loaded.";
+      el.textContent = words.v86_failed;
       console.error("[challenge:v86]", err);
     }
   } else {
     el.classList.add("tr-challenge");
-    el.textContent = `Interactive mode "${effectiveMode}" is not available yet.`;
+    el.textContent = fill(words.mode_unavailable, { mode: effectiveMode });
   }
 }

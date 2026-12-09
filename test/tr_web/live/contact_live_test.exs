@@ -12,7 +12,13 @@ defmodule TrWeb.ContactLiveTest do
     "message" => "Hello, I enjoyed the post about Kubernetes upgrades."
   }
 
-  defp unique_ip, do: "203.0.113.#{System.unique_integer([:positive]) |> rem(250) |> Kernel.+(1)}"
+  # Only 250 addresses fit the documentation range, so one can come round again within a run; its
+  # per-address bucket is cleared so an earlier test's submissions never count against this one.
+  defp unique_ip do
+    ip = "203.0.113.#{System.unique_integer([:positive]) |> rem(250) |> Kernel.+(1)}"
+    RateLimiter.reset({:contact, ip})
+    ip
+  end
 
   defp from_ip(conn, ip), do: put_req_header(conn, "cf-connecting-ip", ip)
 

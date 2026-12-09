@@ -5,7 +5,22 @@
 // turn and a way back. Authored as JSON in priv/static/mysteries/<id>.json and
 // embedded with <div phx-hook="Mystery" data-mystery="<id>">.
 
+import { uiStrings } from "./ui-strings.js";
+
 const STORAGE_PREFIX = "tr:mystery:";
+
+// The runner's own words; the page's translated ones replace them (see ui-strings.js).
+const ENGLISH = {
+  title: "Debugging mystery",
+  badge: "mystery",
+  solved_badge: "solved ✓",
+  restart: "Start over",
+  tip: "work the problem, pick your next move",
+  solved: "Solved!",
+  deadend: "That wasn't it.",
+  back: "← Back, try another angle",
+  load_failed: "Could not load this debugging mystery.",
+};
 
 function escapeHtml(s) {
   return String(s)
@@ -22,6 +37,7 @@ class MysteryRunner {
     this.nodes = def.nodes || {};
     this.storageKey = STORAGE_PREFIX + def.id;
     this.solved = this.loadSolved();
+    this.words = uiStrings("mystery", ENGLISH);
   }
 
   loadSolved() {
@@ -40,20 +56,20 @@ class MysteryRunner {
   }
 
   render() {
-    this.el.classList.add("tr-challenge", "tr-scripted", "tr-mystery");
+    const w = this.words;
+    this.el.classList.add("tr-challenge", "tr-scripted");
     this.el.innerHTML = `
       <div class="tr-term-bar">
-        <span class="tr-term-dots"><i></i><i></i><i></i></span>
-        <span class="tr-term-name">${escapeHtml(this.def.title || "Debugging mystery")}</span>
-        <span class="tr-term-steps" data-role="badge">${this.solved ? "solved ✓" : "mystery"}</span>
+        <span class="tr-term-name">${escapeHtml(this.def.title || w.title)}</span>
+        <span class="tr-term-steps" data-role="badge">${escapeHtml(this.solved ? w.solved_badge : w.badge)}</span>
       </div>
       <div class="tr-term-task" data-role="intro">${escapeHtml(this.def.intro || "")}</div>
       <div class="tr-mystery-body" data-role="body"></div>
       <div class="tr-term-foot">
         <div class="tr-term-foot-btns">
-          <button type="button" class="tr-term-btn" data-role="restart">Start over</button>
+          <button type="button" class="lumen-btn lumen-btn--quiet" data-role="restart">${escapeHtml(w.restart)}</button>
         </div>
-        <span class="tr-term-tip">work the problem, pick your next move</span>
+        <span class="tr-term-tip">${escapeHtml(w.tip)}</span>
       </div>`;
 
     this.bodyEl = this.el.querySelector('[data-role="body"]');
@@ -78,19 +94,19 @@ class MysteryRunner {
     if (node.outcome) {
       const out = this.bodyEl.querySelector(".tr-mystery-outcome");
       out.textContent =
-        node.text || (node.outcome === "solved" ? "Solved!" : "That wasn't it.");
+        node.text || (node.outcome === "solved" ? this.words.solved : this.words.deadend);
       if (node.outcome === "deadend") {
         const back = document.createElement("button");
         back.type = "button";
-        back.className = "tr-term-btn tr-mystery-back";
-        back.textContent = "← Back, try another angle";
+        back.className = "tr-mystery-back";
+        back.textContent = this.words.back;
         back.addEventListener("click", () => this.goto(node.back || this.def.start));
         out.appendChild(back);
       }
       if (node.outcome === "solved" && !this.solved) {
         this.solved = true;
         this.saveSolved();
-        this.badgeEl.textContent = "solved ✓";
+        this.badgeEl.textContent = this.words.solved_badge;
         this.badgeEl.classList.add("tr-term-steps-ok");
       }
     } else {
@@ -115,6 +131,6 @@ export function mountMystery(el) {
     .then((def) => new MysteryRunner(el, def).render())
     .catch(() => {
       el.classList.add("tr-challenge");
-      el.textContent = "Could not load this debugging mystery.";
+      el.textContent = uiStrings("mystery", ENGLISH).load_failed;
     });
 }

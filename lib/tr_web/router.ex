@@ -23,6 +23,13 @@ defmodule TrWeb.Router do
     plug :accepts, ["xml"]
   end
 
+  # Probes run outside every pipeline: no session, CSRF, layout, database or Gettext. Declared first
+  # so "/:locale" cannot claim the path.
+  scope "/", TrWeb do
+    get "/healthz", HealthController, :healthz
+    get "/readyz", HealthController, :readyz
+  end
+
   scope "/", TrWeb do
     pipe_through :browser
 

@@ -21,9 +21,11 @@ defmodule TrWeb.Integration.SearchIntegrationTest do
     test "can search some articles", %{session: session} do
       session
       |> visit("/blog/search")
+      # Typing before the LiveView has joined would send no search event.
+      |> assert_has(css("[data-phx-main].phx-connected"))
       |> fill_in(css("#search_form input"), with: "kubernetes")
       |> send_keys([:enter])
-      |> assert_has(Query.css("a.font-semibold", minimum: 1, wait: 10_000))
+      |> assert_has(Query.css("#search-results article h2 a", minimum: 1, wait: 10_000))
     end
   end
 end

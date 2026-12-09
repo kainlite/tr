@@ -31,29 +31,32 @@ defmodule Tr.LabsTest do
     end
   end
 
-  test "docker track resolves all eight labs in learning order" do
-    docker = Enum.find(Labs.tracks(), &(&1.slug == "docker"))
-    assert docker, "the docker track should be present"
+  # The Docker course posts are hidden (published: false) and they are the only pages that host
+  # these labs, so the labs are not offered: a lab row links into its post.
+  @hidden_course_labs ~w(docker-basics container-chroot container-namespaces docker-images
+                         dockerfile-build docker-volumes docker-compose docker-networking)
 
-    assert Enum.map(docker.labs, & &1.id) == [
-             "docker-basics",
-             "container-chroot",
-             "container-namespaces",
-             "docker-images",
-             "dockerfile-build",
-             "docker-volumes",
-             "docker-compose",
-             "docker-networking"
-           ]
+  test "a lab is offered only while a published post hosts it" do
+    published = MapSet.new(Tr.Blog.posts("en"), & &1.id)
+
+    for lab <- Labs.all_labs() do
+      assert lab.post_id in published,
+             "#{lab.id} points at #{lab.post_id}, which is not published"
+    end
+
+    for id <- @hidden_course_labs do
+      assert Labs.lab(id) == nil, "#{id} is still offered without a page to run on"
+    end
   end
 
-  test "the container-internals labs are real-VM (v86) labs in the docker-course chapter" do
-    for id <- ~w(container-chroot container-namespaces) do
-      lab = Labs.lab(id)
-      assert lab, "#{id} should be registered (needs both metadata and a post embed)"
-      assert lab.mode == "v86"
-      assert lab.div_id == "ch-#{id}"
-    end
+  test "the docker track is gone with its posts, and the devops track drops its docker lab" do
+    refute Enum.find(Labs.tracks(), &(&1.slug == "docker"))
+
+    devops = Enum.find(Labs.tracks(), &(&1.slug == "devops"))
+    ids = Enum.map(devops.labs, & &1.id)
+
+    assert ["git-basics", "git-workflow-real", "terraform-basics"] -- ids == []
+    refute "docker-basics" in ids
   end
 
   test "the git track pairs scripted drills with real-VM labs" do
@@ -71,16 +74,6 @@ defmodule Tr.LabsTest do
       lab = Labs.lab(id)
       assert lab, "#{id} should be registered (needs both metadata and a post embed)"
       assert lab.mode == "v86"
-    end
-  end
-
-  test "each new docker lab is a scripted lab embedded under its ch- div" do
-    for id <- ~w(docker-images dockerfile-build docker-volumes docker-compose docker-networking) do
-      lab = Labs.lab(id)
-      assert lab, "#{id} should be registered (needs both metadata and a post embed)"
-      assert lab.mode == "scripted"
-      assert is_binary(lab.post_id)
-      assert lab.div_id == "ch-#{id}"
     end
   end
 

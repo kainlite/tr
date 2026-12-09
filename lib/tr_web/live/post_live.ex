@@ -82,255 +82,314 @@ defmodule TrWeb.PostLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="tr-progress-rail" aria-hidden="true"><span data-role="bar"></span></div>
-    <div id="post-article" phx-hook="ReadingProgress" class="max-w-4xl mx-auto overflow-x-hidden">
-      <!-- Post header -->
-      <div class="mb-6">
-        <h1 class="text-2xl sm:text-3xl font-bold font-mono text-zinc-900 dark:text-zinc-100">
-          {@post.title}
-        </h1>
-        <div class="font-mono text-sm text-terminal-400 mt-2">
-          {@post.date} | {@post.author} | {@reading_time} {gettext("min read")}
-          <span :if={@post.updated}>
-            | {gettext("updated")} {@post.updated}
-          </span>
-        </div>
-        <div class="flex flex-wrap gap-2 mt-3">
-          <%= for tag <- @post.tags do %>
-            {TrWeb.PostComponent.render_tag_card(%{tag: tag})}
-          <% end %>
-        </div>
-        <% post_labs = Tr.Labs.labs_in_post(@post.id) %>
-        <a
-          :if={post_labs != []}
-          href={"#" <> hd(post_labs).div_id}
-          class="inline-flex items-center gap-1.5 mt-3 px-2.5 py-1 rounded font-mono text-xs text-accent-light dark:text-accent border border-accent-light/40 dark:border-accent/40 hover:bg-accent-light/10 dark:hover:bg-accent/10 no-underline transition-colors"
-        >
-          <.icon name="hero-beaker" class="w-4 h-4" />
-          <span>
-            {length(post_labs)} {if length(post_labs) > 1,
-              do: gettext("interactive labs"),
-              else: gettext("interactive lab")} ↓
-          </span>
-        </a>
-      </div>
-
-      <!-- Reactions -->
-      <div class="flex items-center gap-4 font-mono text-sm mb-4 border-b border-terminal-300 dark:border-terminal-600 pb-4">
-        <.link
-          phx-click="react"
-          phx-value-value="rocket-launch"
-          phx-value-slug={@post.id}
-          aria-label="awesome"
-          id="hero-rocket-launch-link"
-          class="flex items-center gap-1 text-terminal-400 hover:text-accent-light dark:hover:text-accent transition-colors no-underline"
-        >
-          <.icon name={@rocket_launch} class="w-5 h-5" />
-          <span>{Map.get(@reactions, "rocket-launch", 0)}</span>
-        </.link>
-        <.link
-          phx-click="react"
-          phx-value-value="heart"
-          phx-value-slug={@post.id}
-          aria-label="love it"
-          id="hero-heart-link"
-          class="flex items-center gap-1 text-terminal-400 hover:text-danger dark:hover:text-danger transition-colors no-underline"
-        >
-          <.icon name={@heart} class="w-5 h-5" />
-          <span>{Map.get(@reactions, "heart", 0)}</span>
-        </.link>
-        <.link
-          phx-click="react"
-          phx-value-value="hand-thumb-up"
-          phx-value-slug={@post.id}
-          aria-label="like it"
-          id="hero-hand-thumb-up-link"
-          class="flex items-center gap-1 text-terminal-400 hover:text-accent-light dark:hover:text-accent transition-colors no-underline"
-        >
-          <.icon name={@hand_thumb_up} class="w-5 h-5" />
-          <span>{Map.get(@reactions, "hand-thumb-up", 0)}</span>
-        </.link>
-      </div>
-
-      <!-- Share -->
-      <div class="flex items-center gap-3 mb-6 text-terminal-400">
-        <span class="font-mono text-xs">{gettext("Share")}:</span>
-        <a
-          href={"https://twitter.com/intent/tweet?url=#{URI.encode_www_form(@og_url)}&text=#{URI.encode_www_form(@post.title)}"}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-terminal-400 hover:text-accent-light dark:hover:text-accent transition-colors"
-          aria-label="Share on Twitter"
-        >
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-          </svg>
-        </a>
-        <a
-          href={"https://www.linkedin.com/sharing/share-offsite/?url=#{URI.encode_www_form(@og_url)}"}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-terminal-400 hover:text-accent-light dark:hover:text-accent transition-colors"
-          aria-label="Share on LinkedIn"
-        >
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-          </svg>
-        </a>
-        <a
-          href={"https://news.ycombinator.com/submitlink?u=#{URI.encode_www_form(@og_url)}&t=#{URI.encode_www_form(@post.title)}"}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-terminal-400 hover:text-accent-light dark:hover:text-accent transition-colors"
-          aria-label="Share on Hacker News"
-        >
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M0 0v24h24V0H0zm12.8 13.7V19h-1.6v-5.3L7.3 5h1.8l3 6.3L15 5h1.7l-3.9 8.7z" />
-          </svg>
-        </a>
-      </div>
-
-      <pre class="hidden" phx-hook="CopyToClipboard" id="hidden-code-block">
-        <code class="hidden">
-        </code>
-      </pre>
-
-      <!-- Table of contents -->
-      <details :if={@post.toc != []} class="tr-toc lg:hidden">
-        <summary class="tr-toc-summary">{gettext("On this page")}</summary>
-        <ol class="tr-toc-list">
-          <li :for={h <- @post.toc} class={"tr-toc-item tr-toc-i#{h.indent}"}>
-            <a href={"#" <> h.id} data-toc-id={h.id} class="tr-toc-link">{h.text}</a>
-          </li>
-        </ol>
-      </details>
-
-      <!-- Post body -->
-      <%= cond do %>
-        <% @post.sponsored && @current_user && Tr.SponsorsCache.sponsor?(@current_user.github_username) -> %>
-          {raw(@post.body)}
-          <br />
-          <p>
-            <iframe
-              width="100%"
-              height="800px"
-              src={decrypt(@post.video)}
-              title=""
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            ></iframe>
+    <div class="lumen-progress" aria-hidden="true"><span data-role="bar"></span></div>
+    <article id="post-article" phx-hook="ReadingProgress" class="lumen-post">
+      <div class="lumen-post__layout">
+        <header class="lumen-post__head">
+          <ul :if={@post.tags != []} class="lumen-tags" role="list" aria-label={gettext("Tags")}>
+            <%= for tag <- @post.tags do %>
+              {TrWeb.PostComponent.render_tag_card(%{tag: tag, count: false})}
+            <% end %>
+          </ul>
+          <h1 class="lumen-post__title">{@post.title}</h1>
+          <p class="lumen-meta lumen-post__meta">
+            <time datetime={Date.to_iso8601(@post.date)}>{@post.date}</time>
+            <span aria-hidden="true">·</span>
+            <span>{@reading_time} {gettext("min read")}</span>
+            <span aria-hidden="true">·</span>
+            <span>{@post.author}</span>
+            <span :if={@post.updated}>
+              <span aria-hidden="true">·</span> {gettext("updated")} {@post.updated}
+            </span>
           </p>
-          <br />
-          {@post.id
-          |> decrypt_by_path()
-          |> Earmark.as_html!()
-          |> raw}
-        <% @post.sponsored && @current_user && !Tr.SponsorsCache.sponsor?(@current_user.github_username) -> %>
-          <br />
-          {render_sponsors_banner(assigns)}
-          <div class="font-mono text-sm text-terminal-400">
-            {gettext("To see the full page, please visit the")}
-            <.link href="https://github.com/sponsors/kainlite#sponsors">
-              {gettext("sponsor's page.")}
-            </.link>
-          </div>
-          <br />
-        <% @post.sponsored && is_nil(@current_user) -> %>
-          <br />
-          {render_sponsors_banner(assigns)}
-          <div class="font-mono text-sm text-terminal-400">
-            {gettext("To see the full page, please visit the")}
-            <.link href="https://github.com/sponsors/kainlite#sponsors">
-              {gettext("sponsor's page.")}
-            </.link>
-          </div>
-          <br />
-        <% true -> %>
-          {render_sponsors_banner(assigns)}
-      <% end %>
+          <% post_labs = Tr.Labs.labs_in_post(@post.id) %>
+          <a
+            :if={post_labs != []}
+            href={"#" <> hd(post_labs).div_id}
+            class="lumen-btn lumen-btn--quiet"
+          >
+            <.icon name="hero-beaker" class="w-4 h-4" />
+            <span>
+              {length(post_labs)} {if length(post_labs) > 1,
+                do: gettext("interactive labs"),
+                else: gettext("interactive lab")} ↓
+            </span>
+          </a>
+          <figure
+            :if={show_hero?(@post.image)}
+            class={[
+              "lumen-post__hero",
+              TrWeb.HeroImage.transparent?(@post.image) && "lumen-post__hero--plate"
+            ]}
+          >
+            <img
+              src={~p"/images/#{@post.image}"}
+              alt=""
+              width="1200"
+              height="630"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </figure>
+        </header>
 
-      <!-- Comments section -->
-      <div class="border-t border-terminal-300 dark:border-terminal-600 pt-6 mt-6">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-mono text-lg text-accent-light dark:text-accent">
-            $ {gettext("Comments")}
-          </h3>
-          <span class="font-mono text-xs text-terminal-400">
-            {gettext("Online")}: {@connected_users}
-            <span class="inline-block w-2 h-2 bg-accent rounded-full ml-1"></span>
-          </span>
+        <div class="lumen-post__bar">
+          <div class="lumen-post__reactions">
+            <.link
+              phx-click="react"
+              phx-value-value="rocket-launch"
+              phx-value-slug={@post.id}
+              aria-label="awesome"
+              id="hero-rocket-launch-link"
+              class={reaction_class(@rocket_launch)}
+            >
+              <.icon name={@rocket_launch} class="w-5 h-5" />
+              <span>{Map.get(@reactions, "rocket-launch", 0)}</span>
+            </.link>
+            <.link
+              phx-click="react"
+              phx-value-value="heart"
+              phx-value-slug={@post.id}
+              aria-label="love it"
+              id="hero-heart-link"
+              class={reaction_class(@heart)}
+            >
+              <.icon name={@heart} class="w-5 h-5" />
+              <span>{Map.get(@reactions, "heart", 0)}</span>
+            </.link>
+            <.link
+              phx-click="react"
+              phx-value-value="hand-thumb-up"
+              phx-value-slug={@post.id}
+              aria-label="like it"
+              id="hero-hand-thumb-up-link"
+              class={reaction_class(@hand_thumb_up)}
+            >
+              <.icon name={@hand_thumb_up} class="w-5 h-5" />
+              <span>{Map.get(@reactions, "hand-thumb-up", 0)}</span>
+            </.link>
+          </div>
+
+          <div class="lumen-share">
+            <span class="lumen-meta">{gettext("Share")}</span>
+            <a
+              href={"https://twitter.com/intent/tweet?url=#{URI.encode_www_form(@og_url)}&text=#{URI.encode_www_form(@post.title)}"}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Share on Twitter"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </a>
+            <a
+              href={"https://www.linkedin.com/sharing/share-offsite/?url=#{URI.encode_www_form(@og_url)}"}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Share on LinkedIn"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+              </svg>
+            </a>
+            <a
+              href={"https://news.ycombinator.com/submitlink?u=#{URI.encode_www_form(@og_url)}&t=#{URI.encode_www_form(@post.title)}"}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Share on Hacker News"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M0 0v24h24V0H0zm12.8 13.7V19h-1.6v-5.3L7.3 5h1.8l3 6.3L15 5h1.7l-3.9 8.7z" />
+              </svg>
+            </a>
+          </div>
         </div>
 
-        <div class="space-y-0">
-          <%= for comment <- @comments do %>
-            <% user = Tr.Repo.preload(comment, :user).user %>
-            <% link_id = "comment-#{comment.id}-#{:rand.uniform(100_000)}" %>
-            <CommentComponent.render_comment
-              avatar_url={user.avatar_url}
-              display_name={get_display_name(user)}
-              comment={comment}
-              link_id={link_id}
-              classes=""
-              approved={comment.approved}
-            />
+        <pre class="hidden" phx-hook="CopyToClipboard" id="hidden-code-block">
+          <code class="hidden">
+          </code>
+        </pre>
 
-            <%= for child <- Map.get(@children, comment.id, []) do %>
-              <% user = Tr.Repo.preload(child, :user).user %>
-              <% link_id = "child-comment-#{comment.id}-#{:rand.uniform(100_000)}" %>
+        <.toc entries={@post.toc} variant={:inline} />
+        <.toc entries={@post.toc} variant={:rail} />
+
+        <.post_body post={@post} current_user={@current_user} />
+      </div>
+
+      <div class="lumen-post__after">
+        <section class="lumen-post__section" aria-labelledby="post-comments-title">
+          <div class="lumen-post__section-head">
+            <h2 id="post-comments-title" class="lumen-post__section-title">
+              {gettext("Comments")}
+            </h2>
+            <span class="lumen-meta lumen-online">
+              <span class="lumen-online__dot" aria-hidden="true"></span>
+              {gettext("Online")}: {@connected_users}
+            </span>
+          </div>
+
+          <div :if={@comments != []} class="lumen-comments">
+            <%= for comment <- @comments do %>
+              <% user = Tr.Repo.preload(comment, :user).user %>
+              <% link_id = "comment-#{comment.id}-#{:rand.uniform(100_000)}" %>
               <CommentComponent.render_comment
                 avatar_url={user.avatar_url}
                 display_name={get_display_name(user)}
-                comment={child}
+                comment={comment}
                 link_id={link_id}
-                classes="ml-8"
-                approved={child.approved}
+                classes=""
+                approved={comment.approved}
               />
-            <% end %>
-          <% end %>
-        </div>
 
-        <%= if @current_user && @current_user.confirmed_at do %>
-          <CommentComponent.render_comment_input
-            form={@form}
-            parent_comment_id={@parent_comment_id}
-            display_name={get_display_name(@current_user)}
-            post={@post}
-            check_errors={@check_errors}
-          />
-        <% else %>
-          <p class="font-mono text-sm text-terminal-400 text-center mt-4">
-            {gettext("Please sign in to be able to write comments.")}
-          </p>
-        <% end %>
-      </div>
-
-      <!-- Post footer -->
-      <div class="font-mono text-sm text-terminal-400 text-center mt-6 border-t border-terminal-300 dark:border-terminal-600 pt-4">
-        {@post.date} | {@post.author}
-      </div>
-
-      <!-- Related posts -->
-      <%= if @related_posts != [] do %>
-        <div class="mt-6 border-t border-terminal-300 dark:border-terminal-600 pt-4">
-          <h3 class="font-mono text-sm text-accent-light dark:text-accent mb-3">
-            $ {gettext("Related Posts")}
-          </h3>
-          <div class="space-y-1">
-            <%= for rp <- @related_posts do %>
-              <div class="font-mono text-sm py-1">
-                <span class="text-accent-light dark:text-accent">></span>
-                <.link
-                  navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog/#{rp.id}"}
-                  class="ml-2 hover:text-accent-light dark:hover:text-accent transition-colors"
-                >
-                  {rp.title}
-                </.link>
-                <span class="text-terminal-400 ml-2">({rp.date})</span>
-              </div>
+              <%= for child <- Map.get(@children, comment.id, []) do %>
+                <% user = Tr.Repo.preload(child, :user).user %>
+                <% link_id = "child-comment-#{comment.id}-#{:rand.uniform(100_000)}" %>
+                <CommentComponent.render_comment
+                  avatar_url={user.avatar_url}
+                  display_name={get_display_name(user)}
+                  comment={child}
+                  link_id={link_id}
+                  classes="lumen-comment--reply"
+                  approved={child.approved}
+                />
+              <% end %>
             <% end %>
           </div>
-        </div>
+
+          <%= if @current_user && @current_user.confirmed_at do %>
+            <CommentComponent.render_comment_input
+              form={@form}
+              parent_comment_id={@parent_comment_id}
+              display_name={get_display_name(@current_user)}
+              post={@post}
+              check_errors={@check_errors}
+            />
+          <% else %>
+            <p class="lumen-post__signin">
+              {gettext("Please sign in to be able to write comments.")}
+            </p>
+          <% end %>
+        </section>
+
+        <p class="lumen-meta lumen-post__sign">
+          <time datetime={Date.to_iso8601(@post.date)}>{@post.date}</time>
+          <span aria-hidden="true">·</span>
+          <span>{@post.author}</span>
+        </p>
+
+        <section
+          :if={@related_posts != []}
+          class="lumen-post__section"
+          aria-labelledby="post-related-title"
+        >
+          <h2 id="post-related-title" class="lumen-post__section-title">
+            {gettext("Related Posts")}
+          </h2>
+          <div class="lumen-rows">
+            <article :for={rp <- @related_posts} class="lumen-row">
+              <p class="lumen-meta lumen-row__meta">
+                <time datetime={Date.to_iso8601(rp.date)}>{rp.date}</time>
+              </p>
+              <h3 class="lumen-row__title">
+                <.link navigate={~p"/#{Gettext.get_locale(TrWeb.Gettext)}/blog/#{rp.id}"}>
+                  {rp.title}
+                </.link>
+              </h3>
+            </article>
+          </div>
+        </section>
+      </div>
+    </article>
+    """
+  end
+
+  @doc """
+  The post's table of contents: a sticky rail beside the article on wide
+  screens, a collapsed "On this page" list above it on narrow ones. The two
+  are never visible together. Every link carries `data-toc-id`, which the
+  `ReadingProgress` hook uses to mark the section being read. A post without
+  headings renders neither.
+  """
+  attr :entries, :list, required: true
+  attr :variant, :atom, values: [:rail, :inline], required: true
+
+  def toc(%{entries: []} = assigns), do: ~H""
+
+  def toc(%{variant: :rail} = assigns) do
+    ~H"""
+    <aside class="lumen-post__rail">
+      <nav class="lumen-toc" aria-label={gettext("On this page")} data-toc="rail">
+        <p class="lumen-eyebrow">{gettext("On this page")}</p>
+        <.toc_list entries={@entries} />
+      </nav>
+    </aside>
+    """
+  end
+
+  def toc(%{variant: :inline} = assigns) do
+    ~H"""
+    <details class="lumen-toc-inline">
+      <summary class="lumen-toc-inline__summary">{gettext("On this page")}</summary>
+      <nav aria-label={gettext("On this page")} data-toc="inline">
+        <.toc_list entries={@entries} />
+      </nav>
+    </details>
+    """
+  end
+
+  attr :entries, :list, required: true
+
+  defp toc_list(assigns) do
+    ~H"""
+    <ol class="lumen-toc__list">
+      <li :for={h <- @entries} class={"lumen-toc__item lumen-toc__item--i#{h.indent}"}>
+        <a href={"#" <> h.id} data-toc-id={h.id} class="lumen-toc__link">{h.text}</a>
+      </li>
+    </ol>
+    """
+  end
+
+  @doc """
+  The article body. A post flagged `sponsored: true` shows its public part and a
+  link to the sponsor's page; a signed-in GitHub sponsor also gets the post's
+  encrypted video and the encrypted text in `priv/encrypted/<locale>/<slug>.md`.
+  No post is flagged at the moment, so every reader gets the whole body, and
+  flagging one again brings the gate back without a code change.
+  """
+  attr :post, :map, required: true
+  attr :current_user, :any, default: nil
+
+  def post_body(assigns) do
+    ~H"""
+    <div class="lumen-post__body">
+      <%= cond do %>
+        <% @post.sponsored && @current_user && Tr.SponsorsCache.sponsor?(@current_user.github_username) -> %>
+          <div class="lumen-prose">
+            {raw(@post.body)}
+            <p>
+              <iframe
+                width="100%"
+                height="800px"
+                src={decrypt(@post.video)}
+                title=""
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              ></iframe>
+            </p>
+            {@post.id
+            |> decrypt_by_path()
+            |> Earmark.as_html!()
+            |> raw}
+          </div>
+        <% @post.sponsored && @current_user && !Tr.SponsorsCache.sponsor?(@current_user.github_username) -> %>
+          <div class="lumen-prose">{raw(@post.body)}</div>
+          {render_sponsor_gate(assigns)}
+        <% @post.sponsored && is_nil(@current_user) -> %>
+          <div class="lumen-prose">{raw(@post.body)}</div>
+          {render_sponsor_gate(assigns)}
+        <% true -> %>
+          <div class="lumen-prose">{raw(@post.body)}</div>
       <% end %>
     </div>
     """
@@ -578,51 +637,30 @@ defmodule TrWeb.PostLive do
     decrypt(file)
   end
 
-  defp render_sponsors_banner(assigns) do
+  @doc """
+  Whether a post's `image` is shown as the hero above the article. Generic
+  logos (any file whose name starts with `logo`) are not: they say nothing
+  about the post. `nil` or an empty value shows nothing either.
+  """
+  @spec show_hero?(String.t() | nil) :: boolean()
+  def show_hero?(image) when is_binary(image) and image != "" do
+    not (image |> Path.basename() |> String.starts_with?("logo"))
+  end
+
+  def show_hero?(_image), do: false
+
+  defp reaction_class(icon) do
+    ["lumen-react", String.ends_with?(icon, "-solid") && "lumen-react--on"]
+  end
+
+  defp render_sponsor_gate(assigns) do
     ~H"""
-    <div class="mx-auto items-center justify-center">
-      <div class="text-center mb-4">
-        <h3 class="text-lg font-mono font-bold mb-2 text-accent-light dark:text-accent">
-          {gettext("Support this blog")}
-        </h3>
-        <p class="text-sm text-terminal-400">
-          {gettext("If you find this content useful, consider supporting the blog.")}
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-4 justify-center items-center mb-4">
-        <div class="w-full overflow-x-auto">
-          <iframe
-            src="https://github.com/sponsors/kainlite/card"
-            title="Sponsor kainlite"
-            height="225"
-            style="border: 0; width: 100%; max-width: 600px;"
-            class="mx-auto justify-center items-center"
-          ></iframe>
-        </div>
-        <a
-          href="https://buymeacoffee.com/kainlite"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-4 py-2 bg-accent-light dark:bg-accent text-white dark:!text-terminal-900 font-mono font-semibold rounded-none hover:bg-accent-dark dark:hover:bg-accent-muted transition-colors"
-        >
-          <svg class="w-5 h-5" viewBox="0 0 884 1279" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="m791 298c-1 0-2 0-3 0-34-2-183-1-216 0-11 0-20 10-19 21 1 10 9 18 20 18h1l102-1c-1 9-8 124-14 188-7 79-14 159-14 230 0 13 0 26 1 39 2 45 4 97 62 125 20 9 42 14 64 14 26 0 53-7 78-21 45-25 76-72 92-140 6 1 13 2 19 2 50 0 82-24 82-63 0-18-7-43-28-62-17-16-41-25-69-27 0-3 0-5 0-8-1-50-1-100-3-150l-2-79c1 0 2 0 4 1 16 1 33 2 50 2 7 0 13 0 20-1 51-4 89-36 91-77 2-27-13-63-76-72-15-2-30-3-46-3-17 0-34 1-50 2-13 1-26 2-38 2-23 0-45-3-67-5-13-2-26-3-39-4z"
-              fill="#0d0c22"
-            />
-            <path
-              d="m474 199c-107 0-127 84-127 84s-21-84-127-84c-75 0-136 61-136 136 0 86 72 180 263 277 191-97 263-191 263-277 0-75-61-136-136-136z"
-              fill="#FF813F"
-            />
-          </svg>
-          {gettext("Buy Me a Coffee")}
-        </a>
-      </div>
-
-      {raw(@post.body)}
-
-      <br />
-    </div>
+    <p class="lumen-post__gate">
+      {gettext("To see the full page, please visit the")}
+      <.link href="https://github.com/sponsors/kainlite#sponsors">
+        {gettext("sponsor's page.")}
+      </.link>
+    </p>
     """
   end
 end

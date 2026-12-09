@@ -6,44 +6,30 @@ const fs = require("fs");
 const path = require("path");
 
 module.exports = {
-  darkMode: "class",
   content: ["./js/**/*.js", "../lib/*_web.ex", "../lib/*_web/**/*.*ex"],
   theme: {
     extend: {
       colors: {
-        terminal: {
-          50: '#fafafa',    // light bg-primary
-          100: '#f0f0f0',   // light bg-surface
-          200: '#e5e5e5',   // light bg-surface-alt
-          300: '#d4d4d4',   // light border
-          400: '#71717a',   // muted text (both modes)
-          500: '#3f3f46',   // dark muted
-          600: '#2a2a2a',   // dark border
-          700: '#1a1a1a',   // dark bg-surface-alt
-          800: '#111111',   // dark bg-surface
-          900: '#0a0a0a',   // dark bg-primary
-          950: '#050505',   // darkest
-        },
-        accent: {
-          DEFAULT: '#00ff41',
-          light: '#16a34a',  // for light mode
-          muted: '#38ef7d',
-          dim: '#22c55e',    // light mode muted
-          dark: '#0d7a2e',   // very dark for bg tints
-        },
-        danger: {
-          DEFAULT: '#ef4444',
-          dark: '#dc2626',
-        },
-      },
-      boxShadow: {
-        'glow-sm': '0 0 8px rgba(0, 255, 65, 0.15)',
-        'glow': '0 0 15px rgba(0, 255, 65, 0.25)',
-        'glow-accent': '0 0 20px rgba(0, 255, 65, 0.3)',
+        // Each Lumen colour resolves to its token in tokens.css, so Day and Night switch with the
+        // .dark class; color-mix keeps opacity modifiers such as bg-lumen-paper/90 working.
+        "lumen-paper": "color-mix(in oklch, var(--color-paper) calc(<alpha-value> * 100%), transparent)",
+        "lumen-paper-2": "color-mix(in oklch, var(--color-paper-2) calc(<alpha-value> * 100%), transparent)",
+        "lumen-paper-3": "color-mix(in oklch, var(--color-paper-3) calc(<alpha-value> * 100%), transparent)",
+        "lumen-rule": "color-mix(in oklch, var(--color-rule) calc(<alpha-value> * 100%), transparent)",
+        "lumen-control": "color-mix(in oklch, var(--color-control) calc(<alpha-value> * 100%), transparent)",
+        "lumen-ink": "color-mix(in oklch, var(--color-ink) calc(<alpha-value> * 100%), transparent)",
+        "lumen-ink-2": "color-mix(in oklch, var(--color-ink-2) calc(<alpha-value> * 100%), transparent)",
+        "lumen-ink-3": "color-mix(in oklch, var(--color-ink-3) calc(<alpha-value> * 100%), transparent)",
+        "lumen-accent": "color-mix(in oklch, var(--color-accent) calc(<alpha-value> * 100%), transparent)",
+        "lumen-accent-ink": "color-mix(in oklch, var(--color-accent-ink) calc(<alpha-value> * 100%), transparent)",
+        "lumen-danger": "color-mix(in oklch, var(--color-danger) calc(<alpha-value> * 100%), transparent)",
+        "lumen-success": "color-mix(in oklch, var(--color-success) calc(<alpha-value> * 100%), transparent)",
+        "lumen-warning": "color-mix(in oklch, var(--color-warning) calc(<alpha-value> * 100%), transparent)",
       },
       fontFamily: {
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ["var(--font-display)"],
+        sans: ["var(--font-body)"],
+        mono: ["var(--font-mono)"],
       },
     },
   },
@@ -52,7 +38,7 @@ module.exports = {
     // Allows prefixing tailwind classes with LiveView classes to add rules
     // only when LiveView classes are applied, for example:
     //
-    //     <div class="phx-click-loading:animate-ping">
+    //     <button class="phx-submit-loading:opacity-75">
     //
     plugin(({ addVariant }) =>
       addVariant("phx-no-feedback", [
@@ -61,21 +47,9 @@ module.exports = {
       ]),
     ),
     plugin(({ addVariant }) =>
-      addVariant("phx-click-loading", [
-        ".phx-click-loading&",
-        ".phx-click-loading &",
-      ]),
-    ),
-    plugin(({ addVariant }) =>
       addVariant("phx-submit-loading", [
         ".phx-submit-loading&",
         ".phx-submit-loading &",
-      ]),
-    ),
-    plugin(({ addVariant }) =>
-      addVariant("phx-change-loading", [
-        ".phx-change-loading&",
-        ".phx-change-loading &",
       ]),
     ),
 

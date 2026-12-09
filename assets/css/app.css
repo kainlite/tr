@@ -1,229 +1,283 @@
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
-@import "./highlight-gruvbox.css";
+@import "./highlight.css";
 @import "./cookieconsent.css";
 @import "./tokens.css";
 @import "./home.css";
 
-@layer components {
-  .card-tech {
-    @apply bg-terminal-100 border border-terminal-300 transition-all duration-200;
+@layer base {
+  html {
+    box-sizing: border-box;
+    font-size: 100%;
+    color-scheme: light;
+    scrollbar-color: var(--color-control) var(--color-paper);
   }
 
-  .dark .card-tech {
-    background-color: #111111;
-    border-color: #2a2a2a;
+  html.dark {
+    color-scheme: dark;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: inherit;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: normal;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.625rem);
+  }
+
+  h4 {
+    font-size: var(--text-lg);
+  }
+
+  h5 {
+    font-size: 1.125rem;
+  }
+
+  h6 {
+    font-size: var(--text-base);
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  b,
+  strong {
+    font-weight: 600;
+  }
+
+  dl,
+  ol,
+  ul {
+    list-style: disclosure-closed;
+    list-style-position: inside;
+    margin-top: 0;
+    padding-left: 0;
+  }
+
+  li {
+    margin-bottom: 0.5rem;
+  }
+
+  li::marker {
+    color: var(--color-ink-3);
+  }
+
+  blockquote {
+    margin-inline: 0;
+    padding: var(--space-md) var(--space-lg);
+    border-left: 2px solid var(--color-accent);
+    color: var(--color-ink-2);
+    font-style: normal;
+  }
+
+  hr {
+    margin: var(--space-md) 0;
+    border: 0;
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  p img {
+    padding-block: 15px;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    word-break: break-word;
+  }
+
+  pre {
+    position: relative;
+    width: 99%;
+    margin: 0.5rem auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background-color: var(--color-paper-2);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: 0.5rem;
+    color: var(--color-ink);
+  }
+
+  pre > code {
+    display: block;
+    padding: 10px;
+    border-radius: 0;
+    white-space: pre;
+  }
+
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="reset"],
+  input[type="submit"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input[type="button"]:disabled,
+  input[type="reset"]:disabled,
+  input[type="submit"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="email"],
+  input[type="month"],
+  input[type="number"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="text"],
+  input[type="time"],
+  input[type="url"],
+  input[type="week"],
+  input:not([type]),
+  textarea,
+  select {
+    width: 100%;
+    padding: 0.5rem 0.875rem;
+    background-color: var(--color-paper);
+    border: var(--rule-hair) solid var(--color-control);
+    border-radius: 0.5rem;
+    box-shadow: none;
+    color: var(--color-ink);
+    font: inherit;
+  }
+
+  input[type="date"]:focus,
+  input[type="datetime-local"]:focus,
+  input[type="email"]:focus,
+  input[type="month"]:focus,
+  input[type="number"]:focus,
+  input[type="password"]:focus,
+  input[type="search"]:focus,
+  input[type="tel"]:focus,
+  input[type="text"]:focus,
+  input[type="time"]:focus,
+  input[type="url"]:focus,
+  input[type="week"]:focus,
+  input:not([type]):focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--color-accent);
     box-shadow: none;
   }
 
-  .dark .card-tech:hover {
-    border-color: #00ff41;
-    box-shadow: 0 0 8px rgba(0, 255, 65, 0.15);
+  input:disabled,
+  textarea:disabled,
+  select:disabled {
+    background-color: var(--color-paper-2);
+    color: var(--color-ink-3);
+    cursor: not-allowed;
   }
 
-  .card-tech:hover {
-    @apply border-accent-light;
+  ::placeholder {
+    color: var(--color-ink-3);
+    opacity: 1;
   }
 
-  .tag-pill {
-    @apply inline-flex items-center px-2 py-0.5 text-sm font-mono font-medium;
-    @apply bg-terminal-100 text-terminal-500 border border-terminal-300 transition-all duration-200;
+  textarea {
+    min-height: 6.5rem;
   }
 
-  .dark .tag-pill {
-    background-color: #1a1a1a;
-    color: #38ef7d;
-    border-color: #2a2a2a;
+  select[multiple] {
+    height: auto;
   }
 
-  .tag-pill:hover {
-    @apply border-accent-light text-accent-light;
-  }
-
-  .dark .tag-pill:hover {
-    border-color: #00ff41;
-    color: #00ff41;
-  }
-
-  .icon-button {
-    @apply inline-flex items-center justify-center p-2 transition-all duration-200;
-  }
-
-  .icon-button:hover {
-    @apply bg-terminal-200 text-accent-light;
-  }
-
-  .dark .icon-button:hover {
-    background-color: #1a1a1a;
-    color: #00ff41;
-  }
-
-  /* Logo styles */
-  .logo-compact,
-  .logo-full .logo-main {
-    display: flex;
-    align-items: baseline;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  }
-
-  .logo-prompt {
-    font-size: 1rem;
-    font-weight: 400;
-    color: #71717a;
-    margin-right: 0.3em;
-  }
-
-  .dark .logo-prompt {
-    color: #71717a;
-  }
-
-  .logo-wordmark {
-    font-weight: 800;
-    font-size: 1.4rem;
-    color: #3f3f46;
-    letter-spacing: -0.02em;
-  }
-
-  .dark .logo-wordmark {
-    color: #e4e4e7;
-  }
-
-  .logo-cursor {
-    display: inline-block;
-    width: 2px;
-    height: 1.1rem;
-    background: #16a34a;
-    margin-left: 0.1em;
-    vertical-align: middle;
-    animation: logo-blink 1s step-end infinite;
-  }
-
-  .dark .logo-cursor {
-    background: #00ff41;
-  }
-
-  @keyframes logo-blink {
-    50% { opacity: 0; }
-  }
-
-  /* Full logo (error pages, etc) */
-  .logo-full {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  }
-
-  .logo-full .logo-wordmark {
-    font-size: 2rem;
-  }
-
-  .logo-full .logo-prompt {
-    font-size: 1.2rem;
-  }
-
-  .logo-full .logo-cursor {
-    width: 3px;
-    height: 1.6rem;
-  }
-
-  .logo-addr {
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
-    font-size: 0.6rem;
-    color: #16a34a;
-    letter-spacing: 0.12em;
-    opacity: 0.5;
-    margin-bottom: 0.15rem;
-    margin-left: 1.6em;
-  }
-
-  .dark .logo-addr {
-    color: #00ff41;
-    opacity: 0.45;
-  }
-
-  .logo-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    width: 100%;
-    margin-top: 0.15rem;
-    margin-left: 1.6em;
-    padding-right: 0.2em;
-  }
-
-  .logo-signal {
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
-    font-size: 0.6rem;
-    color: #d4d4d4;
-    letter-spacing: 0.08em;
-  }
-
-  .dark .logo-signal {
-    color: #2a2a2a;
-  }
-
-  .logo-pw {
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: #d4d4d4;
-    letter-spacing: 0.12em;
-    margin-left: 1rem;
-  }
-
-  .dark .logo-pw {
-    color: #2a2a2a;
-  }
-}
-@layer base {
-  p,
-  li {
-    @apply text-base sm:text-lg lg:text-xl;
-    @apply font-normal;
-  }
-  .thumb {
-    max-height: 450px !important;
-  }
-  /* Alerts and form errors used by phx.new */
-  .alert {
-    padding: 15px;
-    margin-bottom: 20px;
-    border: 1px solid transparent;
-    border-radius: 4px;
-  }
-  .alert-info {
-    color: #31708f;
-    background-color: #d9edf7;
-    border-color: #bce8f1;
-  }
-  .alert-warning {
-    color: #8a6d3b;
-    background-color: #fcf8e3;
-    border-color: #faebcc;
-  }
-  .alert-danger {
-    color: #a94442;
-    background-color: #f2dede;
-    border-color: #ebccd1;
-  }
-  .alert p {
-    margin-bottom: 0;
-  }
-  .alert:empty {
-    display: none;
-  }
-  .invalid-feedback {
-    color: #a94442;
+  label,
+  legend {
     display: block;
-    margin: -1rem 0 2rem;
+    margin-bottom: var(--space-2xs);
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
   }
 
-  /* LiveView specific classes for your customization */
-  .phx-no-feedback.invalid-feedback,
-  .phx-no-feedback .invalid-feedback {
-    display: none;
+  fieldset {
+    padding: 0;
+    border-width: 0;
+  }
+
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-spacing: 0;
+    text-align: left;
+  }
+
+  td,
+  th {
+    padding: 1.2rem 1.5rem;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+
+  @media (min-width: 40rem) {
+    table {
+      display: table;
+      overflow-x: initial;
+    }
   }
 
   .phx-click-loading {
@@ -234,1247 +288,3069 @@
   .phx-loading {
     cursor: wait;
   }
-
-  .phx-modal {
-    opacity: 1 !important;
-    position: fixed;
-    z-index: 1;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    overflow: auto;
-    background-color: rgba(0, 0, 0, 0.4);
-  }
-
-  .phx-modal-content {
-    background-color: #fefefe;
-    margin: 15vh auto;
-    padding: 20px;
-    border: 1px solid #888;
-    width: 80%;
-  }
-
-  .phx-modal-close {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-  }
-
-  .phx-modal-close:hover,
-  .phx-modal-close:focus {
-    color: black;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  .fade-in-scale {
-    animation: 0.2s ease-in 0s normal forwards 1 fade-in-scale-keys;
-  }
-
-  .fade-out-scale {
-    animation: 0.2s ease-out 0s normal forwards 1 fade-out-scale-keys;
-  }
-
-  .fade-in {
-    animation: 0.2s ease-out 0s normal forwards 1 fade-in-keys;
-  }
-  .fade-out {
-    animation: 0.2s ease-out 0s normal forwards 1 fade-out-keys;
-  }
-
-  @keyframes fade-in-scale-keys {
-    0% {
-      scale: 0.95;
-      opacity: 0;
-    }
-    100% {
-      scale: 1;
-      opacity: 1;
-    }
-  }
-
-  @keyframes fade-out-scale-keys {
-    0% {
-      scale: 1;
-      opacity: 1;
-    }
-    100% {
-      scale: 0.95;
-      opacity: 0;
-    }
-  }
-
-  @keyframes fade-in-keys {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes fade-out-keys {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-
-  *,
-  *:after,
-  *:before {
-    box-sizing: inherit;
-  }
-  html {
-    box-sizing: border-box;
-    font-size: 100%;
-  }
-  body {
-    color: #18181b;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    font-size: 1rem;
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    line-height: 1.6;
-    background-color: #fafafa;
-    overflow-wrap: break-word;
-  }
-
-  .dark body {
-    background-color: #0a0a0a;
-    color: #e4e4e7;
-  }
-  blockquote {
-    border-left: 0.2rem solid #16a34a;
-    margin-left: 0;
-    margin-right: 0;
-    padding: 1rem 1.5rem;
-    font-style: normal;
-  }
-  .dark blockquote {
-    border-left-color: #00ff41;
-  }
-  .button,
-  button,
-  input[type="button"],
-  input[type="reset"],
-  input[type="submit"] {
-    background-color: #16a34a;
-    border: 0.1rem solid #16a34a;
-    border-radius: 0;
-    color: #fff;
-    cursor: pointer;
-    display: inline-block;
-    font-size: 1.1rem;
-    font-weight: 700;
-    height: 3.8rem;
-    letter-spacing: 0.1rem;
-    line-height: 3.8rem;
-    padding: 0 3rem;
-    text-align: center;
-    text-decoration: none;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .button:focus,
-  .button:hover,
-  button:focus,
-  button:hover,
-  input[type="button"]:focus,
-  input[type="button"]:hover,
-  input[type="reset"]:focus,
-  input[type="reset"]:hover,
-  input[type="submit"]:focus,
-  input[type="submit"]:hover {
-    background-color: #0d7a2e;
-    border-color: #0d7a2e;
-    color: #fff;
-    outline: 0;
-  }
-  .button[disabled],
-  button[disabled],
-  input[type="button"][disabled],
-  input[type="reset"][disabled],
-  input[type="submit"][disabled] {
-    cursor: default;
-    opacity: 0.5;
-  }
-  .button[disabled]:focus,
-  .button[disabled]:hover,
-  button[disabled]:focus,
-  button[disabled]:hover,
-  input[type="button"][disabled]:focus,
-  input[type="button"][disabled]:hover,
-  input[type="reset"][disabled]:focus,
-  input[type="reset"][disabled]:hover,
-  input[type="submit"][disabled]:focus,
-  input[type="submit"][disabled]:hover {
-    background-color: #16a34a;
-    border-color: #16a34a;
-  }
-  .button.button-outline,
-  button.button-outline,
-  input[type="button"].button-outline,
-  input[type="reset"].button-outline,
-  input[type="submit"].button-outline {
-    background-color: transparent;
-    color: #16a34a;
-  }
-  .button.button-outline:focus,
-  .button.button-outline:hover,
-  button.button-outline:focus,
-  button.button-outline:hover,
-  input[type="button"].button-outline:focus,
-  input[type="button"].button-outline:hover,
-  input[type="reset"].button-outline:focus,
-  input[type="reset"].button-outline:hover,
-  input[type="submit"].button-outline:focus,
-  input[type="submit"].button-outline:hover {
-    background-color: transparent;
-    border-color: #0d7a2e;
-    color: #0d7a2e;
-  }
-  .button.button-outline[disabled]:focus,
-  .button.button-outline[disabled]:hover,
-  button.button-outline[disabled]:focus,
-  button.button-outline[disabled]:hover,
-  input[type="button"].button-outline[disabled]:focus,
-  input[type="button"].button-outline[disabled]:hover,
-  input[type="reset"].button-outline[disabled]:focus,
-  input[type="reset"].button-outline[disabled]:hover,
-  input[type="submit"].button-outline[disabled]:focus,
-  input[type="submit"].button-outline[disabled]:hover {
-    border-color: inherit;
-    color: #16a34a;
-  }
-  .button.button-clear,
-  button.button-clear,
-  input[type="button"].button-clear,
-  input[type="reset"].button-clear,
-  input[type="submit"].button-clear {
-    background-color: transparent;
-    border-color: transparent;
-    color: #16a34a;
-  }
-  .button.button-clear:focus,
-  .button.button-clear:hover,
-  button.button-clear:focus,
-  button.button-clear:hover,
-  input[type="button"].button-clear:focus,
-  input[type="button"].button-clear:hover,
-  input[type="reset"].button-clear:focus,
-  input[type="reset"].button-clear:hover,
-  input[type="submit"].button-clear:focus,
-  input[type="submit"].button-clear:hover {
-    background-color: transparent;
-    border-color: transparent;
-    color: #0d7a2e;
-  }
-  .button.button-clear[disabled]:focus,
-  .button.button-clear[disabled]:hover,
-  button.button-clear[disabled]:focus,
-  button.button-clear[disabled]:hover,
-  input[type="button"].button-clear[disabled]:focus,
-  input[type="button"].button-clear[disabled]:hover,
-  input[type="reset"].button-clear[disabled]:focus,
-  input[type="reset"].button-clear[disabled]:hover,
-  input[type="submit"].button-clear[disabled]:focus,
-  input[type="submit"].button-clear[disabled]:hover {
-    color: #16a34a;
-  }
-  code {
-    border-radius: 0;
-    font-size: 80%;
-    word-break: break-word;
-  }
-  pre {
-    background: #f0f0f0;
-    border: 1px solid #d4d4d4;
-    border-left: none;
-    border-radius: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    margin-top: 1rem;
-    margin-bottom: 1rem;
-  }
-
-  pre {
-    @apply mx-auto w-[99%];
-    @apply my-2;
-    position: relative;
-  }
-
-  .dark pre {
-    background-color: #0a0a0a;
-    color: #e4e4e7;
-    border: 1px solid #2a2a2a;
-  }
-
-  pre > code {
-    border-radius: 0;
-    display: block;
-    white-space: pre;
-    padding-left: 10px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-
-  pre > button {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-
-    align-self: end;
-    border: none;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    color: var(--color-text);
-    font-weight: var(--fw-bold);
-    cursor: pointer;
-    justify-self: end;
-    margin-bottom: 0rem;
-    display: inline-block;
-    font-size: 10px;
-    width: 85px;
-    height: 20px;
-    text-align: center;
-    padding: 0px;
-    line-height: 0px;
-  }
-
-  hr {
-    border: 0;
-    border-top: 0.1rem solid #f4f5f6;
-    margin: 1rem 0;
-  }
-  input[type="color"],
-  input[type="date"],
-  input[type="datetime"],
-  input[type="datetime-local"],
-  input[type="email"],
-  input[type="month"],
-  input[type="number"],
-  input[type="password"],
-  input[type="search"],
-  input[type="tel"],
-  input[type="text"],
-  input[type="url"],
-  input[type="week"],
-  input:not([type]),
-  textarea,
-  select {
-    -webkit-appearance: none;
-    background-color: transparent;
-    border: 0.1rem solid #d1d1d1;
-    border-radius: 0.4rem;
-    box-shadow: none;
-    box-sizing: inherit;
-    height: 3.8rem;
-    padding: 0.6rem 1rem 0.7rem;
-    width: 100%;
-  }
-  input[type="color"]:focus,
-  input[type="date"]:focus,
-  input[type="datetime"]:focus,
-  input[type="datetime-local"]:focus,
-  input[type="email"]:focus,
-  input[type="month"]:focus,
-  input[type="number"]:focus,
-  input[type="password"]:focus,
-  input[type="search"]:focus,
-  input[type="tel"]:focus,
-  input[type="text"]:focus,
-  input[type="url"]:focus,
-  input[type="week"]:focus,
-  input:not([type]):focus,
-  textarea:focus,
-  select:focus {
-    border-color: #16a34a;
-    outline: 0;
-  }
-  select {
-    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 8" width="30"><path fill="%23d1d1d1" d="M0,0l6,8l6-8"/></svg>')
-      center right no-repeat;
-    padding-right: 3rem;
-  }
-  select:focus {
-    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 8" width="30"><path fill="%2316a34a" d="M0,0l6,8l6-8"/></svg>');
-  }
-  select[multiple] {
-    background: none;
-    height: auto;
-  }
-  textarea {
-    min-height: 6.5rem;
-  }
-  label,
-  legend {
-    display: block;
-    font-size: 1.6rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-  }
-  fieldset {
-    border-width: 0;
-    padding: 0;
-  }
-  input[type="checkbox"],
-  input[type="radio"] {
-    display: inline;
-  }
-  .label-inline {
-    display: inline-block;
-    font-weight: normal;
-    margin-left: 0.5rem;
-  }
-  @media (min-width: 40rem) {
-    .row {
-      flex-direction: row;
-      margin-left: -1rem;
-      width: calc(100% + 2rem);
-    }
-    .row .column {
-      margin-bottom: inherit;
-      padding: 0 1rem;
-    }
-  }
-  a {
-    color: #16a34a;
-    text-decoration: none;
-    transition-property: color;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  .dark a {
-    color: #00ff41;
-  }
-
-  a:focus,
-  a:hover {
-    color: #22c55e;
-    text-decoration: underline;
-  }
-
-  .dark a:focus,
-  .dark a:hover {
-    color: #38ef7d;
-  }
-  dl,
-  ol,
-  ul {
-    list-style: disclosure-closed;
-    list-style-position: inside;
-    margin-top: 0;
-    padding-left: 0;
-  }
-  li {
-    margin-bottom: 0.5rem;
-  }
-  .button,
-  button,
-  dd,
-  dt,
-  fieldset,
-  input,
-  select,
-  textarea {
-    margin-bottom: 1.5rem;
-  }
-  table {
-    border-spacing: 0;
-    display: block;
-    overflow-x: auto;
-    text-align: left;
-    width: 100%;
-  }
-  td,
-  th {
-    border-bottom: 0.1rem solid #e1e1e1;
-    padding: 1.2rem 1.5rem;
-  }
-  @media (min-width: 40rem) {
-    table {
-      display: table;
-      overflow-x: initial;
-    }
-  }
-  b,
-  strong {
-    font-weight: bold;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  h1 {
-    font-size: clamp(2rem, 5vw, 4.6rem);
-  }
-  h2 {
-    font-size: clamp(1.6rem, 4vw, 3.6rem);
-  }
-  h3 {
-    font-size: clamp(1.4rem, 3.5vw, 2.8rem);
-  }
-  h4 {
-    font-size: clamp(1.25rem, 3vw, 2.2rem);
-    letter-spacing: -0.08rem;
-  }
-  h5 {
-    font-size: clamp(1.1rem, 2.5vw, 1.8rem);
-    letter-spacing: -0.05rem;
-  }
-  h6 {
-    font-size: clamp(1rem, 2vw, 1.6rem);
-    letter-spacing: 0;
-  }
-  img {
-    max-width: 100%;
-  }
-  p > img {
-    padding-top: 15px;
-    padding-bottom: 15px;
-  }
-  p img {
-    padding-top: 15px;
-    padding-bottom: 15px;
-  }
-  .clearfix:after {
-    clear: both;
-    content: " ";
-    display: table;
-  }
-  select {
-    width: auto;
-  }
-
-  /* Headers */
-  header {
-    width: 100%;
-    background: #fafafa;
-    border-bottom: 1px solid #d4d4d4;
-  }
-
-  .dark header {
-    background-color: #0a0a0a;
-    border-bottom-color: #2a2a2a;
-  }
-  header section {
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  header nav ul,
-  header nav li {
-    margin: 0;
-    padding: 0;
-    display: block;
-    text-align: right;
-    white-space: nowrap;
-  }
-  header nav ul {
-    margin: 1rem;
-    margin-top: 0;
-  }
-  header nav a {
-    display: block;
-  }
-
-  @media (min-width: 40rem) {
-    header section {
-      flex-direction: row;
-    }
-    header nav ul {
-      margin: 1rem;
-    }
-  }
-
 }
 
 /* ---------------------------------------------------------------------------
-   Interactive challenge widget (scripted runner). Plain CSS (not Tailwind
-   utilities) because the markup is built in JS and would otherwise be purged.
-   The terminal pane is always dark (like a real terminal); the surrounding
-   frame adapts to the site's light/dark theme via the `.dark` class.
+   Lumen kit: the shell every page shares (canvas, nav, notices, main, footer)
+   and the building blocks pages are made of. Scoped under .lumen like
+   home.css, and unlayered so Tailwind never purges a class that is only named
+   from Elixir code.
 --------------------------------------------------------------------------- */
-.tr-challenge {
-  margin: 1.5rem 0;
-  border: 1px solid #d1d1d1;
-  border-radius: 6px;
-  overflow: hidden;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: #fafafa;
-}
-.dark .tr-challenge {
-  border-color: #2a2a2a;
-  background: #111111;
+.lumen-body {
+  background-color: var(--color-paper);
 }
 
-.tr-challenge-head {
+.lumen {
+  /* flow-root keeps the nav's top margin inside this block, so the grid starts at the top edge. */
+  display: flow-root;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.lumen a,
+.lumen button {
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.lumen a:active,
+.lumen button:active {
+  transform: translateY(1px);
+}
+
+.lumen a:focus-visible,
+.lumen button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.lumen .lumen-nav {
+  position: sticky;
+  top: var(--space-md);
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-md);
+  padding: 0 var(--gutter);
+  /* The bar spans the full width but only the pill is solid; let clicks reach the page beside it. */
+  pointer-events: none;
+}
+
+.lumen .lumen-nav__pill {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  max-width: 100%;
+  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-sm);
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  text-transform: lowercase;
+  pointer-events: auto;
+}
+
+.lumen .lumen-nav__pill a,
+.lumen .lumen-nav__pill button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 var(--space-sm);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-decoration: none;
+  text-transform: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lumen .lumen-nav__pill a:focus-visible,
+.lumen .lumen-nav__pill button:focus-visible {
+  /* Drawn inside the item so the ring never runs into the pill's own border. */
+  outline-offset: -2px;
+}
+
+.lumen .lumen-nav__pill a[aria-current="page"] {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+
+.lumen .lumen-nav__pill a:hover,
+.lumen .lumen-nav__pill button:hover {
+  background: transparent;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-nav__pill .lumen-nav__brand {
+  padding-right: var(--space-md);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.lumen .lumen-nav__pill a[hreflang] {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-nav__pill button {
+  position: relative;
+  padding: 0 var(--space-md);
+}
+
+.lumen .lumen-nav__pill button::before {
+  /* The visible outline is inset so the 44px tap target keeps the slimmer pill inside the nav. */
+  content: "";
+  position: absolute;
+  inset: var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.lumen .lumen-nav__pill button:hover::before {
+  border-color: currentColor;
+}
+
+.lumen .lumen-notice {
+  position: fixed;
+  top: calc(var(--space-md) + 4.5rem);
+  right: var(--gutter);
+  z-index: 50;
+  width: 24rem;
+  padding: var(--space-md) var(--space-2xl) var(--space-md) var(--space-md);
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 0.75rem;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.lumen .lumen-notice--error {
+  border-color: var(--color-danger);
+}
+
+.lumen .lumen-notice__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-2xs);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-notice--error .lumen-notice__title {
+  color: var(--color-danger);
+}
+
+.lumen .lumen-notice__body {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.lumen .lumen-notice__close {
+  position: absolute;
+  top: var(--space-2xs);
+  right: var(--space-2xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  line-height: 1;
+}
+
+.lumen .lumen-notice__close:hover {
+  background-color: var(--color-paper-3);
+  color: var(--color-ink);
+}
+
+.lumen .lumen-main {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: var(--space-3xl) var(--gutter);
+}
+
+.lumen .lumen-foot {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: var(--space-3xl) var(--gutter) var(--space-2xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-foot__statement {
+  max-width: 22ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  text-transform: lowercase;
+}
+
+.lumen .lumen-foot__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2xs);
+  /* Items carry their own side padding for the tap target; pull the row back so the first label lines up with the statement. */
+  margin: var(--space-md) 0 0 calc(var(--space-xs) * -1);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-foot__line > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-xs);
+  white-space: nowrap;
+}
+
+.lumen .lumen-foot__line a {
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+
+.lumen .lumen-foot__line a:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-foot__line .lumen-foot__email {
+  /* An email address is not a label; uppercasing it changes what the visitor reads. */
+  text-transform: none;
+  /* A long address must wrap instead of being clipped on a narrow screen. */
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.lumen .lumen-page-title {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 1.6rem + 3.5vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+  text-wrap: balance;
+}
+
+.lumen .lumen-eyebrow {
+  margin: 0 0 var(--space-lg);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-meta {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 var(--space-lg);
+  background-color: var(--color-accent);
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent-ink);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
+.lumen .lumen-btn:hover {
+  color: var(--color-accent-ink);
+  opacity: 0.86;
+  text-decoration: none;
+}
+
+.lumen .lumen-btn--quiet {
+  background-color: transparent;
+  border-color: var(--color-control);
+  color: var(--color-ink);
+}
+
+.lumen .lumen-btn--quiet:hover {
+  border-color: currentColor;
+  color: var(--color-accent);
+  opacity: 1;
+  text-decoration: none;
+}
+
+.lumen .lumen-btn:disabled,
+.lumen .lumen-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.lumen .lumen-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-xl);
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.75rem;
+}
+
+.lumen .lumen-card .lumen-eyebrow {
+  margin: 0;
+}
+
+.lumen .lumen-card .lumen-btn {
+  align-self: flex-start;
+}
+
+.lumen .lumen-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: 0 var(--space-sm);
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lumen .lumen-tag::before {
+  /* The visible pill is inset so the 44px tap target does not make tags look chunky. */
+  content: "";
+  position: absolute;
+  inset: 0.5rem 0;
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.lumen .lumen-tag:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-tag:hover::before {
+  border-color: currentColor;
+}
+
+.lumen .lumen-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.lumen .lumen-label {
+  display: block;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  background-color: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 0.5rem;
+  box-shadow: none;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  /* A placeholder longer than a phone-width field ends in an ellipsis instead of being cut mid-word. */
+  text-overflow: ellipsis;
+}
+
+.lumen .lumen-input::placeholder {
+  color: var(--color-ink-3);
+  opacity: 1;
+}
+
+.lumen .lumen-input:focus {
+  border-color: var(--color-accent);
+  box-shadow: none;
+  outline: none;
+}
+
+.lumen .lumen-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lumen .lumen-input--invalid,
+.lumen .lumen-input--invalid:focus {
+  border-color: var(--color-danger);
+}
+
+.lumen .lumen-input:disabled {
+  background-color: var(--color-paper-2);
+  color: var(--color-ink-3);
+  cursor: not-allowed;
+}
+
+.lumen textarea.lumen-input {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.lumen select.lumen-input {
+  padding-right: 2.5rem;
+  /* A chevron drawn from two gradients, so it takes the ink token instead of a colour baked into an SVG. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-ink-2) 50%),
+    linear-gradient(135deg, var(--color-ink-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.25rem) 50%,
+    calc(100% - 0.9375rem) 50%;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+  appearance: none;
+}
+
+.lumen select.lumen-input[multiple] {
+  padding-right: 0.875rem;
+  background-image: none;
+}
+
+.lumen .lumen-checkbox {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  /* The checked fill is clipped to the content box, leaving a ring of page between it and the border. */
+  padding: 0.1875rem;
+  background-color: transparent;
+  background-clip: content-box;
+  background-image: none;
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 0.3125rem;
+  color: var(--color-accent);
+  cursor: pointer;
+  appearance: none;
+}
+
+.lumen .lumen-checkbox:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.lumen .lumen-checkbox:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lumen .lumen-checkbox:checked,
+.lumen .lumen-checkbox:checked:hover,
+.lumen .lumen-checkbox:checked:focus {
+  background-color: var(--color-accent);
+  background-image: none;
+  border-color: var(--color-accent);
+}
+
+.lumen .lumen-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.lumen .lumen-table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.lumen .lumen-table th {
+  padding: 0 var(--space-md) var(--space-sm) 0;
+  border-bottom: var(--rule-hair) solid var(--color-control);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lumen .lumen-table td {
+  padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+  vertical-align: top;
+}
+
+.lumen .lumen-table tbody tr:hover td {
+  background-color: var(--color-paper-2);
+}
+
+.lumen .lumen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.lumen .lumen-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xl);
+}
+
+.lumen .lumen-page-head {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-lg);
+}
+
+.lumen .lumen-page-head .lumen-eyebrow {
+  margin: 0;
+}
+
+.lumen .lumen-eyebrow a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  /* The 44px hit area must not push the label away from the heading under it. */
+  margin-block: -0.75rem;
+  color: inherit;
+}
+
+.lumen .lumen-eyebrow a:hover {
+  color: var(--color-accent);
+}
+
+.lumen .lumen-page-lede {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.lumen .lumen-feature__title {
+  margin: 0;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.lumen .lumen-feature__title a,
+.lumen .lumen-row__title a {
+  color: var(--color-ink);
+}
+
+.lumen .lumen-feature__title a:hover,
+.lumen .lumen-row__title a:hover {
+  color: var(--color-accent);
+}
+
+.lumen .lumen-feature .lumen-meta {
+  margin: 0;
+}
+
+.lumen .lumen-feature__text {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.lumen .lumen-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xs);
+  padding: var(--space-md) 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-row:last-child {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xs);
+  margin: 0;
+}
+
+.lumen .lumen-row__title {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.2;
+}
+
+.lumen .lumen-row__title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.lumen .lumen-row__tags,
+.lumen .lumen-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lumen .lumen-row__tags {
+  gap: 0 var(--space-2xs);
+}
+
+.lumen .lumen-tags {
+  gap: var(--space-2xs) var(--space-xs);
+}
+
+.lumen .lumen-row__tags li,
+.lumen .lumen-tags li {
+  margin: 0;
+}
+
+.lumen .lumen-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-lg);
+  margin: 0;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink-2);
+}
+
+.lumen .lumen-note a:hover {
+  color: var(--color-accent);
+}
+
+.lumen .lumen-empty {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+@media (min-width: 64rem) {
+  .lumen .lumen-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas:
+      "eyebrow eyebrow"
+      "title meta"
+      "title text";
+    grid-template-rows: auto auto 1fr;
+    gap: var(--space-md) var(--space-3xl);
+  }
+
+  .lumen .lumen-feature > .lumen-eyebrow {
+    grid-area: eyebrow;
+  }
+
+  .lumen .lumen-feature__title {
+    grid-area: title;
+  }
+
+  .lumen .lumen-feature > .lumen-meta {
+    grid-area: meta;
+  }
+
+  .lumen .lumen-feature__text {
+    grid-area: text;
+  }
+
+  .lumen .lumen-row {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    column-gap: var(--space-xl);
+    align-items: baseline;
+  }
+
+  .lumen .lumen-row__meta {
+    grid-row: 1;
+    flex-direction: column;
+  }
+
+  .lumen .lumen-row__meta > [aria-hidden="true"] {
+    display: none;
+  }
+
+  .lumen .lumen-row__title {
+    grid-row: 1;
+  }
+
+  .lumen .lumen-row__tags {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 60rem) {
+  .lumen .lumen-nav {
+    position: static;
+    padding: 0 var(--space-sm);
+  }
+
+  .lumen .lumen-nav__pill {
+    padding: var(--space-2xs);
+    border-radius: 1.5rem;
+  }
+
+  .lumen .lumen-nav__pill a {
+    padding: 0 var(--space-xs);
+  }
+
+  .lumen .lumen-nav__pill button {
+    padding: 0 var(--space-sm);
+  }
+
+  .lumen .lumen-notice {
+    /* A fixed notice would cover the stacked page on a phone; keep it in flow under the nav. */
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin: var(--space-sm) var(--space-sm) 0;
+  }
+
+  .lumen .lumen-main {
+    padding-top: var(--space-2xl);
+  }
+
+  .lumen .lumen-card {
+    padding: var(--space-lg);
+  }
+}
+
+@media (max-width: 42rem) {
+  .lumen .lumen-table {
+    /* Below this width the columns would wrap a word per line; the wrapper scrolls the table instead. */
+    min-width: 40rem;
+  }
+
+  .lumen .lumen-nav__pill {
+    /* Eight items cannot share a row on a phone, and free wrapping leaves one of them alone on the last
+       row in either language; a fixed four-column grid under the wordmark keeps every row full. */
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    max-width: 30rem;
+  }
+
+  .lumen .lumen-nav__pill .lumen-nav__brand {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding: 0 var(--space-sm);
+  }
+
+  .lumen .lumen-nav__pill a,
+  .lumen .lumen-nav__pill button {
+    min-width: 0;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lumen *,
+  .lumen *::before,
+  .lumen *::after {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Lumen kit: long-form reading. lumen-prose styles any article HTML (posts,
+   and later About and Privacy); the lumen-post* classes are the post page
+   around it: header, reactions and share bar, table of contents, comments
+   and related posts.
+--------------------------------------------------------------------------- */
+.lumen .lumen-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+}
+
+.lumen .lumen-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background-color: var(--color-accent);
+}
+
+.lumen .lumen-post {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.lumen .lumen-post__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+}
+
+.lumen .lumen-post__head {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.lumen .lumen-post__head > .lumen-tags {
+  /* The tags' 44px hit areas would otherwise leave a gap above the first pill and below the last. */
+  margin-block: calc(var(--space-xs) * -1);
+}
+
+.lumen .lumen-post__title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(2.25rem, 1.3rem + 3.4vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  font-synthesis: none;
+}
+
+.lumen .lumen-post__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xs);
+  margin: 0;
+}
+
+.lumen .lumen-post__hero {
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 1200 / 630;
+  overflow: hidden;
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.75rem;
+}
+
+/* A hero with a transparent background (a logo, often in dark ink) sits on a light plate in both palettes. */
+.lumen .lumen-post__hero--plate {
+  background-color: var(--color-plate);
+}
+
+.lumen .lumen-post__hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Post images range from wide banners to square logos; contain shows each one whole. */
+  object-fit: contain;
+}
+
+.lumen .lumen-post__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-lg);
+  padding-block: var(--space-2xs);
+  border-block: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-post__reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2xs);
+  /* The pills are inset inside their hit areas; pull the row back so the first one lines up with the text. */
+  margin-left: calc(var(--space-2xs) * -1);
+}
+
+.lumen .lumen-react {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.lumen .lumen-react::before {
+  content: "";
+  position: absolute;
+  inset: 0.375rem var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.lumen .lumen-react:hover,
+.lumen .lumen-react--on {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-react:hover::before,
+.lumen .lumen-react--on::before {
+  border-color: currentColor;
+}
+
+.lumen .lumen-share {
+  display: flex;
+  align-items: center;
+  margin-right: calc(var(--space-sm) * -1);
+}
+
+.lumen .lumen-share .lumen-meta {
+  margin-right: var(--space-2xs);
+}
+
+.lumen .lumen-share a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-ink-2);
+}
+
+.lumen .lumen-share a:hover {
+  color: var(--color-accent);
+}
+
+.lumen .lumen-post__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xl);
+  min-width: 0;
+}
+
+.lumen .lumen-post__rail {
+  display: none;
+}
+
+/* Table of contents: the rail and the collapsed list share the list styles. */
+.lumen .lumen-toc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-toc__item {
+  margin: 0;
+}
+
+.lumen .lumen-toc__link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-left: calc(var(--rule-hair) * -1);
+  padding: var(--space-2xs) 0 var(--space-2xs) var(--space-md);
+  border-left: 2px solid transparent;
+  color: var(--color-ink-3);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.lumen .lumen-toc__item--i1 .lumen-toc__link {
+  padding-left: calc(var(--space-md) * 2);
+}
+
+.lumen .lumen-toc__item--i2 .lumen-toc__link {
+  padding-left: calc(var(--space-md) * 3);
+}
+
+.lumen .lumen-toc__item--i3 .lumen-toc__link {
+  padding-left: calc(var(--space-md) * 4);
+}
+
+.lumen .lumen-toc__link:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-toc__link:focus-visible {
+  outline-offset: -2px;
+}
+
+.lumen .lumen-toc__link.tr-toc-active {
+  border-left-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.lumen .lumen-toc {
+  position: sticky;
+  top: 6rem;
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.lumen .lumen-toc .lumen-eyebrow {
+  margin-bottom: var(--space-sm);
+}
+
+.lumen .lumen-toc-inline {
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.75rem;
+}
+
+.lumen .lumen-toc-inline__summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid #e2e2e2;
-  background: #f0f0f0;
-}
-.dark .tr-challenge-head {
-  border-color: #2a2a2a;
-  background: #1a1a1a;
-}
-.tr-challenge-title {
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: #1a1a1a;
-}
-.dark .tr-challenge-title {
-  color: #e8e8e8;
-}
-.tr-challenge-badge {
-  font-size: 0.75rem;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid #c9c9c9;
-  border-radius: 999px;
-  color: #555;
-  white-space: nowrap;
-}
-.dark .tr-challenge-badge {
-  border-color: #2a2a2a;
-  color: #9a9a9a;
-}
-.tr-challenge-badge-ok {
-  color: #0a7a2f;
-  border-color: #0a7a2f;
-}
-.dark .tr-challenge-badge-ok {
-  color: #38ef7d;
-  border-color: #38ef7d;
+  gap: var(--space-md);
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  color: var(--color-ink-2);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  list-style: none;
+  text-transform: uppercase;
 }
 
-.tr-challenge-instruction {
-  padding: 0.6rem 0.75rem;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: #333;
-  background: #fff;
-  border-bottom: 1px solid #e2e2e2;
-}
-.dark .tr-challenge-instruction {
-  color: #cfcfcf;
-  background: #141414;
-  border-color: #2a2a2a;
+.lumen .lumen-toc-inline__summary::-webkit-details-marker {
+  display: none;
 }
 
-.tr-term {
-  background: #0d0d0d;
-  color: #e6e6e6;
-  padding: 0.6rem 0.75rem;
-  max-height: 18rem;
-  overflow-y: auto;
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-.tr-term-line {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.tr-term-cmd {
-  color: #ffffff;
-}
-.tr-term-ok {
-  color: #38ef7d;
-}
-.tr-term-err {
-  color: #ff6b6b;
-}
-.tr-term-hint {
-  color: #f5d76e;
-}
-.tr-term-muted {
-  color: #9a9a9a;
+.lumen .lumen-toc-inline__summary::after {
+  /* A chevron drawn from two borders, so it takes the ink token. */
+  content: "";
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-top: -0.25rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.tr-term-form {
+.lumen .lumen-toc-inline[open] .lumen-toc-inline__summary::after {
+  margin-top: 0.25rem;
+  transform: rotate(-135deg);
+}
+
+.lumen .lumen-toc-inline__summary:hover {
+  color: var(--color-accent);
+}
+
+.lumen .lumen-toc-inline__summary:focus-visible {
+  border-radius: 0.75rem;
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.lumen .lumen-toc-inline nav {
+  padding: 0 var(--space-md) var(--space-sm);
+}
+
+.lumen .lumen-post__gate {
+  margin: 0;
+  padding: var(--space-lg);
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-left: 2px solid var(--color-accent);
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: var(--color-ink-2);
+}
+
+.lumen .lumen-post__gate a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* After the article: comments, sign-off, related posts. */
+.lumen .lumen-post__after {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3xl);
+  max-width: 46rem;
+  margin-top: var(--space-3xl);
+}
+
+.lumen .lumen-post__section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.lumen .lumen-post__section-head {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+.lumen .lumen-post__section-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  text-transform: lowercase;
+}
+
+.lumen .lumen-online {
+  display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  background: #0d0d0d;
-  padding: 0 0.75rem 0.6rem;
-}
-.tr-term-prompt {
-  color: #38ef7d;
-  font-size: 0.85rem;
-  white-space: pre;
-}
-.tr-term-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 0.85rem;
-  padding: 0.2rem 0;
-}
-.tr-term-input::placeholder {
-  color: #6a6a6a;
+  gap: var(--space-xs);
 }
 
-.tr-challenge-actions {
+.lumen .lumen-online__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: var(--color-success);
+  border-radius: 50%;
+}
+
+.lumen .lumen-post__signin {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.lumen .lumen-post__sign {
   display: flex;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-top: 1px solid #e2e2e2;
-  background: #f0f0f0;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xs);
+  margin: 0;
 }
-.dark .tr-challenge-actions {
-  border-color: #2a2a2a;
-  background: #1a1a1a;
+
+.lumen .lumen-comments {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
 }
-.tr-challenge-btn {
-  font-size: 0.75rem;
-  padding: 0.2rem 0.6rem;
-  border: 1px solid #c9c9c9;
-  border-radius: 4px;
-  background: #fff;
-  color: #333;
+
+.lumen .lumen-comment {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-md);
+  padding: var(--space-lg) 0 var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-comment--reply {
+  margin-left: var(--space-3xl);
+}
+
+.lumen .lumen-comment__avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  background-color: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 50%;
+}
+
+.lumen .lumen-comment__main {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.lumen .lumen-comment__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-sm);
+  margin: 0;
+}
+
+.lumen .lumen-comment__name {
+  color: var(--color-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lumen .lumen-comment__body {
+  margin: 0;
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.lumen .lumen-comment__body--held {
+  color: var(--color-ink-3);
+}
+
+.lumen .lumen-comment__action {
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
   cursor: pointer;
 }
-.tr-challenge-btn:hover {
-  border-color: #0a7a2f;
-  color: #0a7a2f;
+
+.lumen .lumen-comment__action:hover {
+  color: var(--color-accent);
+  text-decoration: none;
 }
-.dark .tr-challenge-btn {
-  background: #111;
-  border-color: #2a2a2a;
-  color: #cfcfcf;
+
+.lumen .lumen-comment-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
 }
-.dark .tr-challenge-btn:hover {
-  border-color: #38ef7d;
-  color: #38ef7d;
+
+.lumen .lumen-comment-form__reply {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-md);
+  margin: 0;
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.lumen .lumen-comment-form__as {
+  margin: 0;
+  /* A display name is not a label; uppercasing it changes what the reader sees. */
+  text-transform: none;
+}
+
+.lumen .lumen-comment-form form > div {
+  /* simple_form's own top margin is sized for a page form, not for one under a heading. */
+  margin-top: 0;
+}
+
+/* Article body. */
+.lumen .lumen-prose {
+  min-width: 0;
+  color: var(--color-ink-2);
+  font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+/* Blocks are spaced by their bottom margin, not by the next block's top one: older posts leave text
+   loose between blocks (Earmark closes a paragraph early around a code block), and that text needs the
+   gap too. */
+.lumen .lumen-prose > * {
+  margin-block: 0 1.25em;
+}
+
+.lumen .lumen-prose > :last-child {
+  margin-bottom: 0;
+}
+
+/* Running text keeps a reading measure of about 72 characters; code, tables, images, callouts,
+   diagrams and embeds still use the full column. The text measure is in em so it follows the
+   fluid body size; headings, set larger, take the same width in rem. */
+.lumen .lumen-prose > p,
+.lumen .lumen-prose > ul,
+.lumen .lumen-prose > ol,
+.lumen .lumen-prose > dl,
+.lumen .lumen-prose > blockquote {
+  max-width: 33em;
+}
+
+.lumen .lumen-prose > h2,
+.lumen .lumen-prose > h3,
+.lumen .lumen-prose > h4,
+.lumen .lumen-prose > h5,
+.lumen .lumen-prose > h6 {
+  max-width: 37rem;
+}
+
+/* Posts separate paragraphs with literal <br /> lines; the margins above already do that job. */
+.lumen .lumen-prose > br {
+  display: none;
+}
+
+.lumen .lumen-prose h2,
+.lumen .lumen-prose h3,
+.lumen .lumen-prose h4,
+.lumen .lumen-prose h5,
+.lumen .lumen-prose h6 {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  font-synthesis: none;
+  scroll-margin-top: 6rem;
+}
+
+.lumen .lumen-prose > h2,
+.lumen .lumen-prose > h3,
+.lumen .lumen-prose > h4,
+.lumen .lumen-prose > h5,
+.lumen .lumen-prose > h6 {
+  margin-block: 2.25em 0.75em;
+}
+
+.lumen .lumen-prose > h2:first-child,
+.lumen .lumen-prose > h3:first-child,
+.lumen .lumen-prose > h4:first-child,
+.lumen .lumen-prose > h5:first-child,
+.lumen .lumen-prose > h6:first-child {
+  margin-top: 0;
+}
+
+.lumen .lumen-prose h2 strong,
+.lumen .lumen-prose h2 b,
+.lumen .lumen-prose h3 strong,
+.lumen .lumen-prose h3 b,
+.lumen .lumen-prose h4 strong,
+.lumen .lumen-prose h4 b,
+.lumen .lumen-prose h5 strong,
+.lumen .lumen-prose h5 b,
+.lumen .lumen-prose h6 strong,
+.lumen .lumen-prose h6 b {
+  font-weight: inherit;
+}
+
+.lumen .lumen-prose h2 {
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+}
+
+.lumen .lumen-prose h3 {
+  font-size: clamp(1.75rem, 1.45rem + 1vw, 2.375rem);
+}
+
+.lumen .lumen-prose h4 {
+  font-size: clamp(1.625rem, 1.4rem + 0.8vw, 2.125rem);
+}
+
+/* Most posts use h5 for their sections, so it still has to read as a section heading. */
+.lumen .lumen-prose h5 {
+  font-size: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem);
+}
+
+.lumen .lumen-prose h6 {
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+}
+
+.lumen .lumen-prose .tr-anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  /* Keeps the 44px target from pushing the heading's line apart. */
+  margin-block: -0.75rem;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.6em;
+  vertical-align: middle;
+  text-decoration: none;
+  opacity: 0;
+}
+
+.lumen .lumen-prose h2:hover > .tr-anchor,
+.lumen .lumen-prose h3:hover > .tr-anchor,
+.lumen .lumen-prose h4:hover > .tr-anchor,
+.lumen .lumen-prose h5:hover > .tr-anchor,
+.lumen .lumen-prose h6:hover > .tr-anchor,
+.lumen .lumen-prose .tr-anchor:focus-visible {
+  opacity: 1;
+}
+
+.lumen .lumen-prose .tr-anchor:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-prose strong,
+.lumen .lumen-prose b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Older posts mark the current chapter of a series list with a raw <li class="font-bold">. Tailwind
+   does not scan the posts, so the class is given its meaning here, in the weight strong uses. */
+.lumen .lumen-prose .font-bold {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.lumen .lumen-prose a strong,
+.lumen .lumen-prose a b,
+.lumen .lumen-prose a em,
+.lumen .lumen-prose a i,
+.lumen .lumen-prose a cite {
+  color: inherit;
+}
+
+.lumen .lumen-prose em,
+.lumen .lumen-prose i,
+.lumen .lumen-prose cite {
+  /* Lumen sets nothing in italic; emphasis is carried by the brighter ink instead. */
+  color: var(--color-ink);
+  font-style: normal;
+}
+
+.lumen .lumen-prose a:not(.tr-anchor) {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--color-accent) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lumen .lumen-prose a:not(.tr-anchor):hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+.lumen .lumen-prose ul,
+.lumen .lumen-prose ol {
+  padding-left: 1.5em;
+  list-style-position: outside;
+}
+
+.lumen .lumen-prose ul {
+  list-style-type: disc;
+}
+
+.lumen .lumen-prose ol {
+  list-style-type: decimal;
+}
+
+.lumen .lumen-prose li {
+  margin: 0;
+  padding-left: 0.25em;
+}
+
+.lumen .lumen-prose li + li,
+.lumen .lumen-prose li > ul,
+.lumen .lumen-prose li > ol,
+.lumen .lumen-prose li > p,
+.lumen .lumen-prose li > pre {
+  margin-top: 0.5em;
+}
+
+.lumen .lumen-prose li::marker {
+  color: var(--color-ink-3);
+}
+
+.lumen .lumen-prose blockquote {
+  margin-inline: 0;
+  padding: var(--space-2xs) 0 var(--space-2xs) var(--space-lg);
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-ink-2);
+  font-style: normal;
+}
+
+.lumen .lumen-prose blockquote > * {
+  margin-block: 0;
+}
+
+.lumen .lumen-prose blockquote > * + * {
+  margin-top: 0.75em;
+}
+
+.lumen .lumen-prose > hr {
+  margin-block: 2.5em;
+  border: 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  padding: 0;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.5rem;
+}
+
+.lumen .lumen-prose iframe,
+.lumen .lumen-prose video {
+  display: block;
+  max-width: 100%;
+  border: 0;
+  border-radius: 0.5rem;
+}
+
+.lumen .lumen-prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  background-color: var(--color-paper-3);
+  border-radius: 0.3em;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.lumen .lumen-prose a :not(pre) > code,
+.lumen .lumen-prose a > code {
+  color: inherit;
+}
+
+.lumen .lumen-prose pre:not(.ap-terminal) {
+  position: relative;
+  width: auto;
+  margin-inline: 0;
+  overflow: hidden;
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.625rem;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.lumen .lumen-prose pre:not(.ap-terminal) > code {
+  display: block;
+  padding: var(--space-md) var(--space-lg);
+  overflow-x: auto;
+  background: transparent;
+  font-size: inherit;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+  tab-size: 2;
+}
+
+.lumen .lumen-prose pre:not(.ap-terminal) > .lumen-code__bar + code {
+  padding-top: var(--space-sm);
+}
+
+.lumen .lumen-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 2.75rem;
+  padding-left: var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-code__lang {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-code__copy {
+  position: relative;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 var(--space-lg);
+  background: transparent;
+  border: 0;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-code__copy::before {
+  /* The visible pill is inset; the button itself keeps a 44px target. */
+  content: "";
+  position: absolute;
+  inset: 0.5625rem var(--space-xs);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.lumen .lumen-code__copy:hover {
+  color: var(--color-accent);
+}
+
+.lumen .lumen-code__copy:hover::before {
+  border-color: currentColor;
+}
+
+.lumen .lumen-code__copy:focus-visible {
+  outline-offset: -4px;
+}
+
+.lumen .lumen-prose .tr-table {
+  overflow-x: auto;
+  /* Edge cue for a table wider than its box: a fade in the control colour sits on each edge and
+     scrolls with the box, while paper-coloured covers travel with the content and hide the fade on
+     the side that is already at its end. */
+  background:
+    linear-gradient(to right, var(--color-paper) 40%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-paper) 40%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--color-control), transparent) left / 0.625rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--color-control), transparent) right / 0.625rem 100% no-repeat scroll;
+  background-color: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.625rem;
+}
+
+.lumen .lumen-prose table {
+  display: table;
+  width: 100%;
+  overflow: visible;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.lumen .lumen-prose th,
+.lumen .lumen-prose td {
+  min-width: 8rem;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lumen .lumen-prose th {
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.lumen .lumen-prose td {
+  color: var(--color-ink-2);
+}
+
+.lumen .lumen-prose tr:last-child > td {
+  border-bottom: 0;
+}
+
+/* Sponsor-only bodies are decrypted at request time and skip Enhance, so their tables arrive
+   unwrapped; such a table scrolls inside itself instead of widening the page. */
+.lumen .lumen-prose > table,
+.lumen .lumen-prose :not(.tr-table) > table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.lumen .lumen-prose .tr-callout {
+  padding: var(--space-md) var(--space-lg);
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-left: 2px solid var(--color-accent);
+  border-radius: 0 0.625rem 0.625rem 0;
+}
+
+.lumen .lumen-prose .tr-callout-title {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-prose .tr-callout-body > * {
+  margin-block: 0;
+}
+
+.lumen .lumen-prose .tr-callout-body > * + * {
+  margin-top: 0.75em;
+}
+
+.lumen .lumen-prose .tr-callout-tip {
+  border-left-color: var(--color-success);
+}
+
+.lumen .lumen-prose .tr-callout-tip .tr-callout-title {
+  color: var(--color-success);
+}
+
+.lumen .lumen-prose .tr-callout-warning {
+  border-left-color: var(--color-warning);
+}
+
+.lumen .lumen-prose .tr-callout-warning .tr-callout-title {
+  color: var(--color-warning);
+}
+
+.lumen .lumen-prose .tr-callout-caution,
+.lumen .lumen-prose .tr-callout-danger {
+  border-left-color: var(--color-danger);
+}
+
+.lumen .lumen-prose .tr-callout-caution .tr-callout-title,
+.lumen .lumen-prose .tr-callout-danger .tr-callout-title {
+  color: var(--color-danger);
+}
+
+/* Mermaid diagrams, rendered client-side from ```mermaid blocks with token colours (markdown.js). */
+.lumen .lumen-prose .tr-mermaid-pending {
+  display: none;
+}
+
+.lumen .lumen-prose .tr-mermaid {
+  padding: var(--space-lg);
+  overflow-x: auto;
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.625rem;
+  text-align: center;
+}
+
+.lumen .lumen-prose .tr-mermaid svg {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+}
+
+/* asciinema player theme "lumen" (markdown.js passes it by name). */
+.lumen .asciinema-player-theme-lumen {
+  --term-color-foreground: var(--color-ink);
+  --term-color-background: var(--color-paper-2);
+  --term-color-0: var(--color-paper-3);
+  --term-color-1: var(--color-danger);
+  --term-color-2: var(--code-string);
+  --term-color-3: var(--code-attr);
+  --term-color-4: var(--code-title);
+  --term-color-5: var(--code-keyword);
+  --term-color-6: var(--code-title);
+  --term-color-7: var(--color-ink-2);
+  --term-color-8: var(--color-ink-3);
+  --term-color-9: var(--color-danger);
+  --term-color-10: var(--code-string);
+  --term-color-11: var(--code-attr);
+  --term-color-12: var(--code-title);
+  --term-color-13: var(--code-keyword);
+  --term-color-14: var(--code-title);
+  --term-color-15: var(--color-ink);
+}
+
+.lumen .lumen-prose [data-asciinema] {
+  overflow: hidden;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.625rem;
+}
+
+@media (min-width: 60rem) {
+  .lumen .lumen-post {
+    max-width: 66rem;
+  }
+
+  .lumen .lumen-post__layout {
+    grid-template-columns: minmax(0, 46rem) 15rem;
+    justify-content: space-between;
+    column-gap: var(--space-2xl);
+  }
+
+  .lumen .lumen-post__layout > * {
+    grid-column: 1;
+  }
+
+  .lumen .lumen-post__layout > .lumen-post__rail {
+    display: block;
+    grid-column: 2;
+    /* Header, bar and body; the inline list is hidden at this width and takes no row. The rail comes
+       before the body in the markup so the keyboard reaches it before the whole article. */
+    grid-row: 1 / span 3;
+  }
+
+  .lumen .lumen-toc-inline {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .lumen .lumen-prose .tr-anchor {
+    /* Touch screens have no hover to reveal it. */
+    display: none;
+  }
+
+  .lumen .lumen-prose pre:not(.ap-terminal) > code {
+    padding-inline: var(--space-md);
+  }
+
+  .lumen .lumen-code__bar {
+    padding-left: var(--space-md);
+  }
+
+  .lumen .lumen-comment--reply {
+    margin-left: var(--space-xl);
+  }
+
+  .lumen .lumen-prose blockquote {
+    padding-left: var(--space-md);
+  }
 }
 
 /* ---------------------------------------------------------------------------
-   Scripted challenge terminal (polished). Looks like a real terminal: a title
-   bar with traffic-light dots + step progress, a prominent task line, and one
-   continuous terminal where the input cursor sits inline at the bottom.
+   Lumen kit: utility pages. Contact, About and Privacy, the account pages,
+   settings, the admin dashboard and the error pages: page columns, form
+   furniture, provider sign-in buttons, dashboard stats and ranked lists,
+   status text, and the error page's address.
 --------------------------------------------------------------------------- */
-.tr-scripted,
-.tr-v86 {
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-}
-.dark .tr-scripted,
-.dark .tr-v86 {
-  box-shadow: 0 0 0 1px #1f1f1f, 0 8px 24px rgba(0, 0, 0, 0.5);
+.lumen .lumen-narrow {
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
 }
 
-.tr-term-bar {
+.lumen .lumen-page.lumen-narrow {
+  gap: var(--space-xl);
+}
+
+/* The post page's article column, for pages that are mostly running text. */
+.lumen .lumen-reading {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.lumen .lumen-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.lumen .lumen-stack > .lumen-eyebrow {
+  margin: 0;
+}
+
+.lumen .lumen-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.lumen .lumen-split--even {
+  gap: var(--space-md);
+}
+
+.lumen .lumen-section-title {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: lowercase;
+}
+
+.lumen .lumen-narrow .lumen-page-lede,
+.lumen .lumen-split .lumen-page-lede,
+.lumen .lumen-reading .lumen-page-lede {
+  text-wrap: pretty;
+}
+
+.lumen .lumen-hint {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+/* Links inside running text keep their place in the line; block padding (which does not move the
+   line box) gives each one a 44px tall hit area. */
+.lumen .lumen-hint a,
+.lumen .lumen-page-lede a {
+  padding-block: 0.75rem;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--color-accent) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lumen .lumen-hint a:hover,
+.lumen .lumen-page-lede a:hover {
+  text-decoration-color: currentColor;
+}
+
+.lumen .lumen-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--color-accent) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lumen .lumen-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* simple_form opens with a top margin sized for a bare page; inside a kit layout the gaps space it. */
+.lumen .lumen-form > div {
+  margin-top: 0;
+}
+
+/* A leading hidden input takes no room, so the field after it must not take the gap meant for it. */
+.lumen .lumen-form > div > input[type="hidden"]:first-child + * {
+  margin-top: 0;
+}
+
+.lumen .lumen-btn--block {
+  width: 100%;
+}
+
+.lumen .lumen-btn__icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.lumen .lumen-btn--danger {
+  background-color: transparent;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.lumen .lumen-btn--danger:hover {
+  color: var(--color-danger);
+  opacity: 0.8;
+}
+
+.lumen .lumen-oauth {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.lumen .lumen-divider {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.75rem;
-  background: #ececec;
-  border-bottom: 1px solid #dadada;
-}
-.dark .tr-term-bar {
-  background: #1b1b1b;
-  border-color: #2a2a2a;
-}
-.tr-term-dots {
-  display: inline-flex;
-  gap: 0.35rem;
-  flex: 0 0 auto;
-}
-.tr-term-dots i {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: #cbcbcb;
-}
-.tr-term-dots i:nth-child(1) { background: #ff5f57; }
-.tr-term-dots i:nth-child(2) { background: #febc2e; }
-.tr-term-dots i:nth-child(3) { background: #28c840; }
-.tr-term-name {
-  flex: 1 1 auto;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #333;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.dark .tr-term-name { color: #d8d8d8; }
-.tr-term-steps {
-  flex: 0 0 auto;
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  padding: 0.12rem 0.55rem;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid #cfcfcf;
-  color: #666;
-  white-space: nowrap;
-}
-.dark .tr-term-steps {
-  background: #111;
-  border-color: #2f2f2f;
-  color: #9a9a9a;
-}
-.tr-term-steps-ok {
-  color: #0a7a2f;
-  border-color: #0a7a2f;
-}
-.dark .tr-term-steps-ok {
-  color: #38ef7d;
-  border-color: #38ef7d;
+  gap: var(--space-md);
+  margin: var(--space-xs) 0 0;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-.tr-term-progress {
-  height: 3px;
-  background: #dcdcdc;
+.lumen .lumen-divider::before,
+.lumen .lumen-divider::after {
+  content: "";
+  flex: 1;
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
-.dark .tr-term-progress { background: #222; }
-.tr-term-progress span {
+
+/* Settings: one form per section, divided by hairlines. */
+.lumen .lumen-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lumen .lumen-sections > * {
+  padding-block: var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-sections > :last-child {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+/* The Segfault logo (About): a dark tile shown whole. The tile is nearly the Night paper, so a
+   hairline control edge keeps it reading as a tile; 12.5% is the image's own corner radius
+   (57.5px of 460), so the edge follows the tile's corners. */
+.lumen .lumen-logo {
   display: block;
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #11998e, #38ef7d);
-  transition: width 0.35s ease;
+  width: 6rem;
+  height: auto;
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 12.5%;
 }
 
-.tr-term-task {
-  padding: 0.7rem 0.85rem;
-  font-size: 0.9rem;
+/* Dashboard. */
+.lumen .lumen-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.lumen .lumen-stat {
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+}
+
+.lumen .lumen-stat__value {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.75rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.lumen .lumen-ranks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-ranks li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-ranks .lumen-meta:first-child {
+  flex: 0 0 1.5rem;
+}
+
+.lumen .lumen-ranks a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.lumen .lumen-ranks a:hover {
+  color: var(--color-accent);
+}
+
+/* The core table's last header holds an absolutely positioned sr-only label; without a positioned
+   cell around it, it escapes the table's scroll box and widens the page on a phone. */
+.lumen .lumen-table th {
+  position: relative;
+}
+
+/* A row's buttons sit side by side; the table scrolls sideways before they would stack. */
+.lumen .lumen-table .lumen-actions {
+  flex-wrap: nowrap;
+  gap: var(--space-xs);
+}
+
+/* The table's row hover is paper-2, the colour of the card around it. */
+.lumen .lumen-card .lumen-table tbody tr:hover td {
+  background-color: var(--color-paper-3);
+}
+
+/* The core table scrolls sideways inside this box on a phone. Like an article table it shows a fade
+   in the control colour on any edge with more columns beyond it, so a row's last column (the
+   dashboard's approve and delete) is known to be there; the covers match the surface behind. */
+.lumen .lumen-table-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--color-paper) 40%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-paper) 40%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--color-control), transparent) left / 0.625rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--color-control), transparent) right / 0.625rem 100% no-repeat scroll;
+  background-color: var(--color-paper);
+}
+
+.lumen .lumen-card .lumen-table-scroll {
+  background:
+    linear-gradient(to right, var(--color-paper-2) 40%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-paper-2) 40%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--color-control), transparent) left / 0.625rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--color-control), transparent) right / 0.625rem 100% no-repeat scroll;
+  background-color: var(--color-paper-2);
+}
+
+.lumen .lumen-table-scroll:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lumen .lumen-status {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
   line-height: 1.5;
-  color: #2c2c2c;
-  background: #fff;
-  border-left: 3px solid #38ef7d;
-  border-bottom: 1px solid #e6e6e6;
-}
-.dark .tr-term-task {
-  color: #e2e2e2;
-  background: #151515;
-  border-bottom-color: #2a2a2a;
-}
-.tr-term-task-ok {
-  border-left-color: #28c840;
-  font-weight: 500;
 }
 
-.tr-scripted .tr-term {
-  background: #0c0c0c;
-  color: #e6e6e6;
-  padding: 0.7rem 0.85rem;
+.lumen .lumen-status--success {
+  color: var(--color-success);
+}
+
+.lumen .lumen-status--danger {
+  color: var(--color-danger);
+}
+
+.lumen .lumen-status--warning {
+  color: var(--color-warning);
+}
+
+/* The error pages' hex address; uppercasing the eyebrow would turn its 0x prefix into 0X. */
+.lumen .lumen-addr {
+  color: var(--color-accent);
+  text-transform: none;
+}
+
+@media (min-width: 48rem) {
+  .lumen .lumen-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .lumen .lumen-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-3xl);
+  }
+
+  .lumen .lumen-split--even {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Labs: the interactive challenge widgets (scripted terminal, real-Linux v86
+   box, debugging mystery), which also sit inside posts, and the /labs page.
+   The runners build their markup in JS, so these rules are unlayered like the
+   kit. The chrome is Lumen; the terminal viewport itself stays a dark terminal
+   in both palettes and takes its colours from the --term-* tokens.
+--------------------------------------------------------------------------- */
+.lumen .tr-challenge {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: var(--space-xl) 0;
+  overflow: hidden;
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0.75rem;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+/* A widget whose definition failed to load holds only a sentence. */
+.lumen .tr-challenge:not(.tr-scripted):not(.tr-v86) {
+  padding: var(--space-lg);
+  color: var(--color-ink-2);
+}
+
+.lumen .tr-term-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.lumen .tr-term-name {
+  flex: 1 1 16rem;
+  min-width: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.lumen .tr-term-steps {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0 var(--space-sm);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lumen .tr-term-steps-ok {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.lumen .tr-term-progress {
+  height: 2px;
+  background-color: var(--color-rule);
+}
+
+.lumen .tr-term-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background-color: var(--color-accent);
+}
+
+.lumen .tr-solved .tr-term-progress span {
+  background-color: var(--color-success);
+}
+
+.lumen .tr-term-task {
+  margin: var(--space-lg) var(--space-lg) 0;
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.lumen .tr-term-task:empty {
+  display: none;
+}
+
+.lumen .tr-term-task-ok {
+  border-left-color: var(--color-success);
+}
+
+/* The terminal viewport: the scripted terminal, the v86 screen and the mystery's console. It is inset
+   in the card so the capturing-input ring sits on the card's paper, where the focus colour reads in
+   both palettes. */
+.lumen .tr-term,
+.lumen .tr-v86-screen,
+.lumen .tr-mystery-body {
+  margin: var(--space-lg) var(--space-lg) 0;
+  background-color: var(--term-bg);
+  border-radius: 0.5rem;
+  color: var(--term-fg);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  scrollbar-color: var(--term-control) var(--term-bg);
+}
+
+.lumen .tr-term {
+  min-height: 7rem;
   max-height: 21rem;
-  min-height: 6rem;
+  padding: var(--space-md);
   overflow-y: auto;
-  font-size: 0.85rem;
-  line-height: 1.55;
   cursor: text;
 }
-.tr-term-out { display: block; }
-.tr-scripted .tr-term-line {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.tr-term-cmd { color: #f4f4f4; }
-.tr-term-ok { color: #46e08a; }
-.tr-term-err { color: #ff6b6b; }
-.tr-term-hint { color: #f5d76e; font-style: italic; }
-.tr-term-muted { color: #8c8c8c; }
 
-.tr-term-cur {
+.lumen .tr-term:focus-within,
+.lumen .tr-v86-active .tr-v86-screen {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Controls drawn inside the terminal ring their focus in the terminal's accent, which reads on its
+   dark ground in both palettes. */
+.lumen .tr-v86-start,
+.lumen .tr-mystery-body button {
+  --color-focus: var(--term-accent);
+}
+
+.lumen .tr-term-out {
+  display: block;
+}
+
+.lumen .tr-term-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lumen .tr-term-cmd {
+  color: var(--term-fg);
+}
+
+.lumen .tr-term-ok {
+  color: var(--term-ok);
+}
+
+.lumen .tr-term-err {
+  color: var(--term-err);
+}
+
+.lumen .tr-term-hint {
+  color: var(--term-warn);
+}
+
+.lumen .tr-term-muted {
+  color: var(--term-muted);
+}
+
+/* A long prompt and the command line share a row while they fit; on a narrow screen the input moves
+   to its own line instead of being squeezed until its placeholder is cut off. */
+.lumen .tr-term-cur {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  margin-top: 0.15rem;
 }
-.tr-term-ps {
-  color: #38ef7d;
-  white-space: pre;
-  flex: 0 0 auto;
+
+.lumen .tr-term-ps {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--term-accent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.tr-scripted .tr-term-in,
-.tr-scripted .tr-term-in:focus {
-  flex: 1 1 auto;
-  min-width: 2ch;
+
+.lumen .tr-term-in,
+.lumen .tr-term-in:focus {
+  flex: 1 1 22ch;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   background: transparent;
   border: 0;
   border-radius: 0;
-  outline: none;
   box-shadow: none;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-ring-offset-shadow: 0 0 #0000;
-  --tw-ring-color: transparent;
-  color: #ffffff;
-  caret-color: #38ef7d;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  padding: 0;
+  outline: none;
+  color: var(--term-fg);
+  caret-color: var(--term-accent);
+  font: inherit;
 }
-.tr-scripted .tr-term-in::placeholder { color: #6a6a6a; }
 
-.tr-term-foot {
+.lumen .tr-term-in::placeholder {
+  color: var(--term-muted);
+  opacity: 1;
+}
+
+.lumen .tr-term-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.45rem 0.75rem;
-  background: #ececec;
-  border-top: 1px solid #dadada;
-}
-.dark .tr-term-foot {
-  background: #1b1b1b;
-  border-color: #2a2a2a;
-}
-.tr-term-foot-btns { display: inline-flex; gap: 0.4rem; }
-.tr-term-btn {
-  font-size: 0.74rem;
-  padding: 0.2rem 0.7rem;
-  border: 1px solid #c9c9c9;
-  border-radius: 4px;
-  background: #fff;
-  color: #444;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-}
-.tr-term-btn:hover {
-  border-color: #0a7a2f;
-  color: #0a7a2f;
-}
-.dark .tr-term-btn {
-  background: #111;
-  border-color: #2f2f2f;
-  color: #cfcfcf;
-}
-.dark .tr-term-btn:hover {
-  border-color: #38ef7d;
-  color: #38ef7d;
-}
-.tr-term-tip {
-  font-size: 0.7rem;
-  color: #8a8a8a;
-}
-.tr-term-tip b { color: #555; font-weight: 600; }
-.dark .tr-term-tip b { color: #bbb; }
-
-.tr-solved .tr-term-progress span {
-  background: #28c840;
-  box-shadow: 0 0 8px rgba(40, 200, 64, 0.6);
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-md) var(--space-lg);
 }
 
-/* v86 (real Linux) widget body: shares the bar/task/foot chrome above, plus
-   its own screen, start button, and status line. */
-.tr-v86-screen {
-  background: #0c0c0c;
-  min-height: 6rem;
-  position: relative;
+.lumen .tr-term-foot-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
-.tr-v86-screen .xterm {
-  padding: 0.45rem 0.55rem;
+
+.lumen .tr-term-tip {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.tr-v86-start {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 2.4rem 1rem;
-  background: #0c0c0c;
-  border: none;
-  color: #38ef7d;
-  font-family: inherit;
-  font-size: 0.88rem;
+
+.lumen .tr-term-tip b {
+  color: var(--color-ink-2);
   font-weight: 500;
+}
+
+/* v86 (real Linux): the screen holds the start button, then the xterm console and its overlay. */
+.lumen .tr-v86-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 7rem;
+  /* The console keeps the 80 columns the guest assumes; a narrow screen scrolls it sideways. */
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.lumen .tr-v86-screen .xterm {
+  padding: var(--space-sm) var(--space-md);
+}
+
+/* xterm.css paints its viewport, which spans the padding above, pure black; the console's own cells
+   take --term-bg from the theme, so the viewport is matched to them. */
+.lumen .tr-v86-screen .xterm .xterm-viewport {
+  background-color: var(--term-bg);
+}
+
+.lumen .tr-v86-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  margin: var(--space-xl) var(--space-md);
+  padding: var(--space-xs) var(--space-lg);
+  background-color: transparent;
+  border: var(--rule-hair) solid var(--term-control);
+  border-radius: 1.375rem;
+  color: var(--term-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.4;
   letter-spacing: normal;
+  text-align: center;
   text-transform: none;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
 }
-.tr-v86-start:hover {
-  background: #151515;
-  color: #5ff39a;
-}
-.tr-v86-status {
-  padding: 0.55rem 0.85rem;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: #555;
-  background: #fff;
-  border-top: 1px solid #e6e6e6;
-}
-.dark .tr-v86-status {
-  color: #9a9a9a;
-  background: #151515;
-  border-top-color: #2a2a2a;
-}
-.tr-v86-status-ok { color: #0a7a2f; }
-.dark .tr-v86-status-ok { color: #38ef7d; }
-.tr-v86-status-err { color: #c0392b; }
-.dark .tr-v86-status-err { color: #ff6b6b; }
-.tr-v86-status-hint { color: #b8860b; font-style: italic; }
-.dark .tr-v86-status-hint { color: #f5d76e; }
-.tr-v86-status-muted { color: #888; }
 
-/* Click-to-interact overlay: while booting it shows a spinner + progress; once
-   ready it invites a click. The VM only captures keyboard/scroll when active,
-   so the page stays usable until the user opts in (and clicking out releases). */
-.tr-v86-overlay {
+.lumen .tr-v86-start:hover {
+  border-color: var(--term-accent);
+}
+
+.lumen .tr-v86-status {
+  margin: var(--space-sm) var(--space-lg) 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.lumen .tr-v86-status:empty {
+  display: none;
+}
+
+.lumen .tr-v86-status-ok {
+  color: var(--color-success);
+}
+
+.lumen .tr-v86-status-err {
+  color: var(--color-danger);
+}
+
+.lumen .tr-v86-status-hint {
+  color: var(--color-warning);
+}
+
+.lumen .tr-v86-status-muted {
+  color: var(--color-ink-3);
+}
+
+/* Click-to-interact overlay: a spinner and progress while booting, then an invitation to click. The VM
+   only captures the keyboard and the wheel once activated, so the page stays usable until then. */
+.lumen .tr-v86-overlay {
   position: absolute;
   inset: 0;
   z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  padding: 0.5rem;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background-color: color-mix(in oklch, var(--term-bg) 85%, transparent);
+  color: var(--term-fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
   text-align: center;
   cursor: default;
-  color: #d7d7d7;
-  font-size: 0.85rem;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  background: rgba(12, 12, 12, 0.82);
 }
-.tr-v86-overlay-ready {
+
+.lumen .tr-v86-overlay-ready {
+  background-color: color-mix(in oklch, var(--term-bg) 40%, transparent);
+  color: var(--term-accent);
   cursor: pointer;
-  color: #38ef7d;
-  background: rgba(12, 12, 12, 0.4);
 }
-.tr-v86-spinner {
-  flex: 0 0 auto;
-  width: 1.1rem;
-  height: 1.1rem;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-top-color: #38ef7d;
+
+.lumen .tr-v86-overlay-ready .tr-v86-ovtext {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-lg);
+  background-color: var(--term-bg-2);
+  border: var(--rule-hair) solid var(--term-control);
+  border-radius: 999px;
+}
+
+.lumen .tr-v86-overlay-ready:hover .tr-v86-ovtext {
+  border-color: var(--term-accent);
+}
+
+/* The ready overlay is the button that hands the terminal the keyboard; its ring is drawn round the
+   visible pill, in the terminal's accent, which reads on the dark ground in both palettes. */
+.lumen .tr-v86-overlay-ready:focus-visible {
+  outline: none;
+}
+
+.lumen .tr-v86-overlay-ready:focus-visible .tr-v86-ovtext {
+  outline: 2px solid var(--term-accent);
+  outline-offset: 2px;
+}
+
+.lumen .tr-v86-overlay-ready:active .tr-v86-ovtext {
+  transform: translateY(1px);
+}
+
+/* xterm types into an invisible textarea; iOS zooms the page into any field set under 16px. */
+.lumen .tr-v86-screen .xterm-helper-textarea {
+  font-size: 1rem;
+}
+
+.lumen .tr-v86-spinner {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--term-rule);
+  border-top-color: var(--term-accent);
   border-radius: 50%;
   animation: tr-v86-spin 0.8s linear infinite;
 }
-.tr-v86-overlay-ready .tr-v86-spinner {
+
+.lumen .tr-v86-overlay-ready .tr-v86-spinner {
   display: none;
 }
+
 @keyframes tr-v86-spin {
   to {
     transform: rotate(360deg);
   }
 }
-/* active = the terminal is capturing input; a green ring makes that obvious. */
-.tr-v86.tr-v86-active .tr-v86-screen {
-  box-shadow: inset 0 0 0 2px #38ef7d;
+
+/* Debugging mystery: a console with the situation, then choices or the outcome. */
+.lumen .tr-mystery-body {
+  padding: var(--space-md);
 }
 
-/* Labs index: completion decoration (filled in client-side by LabProgress). */
-.tr-lab-check {
-  display: inline-block;
+.lumen .tr-mystery-situation {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lumen .tr-mystery-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+
+.lumen .tr-mystery-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  background-color: var(--term-bg-2);
+  border: var(--rule-hair) solid var(--term-control);
+  border-radius: 0.5rem;
+  color: var(--term-fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+}
+
+.lumen .tr-mystery-choice::before {
+  content: "→";
+  flex: none;
+  color: var(--term-accent);
+}
+
+.lumen .tr-mystery-choice:hover {
+  border-color: var(--term-accent);
+  color: var(--term-accent);
+}
+
+.lumen .tr-mystery-outcome {
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--term-bg-2);
+  border-left: 2px solid var(--term-control);
+  border-radius: 0 0.5rem 0.5rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lumen .tr-mystery-solved {
+  border-left-color: var(--term-ok);
+  color: var(--term-ok);
+}
+
+.lumen .tr-mystery-deadend {
+  border-left-color: var(--term-err);
+  color: var(--term-err);
+}
+
+.lumen .tr-mystery-back {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: var(--space-sm);
+  padding: 0 var(--space-md);
+  background-color: transparent;
+  border: var(--rule-hair) solid var(--term-control);
+  border-radius: 999px;
+  color: var(--term-fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+
+.lumen .tr-mystery-back:hover {
+  border-color: var(--term-accent);
+  color: var(--term-accent);
+}
+
+/* The /labs page. */
+.lumen .lumen-meter {
+  display: block;
+  height: 0.1875rem;
+  overflow: hidden;
+  background-color: var(--color-rule);
+  border-radius: 999px;
+}
+
+.lumen .lumen-meter > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background-color: var(--color-accent);
+}
+
+.lumen .lumen-labs__progress {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: var(--measure);
+}
+
+.lumen .lumen-labs__progress .lumen-meta {
+  white-space: nowrap;
+}
+
+.lumen .lumen-labs__index ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0 var(--space-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-labs__index li {
+  margin: 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-labs__index a {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 2.75rem;
+  padding: var(--space-xs) var(--space-2xs);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.lumen .lumen-labs__index a:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-labs__index a:focus-visible {
+  outline-offset: -2px;
+}
+
+.lumen .lumen-labs__index-icon {
+  line-height: 1;
+}
+
+.lumen .lumen-labs__index-title {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.lumen .lumen-labs__index a.lumen-track--complete .lumen-meta {
+  color: var(--color-success);
+}
+
+.lumen .lumen-labs__section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+
+.lumen .lumen-streak {
+  gap: var(--space-xl);
+}
+
+.lumen .lumen-streak[hidden],
+.lumen .lumen-track__rewards[hidden] {
+  display: none;
+}
+
+.lumen .lumen-streak__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.lumen .lumen-streak__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2xs);
+  min-width: 0;
+  padding: 0 var(--space-lg);
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-streak__stats > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.lumen .lumen-streak__stats dt {
+  margin: 0;
+}
+
+.lumen .lumen-streak__stats dd {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.75rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.lumen .lumen-heatmap {
+  overflow-x: auto;
+}
+
+.lumen .lumen-heatmap__grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 0.75rem);
+  grid-auto-columns: 0.75rem;
+  gap: 3px;
+  width: max-content;
+}
+
+.lumen .lumen-heatmap__cell {
+  background-color: var(--color-paper-3);
+  border-radius: 2px;
+}
+
+.lumen .lumen-heatmap__cell--1 {
+  background-color: color-mix(in oklch, var(--color-accent) 35%, transparent);
+}
+
+.lumen .lumen-heatmap__cell--2 {
+  background-color: color-mix(in oklch, var(--color-accent) 65%, transparent);
+}
+
+.lumen .lumen-heatmap__cell--3 {
+  background-color: var(--color-accent);
+}
+
+.lumen .lumen-labs__tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  gap: var(--space-md);
+}
+
+.lumen .lumen-track {
+  scroll-margin-top: 6rem;
+}
+
+.lumen .lumen-track--complete {
+  border-color: var(--color-accent);
+}
+
+.lumen .lumen-track__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.lumen .lumen-track__icon {
+  flex: none;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.lumen .lumen-track__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+
+.lumen .lumen-track__head .lumen-meta {
+  flex: none;
+  white-space: nowrap;
+}
+
+.lumen .lumen-track__desc {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.lumen .lumen-track__labs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-track__labs li {
+  margin: 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.lumen .lumen-lab {
+  display: grid;
+  grid-template-columns: 1.25rem 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: var(--space-xs) var(--space-2xs);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.lumen .lumen-lab:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.lumen .lumen-lab:focus-visible {
+  outline-offset: -2px;
+}
+
+.lumen .lumen-lab__check {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
   text-align: center;
 }
-.tr-track.track-complete {
-  border-color: #38ef7d;
-  box-shadow: 0 0 0 1px rgba(56, 239, 125, 0.3);
+
+.lumen .lumen-lab--done .lumen-lab__check {
+  color: var(--color-success);
 }
-/* The blog gives every list a ▶ disclosure marker; the lab lists supply their
-   own status markers (✓ / ○), so suppress the default one on this page. */
-#labs-root ol,
-#labs-root ul {
+
+.lumen .lumen-lab__n {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.lumen .lumen-lab__title {
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.lumen .lumen-track__rewards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.lumen .lumen-track__done {
+  margin: 0;
+  color: var(--color-success);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lumen .lumen-labs__posts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+  gap: 0 var(--space-xl);
+  margin: 0;
+  padding: 0;
   list-style: none;
-  padding-left: 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
 
-/* ---------------------------------------------------------------------------
-   Blog reading UX: progress rail, heading anchors, table of contents, callouts
---------------------------------------------------------------------------- */
-.tr-progress-rail {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 60;
-  background: transparent;
-  pointer-events: none;
-}
-.tr-progress-rail span {
-  display: block;
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #11998e, #38ef7d);
+.lumen .lumen-labs__posts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin: 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
-/* heading anchor links (revealed on heading hover, sit after the heading text;
-   not in the left margin, which the post container's overflow-x-hidden clips) */
-.tr-anchor {
-  margin-left: 0.4em;
-  opacity: 0;
-  text-decoration: none;
-  color: #38ef7d;
-  font-weight: 400;
+.lumen .lumen-labs__posts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-block: var(--space-2xs);
+  color: var(--color-ink);
+  line-height: 1.35;
 }
-h2:hover > .tr-anchor,
-h3:hover > .tr-anchor,
-h4:hover > .tr-anchor,
-h5:hover > .tr-anchor,
-h6:hover > .tr-anchor {
-  opacity: 1;
+
+.lumen .lumen-labs__posts a:hover {
+  color: var(--color-accent);
 }
-.tr-anchor:hover {
-  text-decoration: none;
+
+.lumen .lumen-labs__posts .lumen-meta {
+  flex: none;
+  white-space: nowrap;
 }
-@media (max-width: 640px) {
-  .tr-anchor {
-    display: none;
+
+@media (max-width: 40rem) {
+  .lumen .tr-term-bar,
+  .lumen .tr-term-foot {
+    padding-inline: var(--space-md);
+  }
+
+  .lumen .tr-term-task,
+  .lumen .tr-term,
+  .lumen .tr-v86-screen,
+  .lumen .tr-mystery-body,
+  .lumen .tr-v86-status {
+    margin-inline: var(--space-md);
+  }
+
+  /* iOS zooms the page into any field set under 16px, so the command line is 16px on a phone. */
+  .lumen .tr-term {
+    font-size: 1rem;
+  }
+
+  .lumen .lumen-streak__stats > div {
+    padding: 0 var(--space-sm);
+  }
+
+  /* The mode label moves under the title so a phone-width title is not squeezed to three lines. */
+  .lumen .lumen-lab {
+    grid-template-columns: 1.25rem 1.5rem minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .lumen .lumen-lab > .lumen-meta {
+    grid-column: 3;
   }
 }
 
-/* table of contents */
-.tr-toc {
-  margin: 1rem 0 1.5rem;
-  border: 1px solid #d4d4d4;
-  border-radius: 6px;
-  background: #fafafa;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-}
-.dark .tr-toc {
-  border-color: #2a2a2a;
-  background: #141414;
-}
-.tr-toc-summary {
-  cursor: pointer;
-  padding: 0.6rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #444;
-  user-select: none;
-}
-.dark .tr-toc-summary {
-  color: #cfcfcf;
-}
-.tr-toc-summary::marker {
-  color: #38ef7d;
-}
-.tr-toc-list {
-  list-style: none !important;
-  margin: 0;
-  padding: 0 0.9rem 0.7rem;
-}
-.tr-toc-item {
-  margin: 0.15rem 0;
-}
-.tr-toc-i1 {
-  padding-left: 1rem;
-}
-.tr-toc-i2 {
-  padding-left: 2rem;
-}
-.tr-toc-i3 {
-  padding-left: 3rem;
-}
-.tr-toc-link {
-  display: inline-block;
-  font-size: 0.82rem;
-  color: #555;
-  text-decoration: none;
-  border-left: 2px solid transparent;
-  padding-left: 0.5rem;
-}
-.dark .tr-toc-link {
-  color: #9a9a9a;
-}
-.tr-toc-link:hover {
-  color: #0a7a2f;
-}
-.dark .tr-toc-link:hover {
-  color: #38ef7d;
-}
-.tr-toc-active {
-  color: #0a7a2f !important;
-  border-left-color: #38ef7d;
-  font-weight: 600;
-}
-.dark .tr-toc-active {
-  color: #38ef7d !important;
-}
-/* sidebar "On this page" active row gets a subtle wash to stand out */
-.tr-side-toc-link.tr-toc-active {
-  background: rgba(56, 239, 125, 0.1);
-  border-radius: 4px;
+@media (prefers-reduced-motion: reduce) {
+  .lumen .tr-v86-spinner {
+    animation: none;
+    border-color: var(--term-accent);
+  }
 }
 
-/* callouts / admonitions (authored as GitHub-style `> [!WARNING]` blockquotes) */
-.tr-callout {
-  margin: 1.2rem 0;
-  padding: 0.6rem 1rem;
-  border-left: 4px solid #888;
-  border-radius: 4px;
-  background: rgba(120, 120, 120, 0.08);
-}
-.tr-callout-title {
-  margin: 0 0 0.3rem;
-  font-weight: 700;
-  font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-.tr-callout-body > :last-child {
-  margin-bottom: 0;
-}
-.tr-callout-note {
-  border-left-color: #539bf5;
-  background: rgba(83, 155, 245, 0.08);
-}
-.tr-callout-note .tr-callout-title {
-  color: #539bf5;
-}
-.tr-callout-tip {
-  border-left-color: #57ab5a;
-  background: rgba(87, 171, 90, 0.08);
-}
-.tr-callout-tip .tr-callout-title {
-  color: #57ab5a;
-}
-.tr-callout-important {
-  border-left-color: #986ee2;
-  background: rgba(152, 110, 226, 0.08);
-}
-.tr-callout-important .tr-callout-title {
-  color: #986ee2;
-}
-.tr-callout-warning {
-  border-left-color: #c69026;
-  background: rgba(198, 144, 38, 0.1);
-}
-.tr-callout-warning .tr-callout-title {
-  color: #c69026;
-}
-.tr-callout-caution,
-.tr-callout-danger {
-  border-left-color: #e5534b;
-  background: rgba(229, 83, 75, 0.1);
-}
-.tr-callout-caution .tr-callout-title,
-.tr-callout-danger .tr-callout-title {
-  color: #e5534b;
-}
-
-/* Mermaid diagrams (rendered client-side from ```mermaid blocks) */
-.tr-mermaid-pending {
-  display: none;
-}
-.tr-mermaid {
-  margin: 1.4rem 0;
-  text-align: center;
-  overflow-x: auto;
-}
-.tr-mermaid svg {
-  max-width: 100%;
-  height: auto;
-}
-
-/* Cmd/Ctrl-K command palette */
+/* ---------------------------------------------------------------------------
+   Cmd/Ctrl-K search palette. palette.js appends it to <body>, outside the
+   .lumen wrapper (LiveView owns that markup), so these rules are not scoped
+   under .lumen; the colours and faces still come only from the tokens.
+--------------------------------------------------------------------------- */
 .tr-palette {
   position: fixed;
   inset: 0;
@@ -1482,270 +3358,253 @@ h6:hover > .tr-anchor {
   display: flex;
   align-items: flex-start;
   justify-content: center;
+  padding: 12vh var(--space-md) var(--space-md);
 }
+
 .tr-palette[hidden] {
   display: none;
 }
+
 .tr-palette-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background-color: color-mix(in oklch, var(--color-paper) 82%, transparent);
 }
+
 .tr-palette-box {
   position: relative;
-  margin-top: 12vh;
-  width: min(92vw, 600px);
-  background: #ffffff;
-  border: 1px solid #cfcfcf;
-  border-radius: 10px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 40rem);
+  max-height: 100%;
   overflow: hidden;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 0.75rem;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  line-height: 1.4;
 }
-.dark .tr-palette-box {
-  background: #141414;
-  border-color: #2a2a2a;
+
+.tr-palette-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-2xs) 0 var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  /* The input's focus ring is drawn on this row and follows the panel's rounded top. */
+  border-radius: 0.75rem 0.75rem 0 0;
 }
-.tr-palette-input,
-.tr-palette-input:focus {
-  width: 100%;
-  border: none !important;
-  border-bottom: 1px solid #e2e2e2 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-ring-offset-shadow: 0 0 #0000;
-  background: transparent;
-  padding: 0.9rem 1rem;
-  font-size: 0.95rem;
-  color: #1c1c1c;
-  font-family: inherit;
+
+.tr-palette-field:has(.tr-palette-input:focus) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
-.dark .tr-palette-input,
-.dark .tr-palette-input:focus {
-  color: #eee;
-  border-bottom-color: #2a2a2a !important;
-}
-.tr-palette-input::placeholder {
-  color: #999;
-}
-.tr-palette-list {
-  list-style: none !important;
+
+/* Two classes outrank the base layer's input[type="text"] rules, so no !important is needed. */
+.tr-palette .tr-palette-input,
+.tr-palette .tr-palette-input:focus {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 3.5rem;
   margin: 0;
-  padding: 0.4rem;
-  max-height: 50vh;
-  overflow-y: auto;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
 }
+
+.tr-palette .tr-palette-input::placeholder {
+  color: var(--color-ink-3);
+  opacity: 1;
+}
+
+.tr-palette-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.tr-palette-close:hover {
+  color: var(--color-accent);
+}
+
+.tr-palette-close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -4px;
+  border-radius: 0.5rem;
+}
+
+.tr-palette-close:active {
+  transform: translateY(1px);
+}
+
+.tr-palette-list {
+  flex: 1 1 auto;
+  max-height: min(50vh, 28rem);
+  margin: 0;
+  padding: var(--space-2xs);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.tr-palette-list[hidden],
+.tr-palette-empty[hidden] {
+  display: none;
+}
+
+.tr-palette-empty {
+  margin: 0;
+  padding: var(--space-md);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
 .tr-palette-item {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.5rem 0.7rem;
-  border-radius: 6px;
+  gap: var(--space-sm);
+  min-height: 2.75rem;
+  margin: 0;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: 0.5rem;
+  color: var(--color-ink-2);
   cursor: pointer;
-  font-size: 0.86rem;
-  color: #333;
+  font-size: var(--text-sm);
+  transition: color var(--dur-fast) var(--ease-out);
 }
-.dark .tr-palette-item {
-  color: #cfcfcf;
+
+.tr-palette-item:hover {
+  background-color: var(--color-paper-3);
+  color: var(--color-ink);
 }
+
+/* The keyboard-selected row: an accent rule on its leading edge as well as the raised surface. */
+.tr-palette-item.tr-palette-active {
+  background-color: var(--color-paper-3);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+  color: var(--color-ink);
+}
+
 .tr-palette-icon {
-  flex: 0 0 1.2rem;
+  flex: 0 0 1.25rem;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
   text-align: center;
-  opacity: 0.7;
 }
+
 .tr-palette-label {
   flex: 1 1 auto;
-  white-space: nowrap;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
 .tr-palette-tag {
   flex: 0 0 auto;
-  font-size: 0.62rem;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #999;
-}
-.tr-palette-active {
-  background: #eafaf0;
-  color: #0a7a2f;
-}
-.dark .tr-palette-active {
-  background: rgba(56, 239, 125, 0.12);
-  color: #38ef7d;
 }
 
-/* Lab streak + activity heatmap (/labs) */
-.tr-streak {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid #d4d4d4;
-  border-radius: 8px;
-}
-.dark .tr-streak {
-  border-color: #2a2a2a;
-}
-.tr-streak-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
-.tr-streak-sep {
-  opacity: 0.4;
-}
-.tr-heatmap {
-  overflow-x: auto;
-}
-.tr-hm-grid {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(7, 1fr);
-  gap: 3px;
-  width: max-content;
-}
-.tr-hm-cell {
-  width: 11px;
-  height: 11px;
-  border-radius: 2px;
-  background: #e4e4e4;
-}
-.dark .tr-hm-cell {
-  background: #232323;
-}
-.tr-hm-1 {
-  background: #9be9a8;
-}
-.tr-hm-2 {
-  background: #40c463;
-}
-.tr-hm-3 {
-  background: #216e39;
-}
-.dark .tr-hm-1 {
-  background: #0e4429;
-}
-.dark .tr-hm-2 {
-  background: #26a641;
-}
-.dark .tr-hm-3 {
-  background: #39d353;
+/* Muted ink is never set on paper-3, the surface of a hovered or selected row. */
+.tr-palette-item:hover .tr-palette-icon,
+.tr-palette-item:hover .tr-palette-tag,
+.tr-palette-active .tr-palette-tag {
+  color: var(--color-ink-2);
 }
 
-/* Track rewards (certificate + embeddable badge) on /labs */
-.tr-track-rewards {
+.tr-palette-active .tr-palette-icon {
+  color: var(--color-accent);
+}
+
+.tr-palette-hints {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.8rem;
-  padding-top: 0.7rem;
-  border-top: 1px dashed #d4d4d4;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  gap: var(--space-2xs) var(--space-lg);
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.tr-track-rewards[hidden] {
+
+.tr-palette-hints span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.tr-palette kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.375rem;
+  padding: 0 0.3125rem;
+  border: var(--rule-hair) solid var(--color-control);
+  border-radius: 0.3125rem;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: none;
+}
+
+/* The shortcut hint in the nav's search button (palette.js fills it with the platform's keys). */
+.lumen .lumen-nav__kbd {
   display: none;
 }
-.dark .tr-track-rewards {
-  border-top-color: #2a2a2a;
-}
-.tr-reward-done {
-  margin-right: auto;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #0a7a2f;
-}
-.dark .tr-reward-done {
-  color: #38ef7d;
-}
-.tr-reward-btn {
-  font-size: 0.74rem;
-  padding: 0.25rem 0.7rem;
-  border: 1px solid #c9c9c9;
-  border-radius: 5px;
-  background: #fff;
-  color: #444;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-}
-.tr-reward-btn:hover {
-  border-color: #0a7a2f;
-  color: #0a7a2f;
-}
-.dark .tr-reward-btn {
-  background: #111;
-  border-color: #2f2f2f;
-  color: #cfcfcf;
-}
-.dark .tr-reward-btn:hover {
-  border-color: #38ef7d;
-  color: #38ef7d;
+
+@media (min-width: 60.0625rem) {
+  .lumen .lumen-nav__kbd:not(:empty) {
+    display: inline-flex;
+    align-items: center;
+    height: 1.375rem;
+    margin-left: var(--space-xs);
+    padding: 0 0.3125rem;
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: 0.3125rem;
+    color: var(--color-ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-transform: none;
+  }
 }
 
-/* Debugging mystery (choose-your-own-adventure troubleshooting) */
-.tr-mystery-body {
-  background: #0c0c0c;
-  padding: 0.85rem;
-}
-.tr-mystery-situation {
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.85rem;
-  line-height: 1.55;
-  color: #e6e6e6;
-}
-.tr-mystery-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 0.9rem;
-}
-.tr-mystery-choice {
-  text-align: left;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.85rem;
-  padding: 0.55rem 0.8rem;
-  border: 1px solid #2f2f2f;
-  border-radius: 6px;
-  background: #151515;
-  color: #d7d7d7;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
-}
-.tr-mystery-choice::before {
-  content: "→ ";
-  color: #38ef7d;
-}
-.tr-mystery-choice:hover {
-  border-color: #38ef7d;
-  color: #38ef7d;
-  background: #1a1a1a;
-}
-.tr-mystery-outcome {
-  margin-top: 0.9rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 6px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-.tr-mystery-solved {
-  background: rgba(56, 239, 125, 0.1);
-  border-left: 3px solid #38ef7d;
-  color: #46e08a;
-}
-.tr-mystery-deadend {
-  background: rgba(255, 107, 107, 0.08);
-  border-left: 3px solid #ff6b6b;
-  color: #ff9a9a;
-}
-.tr-mystery-back {
-  display: block;
-  margin-top: 0.7rem;
+/* Phones have no arrow keys; the close button and taps do the same work there. */
+@media (max-width: 40rem) {
+  .tr-palette {
+    padding-top: var(--space-md);
+  }
+
+  .tr-palette-hints {
+    display: none;
+  }
 }

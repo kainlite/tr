@@ -1,7 +1,9 @@
-<div class="mx-auto">
-  <h1 class="font-bold">Tags</h1>
+<div class="lumen-page">
+  <header class="lumen-page-head">
+    <h1 class="lumen-page-title">{gettext("Tags")}</h1>
+  </header>
 
-  <ul class="list-none flex flex-row flex-wrap">
+  <ul class="lumen-tags" role="list">
     <%= for tag <- @tags do %>
       {TrWeb.PostComponent.render_tag_card(%{tag: tag})}
     <% end %>

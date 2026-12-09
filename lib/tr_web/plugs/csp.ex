@@ -10,10 +10,12 @@ defmodule TrWeb.Plugs.CSP do
 
   Allowlist rationale:
     * cdn.jsdelivr.net       - mermaid, asciinema player, v86 (libv86 + wasm)
-    * cdnjs/buymeacoffee.com - "Buy me a coffee" widget + its iframe
     * 'wasm-unsafe-eval'     - v86 compiles the guest VM to WebAssembly
     * img https:             - user avatars (robohash) and post images
-    * frame youtube          - embedded videos on sponsored posts
+    * frame youtube          - the video PostLive.post_body embeds for a GitHub sponsor on a post
+                               flagged `sponsored: true`; no post is flagged today, and the gate
+                               is kept so flagging one brings the video back
+    * cloudflareinsights.com - the Web Analytics beacon Cloudflare injects at the edge
   """
   import Plug.Conn
 
@@ -26,8 +28,6 @@ defmodule TrWeb.Plugs.CSP do
        # v86 loads its worker from a blob: URL to run the guest Linux VM
        "blob:",
        "https://cdn.jsdelivr.net",
-       "https://cdnjs.buymeacoffee.com",
-       "https://buymeacoffee.com",
        # Cloudflare Web Analytics beacon injected at the edge
        "https://static.cloudflareinsights.com"
      ]},
@@ -39,9 +39,7 @@ defmodule TrWeb.Plugs.CSP do
      [
        "'self'",
        "https://www.youtube.com",
-       "https://www.youtube-nocookie.com",
-       "https://buymeacoffee.com",
-       "https://github.com"
+       "https://www.youtube-nocookie.com"
      ]},
     {"worker-src", ["'self'", "blob:"]},
     {"object-src", ["'none'"]},
