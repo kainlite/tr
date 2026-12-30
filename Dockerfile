@@ -9,15 +9,19 @@
 #   - https://hub.docker.com/r/hexpm/elixir/tags - for the build image
 #   - https://hub.docker.com/_/debian?tab=tags&page=1&name=buster-20240612-slim - for the release image
 #   - https://pkgs.org/ - resource for finding needed packages
-#   - Ex: hexpm/elixir:1.20.0-erlang-28.5.0.1-debian-bookworm-20260518-slim
+#   - Ex: hexpm/elixir:1.20.0-erlang-28.5.0.1-debian-bookworm-20260610-slim
 #   - https://hub.docker.com/r/hexpm/elixir/tags?name=1.20.0-erlang-28.5.0.1
 #
 ARG ELIXIR_VERSION=1.20.0
 ARG OTP_VERSION=28.5.0.1
-ARG DEBIAN_VERSION=bookworm-20260518-slim
+ARG DEBIAN_VERSION=bookworm-20260610-slim
+# hexpm stops rebuilding an Elixir version once a newer one is out, while the
+# Debian base keeps getting security fixes. Only this image ships, so it moves
+# on its own; keep both on the same Debian release.
+ARG RUNNER_DEBIAN_VERSION=bookworm-20261218-slim
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
-ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
+ARG RUNNER_IMAGE="debian:${RUNNER_DEBIAN_VERSION}"
 
 FROM ${BUILDER_IMAGE} AS builder
 
